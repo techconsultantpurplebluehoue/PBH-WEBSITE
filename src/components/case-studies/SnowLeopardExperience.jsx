@@ -572,21 +572,6 @@ const UniversalCaseStudyLayout = ({ images, title, subtext, content }) => {
       }
       continue;
     }
-
-    // Very tall portrait (like the Creators Connect infographic) gets its own centered row
-    if (img.aspect <= 0.6) {
-      if (currentRow.length > 0) {
-        slots.push({ type: 'justified-row', images: [...currentRow], aspectSum: currentRowAspectSum });
-        currentRow = [];
-        currentRowAspectSum = 0;
-      }
-      slots.push({ type: 'single-padded', images: [img] });
-      if (textIdx < textBlocks.length) {
-        slots.push({ type: 'text', block: textBlocks[textIdx] });
-        textIdx++;
-      }
-      continue;
-    }
     
     currentRow.push(img);
     currentRowAspectSum += img.aspect;
