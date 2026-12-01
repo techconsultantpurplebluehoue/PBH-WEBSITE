@@ -33,7 +33,7 @@ export default async function handler(req, res) {
   rateLimitMap.set(ip, recent);
 
   const RESEND_API_KEY = process.env.RESEND_API_KEY;
-  const rawEmailFrom = process.env.EMAIL_FROM || 'PurpleBlue House <no-reply@emails.liaisonit.com>';
+  const rawEmailFrom = process.env.EMAIL_FROM || 'PurpleBlue House <no-reply@mail.purplebluehouse.com>';
   // If the env variable uses 'PBH Client', force it to use 'PurpleBlue House' as requested by the user
   const EMAIL_FROM = rawEmailFrom.replace('PBH Client', 'PurpleBlue House');
   const EMAIL_TO = 'namaste@purplebluehouse.com';
