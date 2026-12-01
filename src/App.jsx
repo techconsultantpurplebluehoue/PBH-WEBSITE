@@ -201,6 +201,31 @@ const getTurnstilePass = (turnstileToken) => {
   return turnstilePassCache.get(turnstileToken);
 };
 
+// Confirmation email to the person who filled a form. Only the template type and the
+// form fields are sent; the server builds the email, so it cannot be used to send
+// arbitrary content to arbitrary addresses.
+const sendClientEmailViaResend = async (clientEmail, attachments = [], security = {}) => {
+  try {
+    const response = await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        clientEmail,
+        attachments,
+        turnstileToken: security?.turnstileToken || null,
+        turnstilePass: security?.turnstilePass || null,
+        hp_company_website: security?.hp_company_website || ''
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Failed to send email');
+    return { success: true, data };
+  } catch (error) {
+    console.error('Error sending confirmation email:', error);
+    return { success: false, error: error.message };
+  }
+};
+
 const sendEmailViaResend = async (subject, htmlContent, attachments = [], toEmail = null, security = {}) => {
   try {
     const payload = {
@@ -2850,50 +2875,15 @@ const StrategicEngine = ({ navigate }) => {
 
     const emailPromise = sendEmailViaResend(subject, htmlContent, attachments, null, { turnstileToken, turnstilePass, hp_company_website: honeypot });
 
-    // Send a copy to the respondent as well
-    // Send a highly professional, dedicated copy to the respondent
-    const clientSubject = `Your Brand Strategy Blue Print by PurpleBlue House`;
-    const clientHtmlContent = `
-      <!DOCTYPE html>
-      <html>
-      <body style="font-family: Arial, sans-serif; background-color: #f4f4f5; margin: 0; padding: 40px 20px;">
-        <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-          <!-- Header -->
-          <div style="background-color: #010836; padding: 40px 30px; text-align: center;">
-            <h1 style="color: white; margin: 0; font-size: 24px; font-weight: 600;">Your Brand Strategy Blueprint</h1>
-            <p style="color: #94a3b8; margin: 10px 0 0 0; font-size: 14px;">Customized Blueprint for ${sanitizedLeadForm.company}</p>
-          </div>
-          
-          <!-- Content -->
-          <div style="padding: 40px 30px;">
-            <p style="color: #334155; font-size: 16px; margin-bottom: 20px;">Hello. Namaste. ${sanitizedLeadForm.name},</p>
-            <p style="color: #475569; font-size: 15px; line-height: 1.6; margin-bottom: 20px;">
-              Thank you for completing the PurpleBlue House Scope Builder.<br/>
-              Based on your responses, we've prepared your Brand Strategy Blueprint, a personalised assessment of your brand's current position, key opportunities, and the strategic initiatives that can help accelerate its next phase of growth.
-            </p>
-            <p style="color: #475569; font-size: 15px; line-height: 1.6; margin-bottom: 20px;">
-              You'll find your Brand Strategy Blueprint attached to this email. We hope it provides valuable clarity as you evaluate your brand's next steps.
-            </p>
-            <p style="color: #475569; font-size: 15px; line-height: 1.6; margin-bottom: 30px;">
-              Our team will review your Brand Strategy Blueprint and reach out shortly to discuss the recommendations, answer any questions, and explore the most relevant path forward for your brand. In the meantime, explore our work at <a href="https://purplebluehouse.com/work" style="color: #6865fa; text-decoration: underline;">our case studies</a>.
-            </p>
-            <p style="color: #334155; font-size: 15px; line-height: 1.6; margin-bottom: 0;">
-              Warm Regards,<br/>
-              Team PurpleBlue House
-            </p>
-          </div>
-          
-          <!-- Footer -->
-          <div style="background-color: #f8fafc; padding: 20px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
-            <p style="margin: 0; color: #94a3b8; font-size: 12px;">© ${new Date().getFullYear()} PurpleBlue House. All rights reserved.</p>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
+    // Send a copy to the respondent as well. The email itself is built on the server
+    // (api/send-email.js) so this endpoint can only ever send PBH's own template.
     // The client only gets the beautiful PDF, not the raw Excel
     const clientAttachments = attachments.filter(a => a.filename.endsWith('.pdf'));
-    const clientEmailPromise = sendEmailViaResend(clientSubject, clientHtmlContent, clientAttachments, sanitizedLeadForm.email, { turnstileToken, turnstilePass, hp_company_website: honeypot });
+    const clientEmailPromise = sendClientEmailViaResend(
+      { type: 'blueprint', to: sanitizedLeadForm.email, name: sanitizedLeadForm.name, company: sanitizedLeadForm.company },
+      clientAttachments,
+      { turnstileToken, turnstilePass, hp_company_website: honeypot }
+    );
 
     const [saveLeadResult, result, clientResult] = await Promise.all([saveLeadPromise, emailPromise, clientEmailPromise]);
     setIsSubmitting(false);
@@ -7297,24 +7287,14 @@ const ContactPage = ({ navigate }) => {
       </div>
     `;
 
-    // Auto-Responder for the Client
-    const clientSubject = "The House has received your Message!";
-    const clientHtmlContent = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #1a1a1a; background-color: #ffffff; padding: 40px 20px;">
-        <p style="font-size: 16px; margin-bottom: 20px;">Hi ${formData.name},</p>
-        <p style="font-size: 16px; margin-bottom: 20px;">Thank you for reaching out to PurpleBlue House.</p>
-        <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">We have received your enquiry and are reviewing the details you shared. Our team will get back to you shortly to explore how we can help move your idea forward with clarity, creativity, and purpose.</p>
-        <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">In the meantime, explore our work and discover how we have helped breakthrough ideas find their voice: <a href="https://pbh.invadecode.ai/work" style="color: #6865FA; text-decoration: none;">Explore Our Work</a></p>
-        <p style="font-size: 16px; margin-bottom: 10px;">For your reference, here is a copy of your message:</p>
-        <blockquote style="margin: 0 0 20px 0; padding: 15px 20px; border-left: 3px solid #e5e7eb; background-color: #f9fafb; font-size: 15px; font-style: italic; color: #4b5563; white-space: pre-wrap;">"${formData.message}"</blockquote>
-        <p style="font-size: 16px; margin-bottom: 5px;">Warmly,</p>
-        <p style="font-size: 16px; margin-bottom: 0;">Team PurpleBlue House</p>
-      </div>
-    `;
-
+    // Auto-Responder for the Client. Built on the server (api/send-email.js).
     const turnstilePass = await getTurnstilePass(turnstileToken);
 
-    const clientEmailPromise = sendEmailViaResend(clientSubject, clientHtmlContent, [], formData.email, { turnstileToken, turnstilePass, hp_company_website: honeypot });
+    const clientEmailPromise = sendClientEmailViaResend(
+      { type: 'contact', to: formData.email, name: formData.name, message: formData.message },
+      [],
+      { turnstileToken, turnstilePass, hp_company_website: honeypot }
+    );
 
     // Fire email + Supabase save in parallel so no data is lost
     const saveInquiryPromise = fetch('/api/save-contact-inquiry', {

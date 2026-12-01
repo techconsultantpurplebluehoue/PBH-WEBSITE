@@ -1,4 +1,5 @@
 import { verifyTurnstileToken, isHoneypotTriggered } from './_verify-turnstile.js';
+import { buildClientEmail } from './_client-emails.js';
 
 // Simple in-memory rate limiter per IP (max 5 requests per 10 min window)
 const rateLimitMap = new Map();
@@ -42,22 +43,40 @@ export default async function handler(req, res) {
     return res.status(500).json({ success: false, error: 'Missing RESEND_API_KEY environment variable.' });
   }
 
-  const { subject, htmlContent, attachments } = req.body;
-  
-  // Always use the internal admin email to prevent open relay vulnerability
-  const recipientEmail = EMAIL_TO;
+  const { subject, htmlContent, attachments, clientEmail } = req.body;
 
-  try {
-    const payload = {
+  let payload;
+  if (clientEmail) {
+    // Confirmation to the person who filled the form. The content comes from a fixed
+    // server-side template, so this cannot be used as an open relay.
+    const built = buildClientEmail(clientEmail, attachments);
+    if (built.error) {
+      return res.status(400).json({ success: false, error: built.error });
+    }
+    payload = {
       from: EMAIL_FROM,
-      to: recipientEmail,
+      to: built.to,
+      reply_to: EMAIL_TO,
+      subject: built.subject,
+      html: built.html
+    };
+    if (built.attachments.length > 0) {
+      payload.attachments = built.attachments;
+    }
+  } else {
+    // Internal notification: always goes to the team inbox, never anywhere else.
+    payload = {
+      from: EMAIL_FROM,
+      to: EMAIL_TO,
       subject: subject,
       html: htmlContent
     };
-
     if (attachments && attachments.length > 0) {
       payload.attachments = attachments;
     }
+  }
+
+  try {
 
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
