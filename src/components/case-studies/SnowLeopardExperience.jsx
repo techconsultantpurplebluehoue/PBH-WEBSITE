@@ -1257,7 +1257,14 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
     return { bg: hexColor || '#010d54', btn: '#6865fa' };
   };
 
-  const { bg: dynamicBgColor, btn: dynamicBtnBg, fromBanner: themeFromBanner } = getTheme();
+  // Colours chosen for this case study in Sanity win over every automatic theme.
+  const isHexColour = (value) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value.trim());
+  const chosenBg = isHexColour(project?.pageBackgroundColor) ? project.pageBackgroundColor.trim() : null;
+  const chosenHeading = isHexColour(project?.headingColor) ? project.headingColor.trim() : null;
+  const autoTheme = getTheme();
+  const dynamicBgColor = chosenBg || autoTheme.bg;
+  const dynamicBtnBg = chosenHeading || autoTheme.btn;
+  const themeFromBanner = Boolean(autoTheme.fromBanner || chosenBg);
 
   const reachTitle = asOptionalText(project.reachHeading) || asOptionalText(project.carouselTitle);
   const reachSubtext = asOptionalText(project.reachSubtext) || asOptionalText(project.carouselSubtext);

@@ -43,6 +43,8 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
     "lightMuted": lightMuted.background
   },
   paragraphOrder,
+  pageBackgroundColor,
+  headingColor,
   "pageSections": pageSections[] {
     _key,
     "kind": select(_type == "paragraphBlock" => "paragraph", "media"),

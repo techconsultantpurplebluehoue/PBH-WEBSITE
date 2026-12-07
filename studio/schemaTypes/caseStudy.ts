@@ -1,6 +1,17 @@
 import { defineField, defineType } from 'sanity'
 import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
 import { pageSectionsField } from './pageSections'
+import { ColorPickerInput } from '../components/ColorPickerInput'
+
+const HEX_COLOUR = /^#[0-9a-f]{6}$/i
+// How bright a colour is, 0 (black) to 1 (white).
+const brightness = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const s = parseInt(hex.slice(i, i + 2), 16) / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
 
 export default defineType({
   name: 'caseStudy',
@@ -25,6 +36,7 @@ export default defineType({
     },
   },
   fieldsets: [
+    { name: 'pageColours', title: 'Page colours', options: { collapsible: true, collapsed: false } },
     // Same order as the case study page on the website, top to bottom.
     { name: 'sectorLabel', title: '1. Sector label (small pill above the hero banner)', options: { collapsible: true, collapsed: false } },
     { name: 'hero', title: '2. Hero banner', options: { collapsible: true, collapsed: false } },
@@ -38,6 +50,27 @@ export default defineType({
   ],
   fields: [
     orderRankField({ type: "caseStudy" }),
+    defineField({
+      name: 'pageBackgroundColor',
+      fieldset: 'pageColours',
+      title: 'Background colour of this case study page',
+      type: 'string',
+      description: 'Optional. Click the colour box for the full palette and the eyedropper. Leave on automatic to keep the colour the website picks. The page text is white, so choose a dark colour.',
+      components: { input: ColorPickerInput },
+      validation: (Rule) => [
+        Rule.custom((value) => (!value || HEX_COLOUR.test(value) ? true : 'Use a colour code like #4c1f63')),
+        Rule.custom((value) => (value && HEX_COLOUR.test(value) && brightness(value) > 0.18 ? 'This colour is light. The white text on the page may be hard to read.' : true)).warning(),
+      ],
+    }),
+    defineField({
+      name: 'headingColor',
+      fieldset: 'pageColours',
+      title: 'Heading colour of this case study page',
+      type: 'string',
+      description: 'Optional. Used for the small headings (Overview, The Challenge and so on), the labels and the Project Architects titles. Leave on automatic to keep the colour the website picks.',
+      components: { input: ColorPickerInput },
+      validation: (Rule) => Rule.custom((value) => (!value || HEX_COLOUR.test(value) ? true : 'Use a colour code like #d8b37c')),
+    }),
     defineField({
       name: 'sector',
       fieldset: 'sectorLabel',
