@@ -617,7 +617,7 @@ const ZoomRevealVideo = ({ video, theme, backdropText, backgroundColor }) => {
             <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-white/12 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-[0_0_60px_rgba(255,255,255,0.12)] mb-6 group-hover:scale-105 transition-transform">
               <Play className="w-8 h-8 md:w-10 md:h-10 text-white translate-x-0.5" fill="currentColor" />
             </div>
-            <h3 className="text-white text-xl md:text-3xl font-primary font-semibold tracking-tight text-center px-4 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
+            <h3 className="text-white text-xl md:text-3xl font-primary font-semibold tracking-tight text-center px-4 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]" style={theme?.titleColor ? { color: theme.titleColor } : undefined}>
               {video.videoTitle || 'Watch Video'}
             </h3>
             {video.videoSubtitle && (

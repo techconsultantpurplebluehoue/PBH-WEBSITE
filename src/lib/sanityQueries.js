@@ -44,6 +44,7 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
   },
   paragraphOrder,
   pageBackgroundColor,
+  titleColor,
   headingColor,
   "pageSections": pageSections[] {
     _key,

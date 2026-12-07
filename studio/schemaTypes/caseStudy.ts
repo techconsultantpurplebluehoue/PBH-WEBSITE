@@ -36,7 +36,7 @@ export default defineType({
     },
   },
   fieldsets: [
-    { name: 'pageColours', title: 'Page colours', options: { collapsible: true, collapsed: false } },
+    { name: 'pageColours', title: 'Page colours (optional — leave on automatic to keep the current look)', options: { collapsible: true, collapsed: false } },
     // Same order as the case study page on the website, top to bottom.
     { name: 'sectorLabel', title: '1. Sector label (small pill above the hero banner)', options: { collapsible: true, collapsed: false } },
     { name: 'hero', title: '2. Hero banner', options: { collapsible: true, collapsed: false } },
@@ -53,9 +53,9 @@ export default defineType({
     defineField({
       name: 'pageBackgroundColor',
       fieldset: 'pageColours',
-      title: 'Background colour of this case study page',
+      title: '1. Background colour',
       type: 'string',
-      description: 'Optional. Click the colour box for the full palette and the eyedropper. Leave on automatic to keep the colour the website picks. The page text is white, so choose a dark colour.',
+      description: 'The colour behind the whole page. Click the colour box for the full palette and the eyedropper. The paragraphs and names are white, so choose a dark colour. Automatic = the colour the website picks.',
       components: { input: ColorPickerInput },
       validation: (Rule) => [
         Rule.custom((value) => (!value || HEX_COLOUR.test(value) ? true : 'Use a colour code like #4c1f63')),
@@ -63,11 +63,20 @@ export default defineType({
       ],
     }),
     defineField({
+      name: 'titleColor',
+      fieldset: 'pageColours',
+      title: '2. Big headings colour',
+      type: 'string',
+      description: 'The large titles: the case study name at the top, the gallery heading, the video title, the outcome heading and the words "Project Architects". Automatic = white.',
+      components: { input: ColorPickerInput },
+      validation: (Rule) => Rule.custom((value) => (!value || HEX_COLOUR.test(value) ? true : 'Use a colour code like #ffffff')),
+    }),
+    defineField({
       name: 'headingColor',
       fieldset: 'pageColours',
-      title: 'Heading colour of this case study page',
+      title: '3. Small headings and labels colour',
       type: 'string',
-      description: 'Optional. Used for the small headings (Overview, The Challenge and so on), the labels and the Project Architects titles. Leave on automatic to keep the colour the website picks.',
+      description: 'The small capital headings (OVERVIEW, THE CHALLENGE, STRATEGY, EXECUTION), the label pills under the banner, the words CREDITS & ARCHITECTURE, and the job titles in Project Architects (Creative Direction, Strategy, Design). Automatic = the colour the website picks.',
       components: { input: ColorPickerInput },
       validation: (Rule) => Rule.custom((value) => (!value || HEX_COLOUR.test(value) ? true : 'Use a colour code like #d8b37c')),
     }),

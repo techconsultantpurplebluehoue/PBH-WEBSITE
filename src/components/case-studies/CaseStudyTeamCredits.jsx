@@ -105,7 +105,7 @@ const getLuminance = (hex) => {
   return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
 };
 
-const CaseStudyTeamCredits = ({ project, bgDeep = 'transparent', brandColor, pageBg }) => {
+const CaseStudyTeamCredits = ({ project, bgDeep = 'transparent', brandColor, pageBg, headingColorOverride }) => {
   const clientStr = (project?.client || project?.title || '').toLowerCase();
   const calculatedBrand = getBrandColor(project, '#22d3ee');
   const finalBrandColor = (clientStr.includes('creators connect') ? '#d4cefc' : (brandColor || calculatedBrand));
@@ -160,6 +160,9 @@ const CaseStudyTeamCredits = ({ project, bgDeep = 'transparent', brandColor, pag
     tagColor = null; headingColor = null;
     accentGrad = `linear-gradient(to right, var(--brand-color), #8b5cf6, #d946ef)`;
   }
+
+  // A big-heading colour chosen in Sanity wins for the "Project Architects" title.
+  if (headingColorOverride) headingColor = headingColorOverride;
 
   return (
     <section

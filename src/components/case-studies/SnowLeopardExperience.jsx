@@ -698,7 +698,7 @@ const VideoLinkTile = ({ link, index }) => {
   );
 };
 
-const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, containImages = false, accentColor = '#be185d', isCreatorsConnect = false, sections = [] }) => {
+const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, containImages = false, accentColor = '#be185d', isCreatorsConnect = false, sections = [], titleColor = null }) => {
   const isMobile = useIsMobile();
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -967,7 +967,7 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
           transition={{ duration: 0.8 }}
           className="text-center mb-14 px-4"
         >
-          {title && <h2 className="t-body font-medium font-primary text-white mb-4">{title}</h2>}
+          {title && <h2 className="t-body font-medium font-primary text-white mb-4" style={titleColor ? { color: titleColor } : undefined}>{title}</h2>}
           {subtext && <p className="t-body text-white/80 leading-relaxed font-secondary">{subtext}</p>}
           <div className="w-16 h-[1px] bg-gradient-to-r from-transparent via-[#be185d]/60 to-transparent mx-auto mt-6" />
         </motion.div>
@@ -1261,6 +1261,9 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
   const isHexColour = (value) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value.trim());
   const chosenBg = isHexColour(project?.pageBackgroundColor) ? project.pageBackgroundColor.trim() : null;
   const chosenHeading = isHexColour(project?.headingColor) ? project.headingColor.trim() : null;
+  // Big headings: page title, gallery heading, video title, outcome heading, "Project Architects".
+  const chosenTitle = isHexColour(project?.titleColor) ? project.titleColor.trim() : null;
+  const titleStyle = chosenTitle ? { color: chosenTitle } : undefined;
   const autoTheme = getTheme();
   const dynamicBgColor = chosenBg || autoTheme.bg;
   const dynamicBtnBg = chosenHeading || autoTheme.btn;
@@ -1395,6 +1398,7 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
             data-case-study-title
+            style={titleStyle}
             className="mb-6 max-w-[1200px] font-primary t-display font-medium leading-[0.9] tracking-tight text-white drop-shadow-[0_24px_60px_rgba(0,0,0,0.35)]"
           >
             {typeof project?.client === 'string' ? project.client.trim() : (project?.title || 'Case Study')}
@@ -1413,6 +1417,7 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
         accentColor={dynamicBtnBg}
         isCreatorsConnect={isCreatorsConnect}
         sections={pageSections}
+        titleColor={chosenTitle}
       />
 
       {/* Pre-Video Media (Full Bleed) */}
@@ -1473,7 +1478,8 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
             panel: dynamicBgColor,
             bgDeep: dynamicBgColor,
             secondary: dynamicBtnBg,
-            ambientGlow: dynamicBtnBg
+            ambientGlow: dynamicBtnBg,
+            titleColor: chosenTitle
           };
 
           return (
@@ -1494,7 +1500,7 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
           >
             <div className="w-[1px] h-24 bg-gradient-to-b from-transparent to-white/30 mx-auto mb-12" />
             {outcomeHeading && (
-              <h3 className="t-body font-secondary text-white mb-6 leading-tight max-w-4xl mx-auto drop-shadow-2xl">
+              <h3 className="t-body font-secondary text-white mb-6 leading-tight max-w-4xl mx-auto drop-shadow-2xl" style={titleStyle}>
                 {outcomeHeading}
               </h3>
             )}
@@ -1509,7 +1515,7 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
 
       </div>
 <DynamicBgSetter bg={dynamicBgColor} btnBg={dynamicBtnBg} />
-<CaseStudyTeamCredits project={project} bgDeep="transparent" brandColor={dynamicBtnBg} pageBg={themeFromBanner ? dynamicBgColor : undefined} />
+<CaseStudyTeamCredits project={project} bgDeep="transparent" brandColor={dynamicBtnBg} pageBg={themeFromBanner ? dynamicBgColor : undefined} headingColorOverride={chosenTitle} />
       <CaseStudyPortfolioReturn navigate={navigate} SITE_SETTINGS={SITE_SETTINGS} project={project} brandColor={dynamicBtnBg} />
     </div>
   );
