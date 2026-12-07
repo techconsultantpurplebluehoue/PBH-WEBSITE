@@ -42,6 +42,7 @@ export default defineType({
     },
   },
   fieldsets: [
+    { name: 'featuredSet', title: 'Featured on the Work page', options: { collapsible: true, collapsed: false } },
     { name: 'pageColours', title: 'Page colours (optional — leave on automatic to keep the current look)', options: { collapsible: true, collapsed: false } },
     // Same order as the case study page on the website, top to bottom.
     { name: 'sectorLabel', title: '1. Sector label (small pill above the hero banner)', options: { collapsible: true, collapsed: false } },
@@ -56,6 +57,26 @@ export default defineType({
   ],
   fields: [
     orderRankField({ type: "caseStudy" }),
+    defineField({
+      name: 'featured',
+      fieldset: 'featuredSet',
+      title: 'Feature this case study',
+      type: 'boolean',
+      description: 'Turn on to show this case study large at the top of the Work page. If no case study is switched on, the newest one is featured automatically. Keep it on for one case study at a time.',
+      initialValue: false,
+      validation: (Rule) =>
+        Rule.custom(async (value, context) => {
+          if (!value) return true
+          const id = (context.document?._id || '').replace(/^drafts\./, '')
+          const others: string[] = await context
+            .getClient({ apiVersion: '2024-05-27' })
+            .fetch('*[_type == "caseStudy" && featured == true && !(_id in [$id, "drafts." + $id])].client', { id })
+          const names = Array.from(new Set(others.filter(Boolean)))
+          return names.length > 0
+            ? `Also switched on for: ${names.join(', ')}. The newest of them is the one shown. Switch the others off to be sure.`
+            : true
+        }).warning(),
+    }),
     defineField({
       name: 'pageBackgroundColor',
       fieldset: 'pageColours',
@@ -401,6 +422,8 @@ export default defineType({
           name: 'heroVideo', 
           title: 'Hero Video (Fallback for Image)', 
           type: 'file',
+          // No case study uses this; the hero video belongs in section 2. Shown only if it ever holds a file.
+          hidden: ({ value }) => !value,
           options: { accept: 'video/*' },
           description: 'Spans the top of the case study. If provided, this video takes precedence over the Hero Image.' 
         }),

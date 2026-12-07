@@ -1,6 +1,7 @@
 export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, coalesce(workPageOrder, order, 999999), _createdAt) {
   _id,
   _createdAt,
+  featured,
   "cmsId": _id,
   id,
   orderRank,

@@ -33,6 +33,25 @@ export const normalizeCaseStudyUrlId = (item, referenceItems = []) => {
   return slugifyClient(item?.client) || item?._id || item?.cmsId || '';
 };
 
+const createdTime = (item) => {
+  const time = item?._createdAt ? Date.parse(item._createdAt) : NaN;
+  return Number.isFinite(time) ? time : 0;
+};
+
+/**
+ * The case study shown large at the top of the Work page.
+ * 1. One marked "Featured" in Sanity (if several are marked, the newest of them).
+ * 2. Otherwise the newest case study.
+ * 3. Otherwise (no dates at all, e.g. offline fallback data) the first in the list.
+ */
+export const pickFeaturedCaseStudy = (items = []) => {
+  if (!Array.isArray(items) || items.length === 0) return undefined;
+  const newestOf = (list) => list.reduce((best, item) => (createdTime(item) > createdTime(best) ? item : best), list[0]);
+  const marked = items.filter((item) => item?.featured === true);
+  if (marked.length > 0) return newestOf(marked);
+  return items.some((item) => createdTime(item) > 0) ? newestOf(items) : items[0];
+};
+
 export const orderCaseStudies = (items = [], referenceItems = []) => {
   const referenceIndex = new Map();
   referenceItems.forEach((item, index) => {

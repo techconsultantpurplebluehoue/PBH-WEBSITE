@@ -4,7 +4,7 @@ import { PortableText } from '@portabletext/react';
 import { useSanity } from './lib/useSanity';
 import { useEditableUiCopy } from './lib/useEditableUiCopy';
 import { CASE_STUDIES_QUERY, GET_JOURNAL_ARTICLES, GET_PROBLEM_DATA, GET_QUIZ_QUESTIONS, GET_ROUTES_INFO, GET_DELIVERABLES, GET_SITE_SETTINGS, GET_TEAM_MEMBERS, GET_CORE_VALUES, GET_TIMELINE, GET_FRAMEWORK, GET_FAQS, GET_SCOPE_BUILDER_CONTENT } from './lib/sanityQueries';
-import { normalizeCaseStudyUrlId, orderCaseStudies } from './lib/caseStudyOrdering';
+import { pickFeaturedCaseStudy, normalizeCaseStudyUrlId, orderCaseStudies } from './lib/caseStudyOrdering';
 import { motion, AnimatePresence, useScroll, useTransform, useInView, useSpring, useMotionValue, useMotionTemplate, useAnimationFrame, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight, Sparkles, Zap, CheckCircle2,
@@ -6472,8 +6472,8 @@ const WorkPage = ({ navigate }) => {
   const filteredCaseStudies = activeWorkFilter === 'all'
     ? caseStudies
     : caseStudies.filter((caseStudy) => getCaseStudyWorkCategory(caseStudy) === activeWorkFilter);
-  const featuredCaseStudy = filteredCaseStudies[0];
-  const gridCaseStudies = filteredCaseStudies.slice(1);
+  const featuredCaseStudy = pickFeaturedCaseStudy(filteredCaseStudies);
+  const gridCaseStudies = filteredCaseStudies.filter((caseStudy) => caseStudy !== featuredCaseStudy);
   const featuredIsCreatorsConnect = isCreatorsConnectCaseStudy(featuredCaseStudy);
 
   return (
@@ -6491,23 +6491,41 @@ const WorkPage = ({ navigate }) => {
         <>
 
         {/* Featured Case Study Hero */}
-        {featuredCaseStudy && (
+        {featuredCaseStudy && (() => {
+          const featuredMedia = featuredCaseStudy.bannerVideo || featuredCaseStudy.fullStory?.heroVideo || featuredCaseStudy.bannerImage || featuredCaseStudy.fullStory?.heroImg || featuredCaseStudy.imageUrl;
+          const featuredIsVideo = Boolean(featuredCaseStudy.bannerVideo || featuredCaseStudy.fullStory?.heroVideo);
+          const featuredIsSnowLeopard = isSnowLeopardCaseStudy(featuredCaseStudy);
+          // Show the whole banner (nothing cut off) over a soft blurred copy of itself.
+          // The two hand-tuned cards and videos keep their existing framing.
+          const showWholeBanner = !featuredIsVideo && !featuredIsSnowLeopard && !featuredIsCreatorsConnect;
+          const featuredName = (featuredCaseStudy.client || '').trim();
+          const featuredSummary = (featuredCaseStudy.challenge || '').trim();
+          // Long names get a smaller title so the card never overflows.
+          const featuredTitleStyle = featuredName.length > 30
+            ? { fontSize: 'clamp(1.75rem, 2.2vw, 2.4rem)', lineHeight: 1.1 }
+            : featuredName.length > 18
+              ? { fontSize: 'clamp(1.9rem, 2.7vw, 2.9rem)', lineHeight: 1.08 }
+              : undefined;
+          return (
         <FadeUp delay={0.1} className="mb-24 w-full">
-          <div data-pbh-copy-ignore onClick={() => navigate('work/' + featuredCaseStudy.id)} className="group relative border border-white/10 rounded-[32px] overflow-hidden flex flex-col lg:flex-row h-auto lg:h-[500px] cursor-pointer w-full shadow-2xl transition-all duration-700 hover:border-white/30" style={{ backgroundColor: palette.panel }}>
-            <div className={`w-full lg:w-[55%] shrink-0 relative overflow-hidden ${featuredIsCreatorsConnect ? 'bg-[#f7f4ff]' : 'bg-[#0a0a0a]'}`}>
-              {(featuredCaseStudy.bannerVideo || featuredCaseStudy.fullStory?.heroVideo || featuredCaseStudy.bannerImage || featuredCaseStudy.fullStory?.heroImg || featuredCaseStudy.imageUrl) ? (
-                <CaseStudyMedia 
-                  src={featuredCaseStudy.bannerVideo || featuredCaseStudy.fullStory?.heroVideo || featuredCaseStudy.bannerImage || featuredCaseStudy.fullStory?.heroImg || featuredCaseStudy.imageUrl} 
-                  alt={featuredCaseStudy.client} 
-                  className={`w-full h-full min-h-[350px] transition-transform duration-1000 ease-out ${featuredIsCreatorsConnect ? 'object-contain' : 'object-cover group-hover:scale-105'}`}
-                  style={
-                    isSnowLeopardCaseStudy(featuredCaseStudy)
-                      ? { objectPosition: '14% center' }
-                      : featuredIsCreatorsConnect
-                        ? { objectPosition: 'center center' }
-                        : undefined
-                  }
-                />
+          <div data-pbh-copy-ignore onClick={() => navigate('work/' + featuredCaseStudy.id)} className="group relative border border-white/10 rounded-[32px] overflow-hidden flex flex-col lg:flex-row h-auto lg:min-h-[500px] cursor-pointer w-full shadow-2xl transition-all duration-700 hover:border-white/30" style={{ backgroundColor: palette.panel }}>
+            <div className={`w-full lg:w-[55%] shrink-0 relative overflow-hidden aspect-video lg:aspect-auto ${featuredIsCreatorsConnect ? 'bg-[#f7f4ff]' : 'bg-[#0a0a0a]'}`}>
+              {featuredMedia ? (
+                <>
+                  {showWholeBanner && (
+                    <img src={featuredMedia} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-70" />
+                  )}
+                  <CaseStudyMedia 
+                    src={featuredMedia} 
+                    alt={featuredCaseStudy.client} 
+                    className={`absolute inset-0 w-full h-full transition-transform duration-1000 ease-out ${(featuredIsCreatorsConnect || showWholeBanner) ? 'object-contain' : 'object-cover'} ${featuredIsCreatorsConnect ? '' : 'group-hover:scale-[1.03]'}`}
+                    style={
+                      featuredIsSnowLeopard
+                        ? { objectPosition: '14% center' }
+                        : { objectPosition: 'center center' }
+                    }
+                  />
+                </>
               ) : (
                 <>
                   <div className="absolute inset-0 opacity-30 mix-blend-screen transition-transform duration-1000 ease-out group-hover:scale-105"  />
@@ -6515,18 +6533,21 @@ const WorkPage = ({ navigate }) => {
                 </>
               )}
             </div>
-            <div className="w-full lg:w-[45%] p-8 lg:p-12 flex flex-col justify-center border-t lg:border-t-0 lg:border-l border-white/5">
-              <span className="font-secondary t-body tracking-wide uppercase block mb-4" style={{ color: palette.primary }}>Featured Case Study • {featuredCaseStudy.sector}</span>
-              <h3 className="t-display mb-6">{featuredCaseStudy.client}</h3>
-              <p className="t-body text-white/60 mb-10 pb-1 max-w-lg leading-relaxed line-clamp-4">{featuredCaseStudy.challenge}</p>
-              <div className="flex gap-4 mb-12 flex-wrap">
+            <div className="w-full lg:w-[45%] p-8 lg:p-12 flex flex-col justify-center gap-6 border-t lg:border-t-0 lg:border-l border-white/5">
+              <span className="font-secondary t-body tracking-wide uppercase block" style={{ color: palette.primary }}>Featured Case Study{featuredCaseStudy.sector ? ` • ${featuredCaseStudy.sector}` : ''}</span>
+              <h3 className="t-display" style={featuredTitleStyle}>{featuredCaseStudy.client}</h3>
+              {featuredSummary && (
+                <p className="t-body text-white/60 max-w-lg leading-relaxed line-clamp-3">{featuredSummary}</p>
+              )}
+              <div className="flex gap-3 flex-wrap">
                 {getVisibleCaseStudyTags(featuredCaseStudy).map(t => <span key={t} className="px-3 py-1 rounded-full border border-white/25 bg-white/10 text-white/75 t-label font-secondary tracking-wide uppercase backdrop-blur-sm">{t}</span>)}
               </div>
-              <div className="mt-auto flex items-center gap-2 font-secondary t-body font-semibold text-white/70 group-hover:text-white transition-colors">{SITE_SETTINGS?.readFullCaseStudyLabel || "Read Full Case Study"} <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-2" /></div>
+              <div className="mt-2 flex items-center gap-2 font-secondary t-body font-semibold text-white/70 group-hover:text-white transition-colors">{SITE_SETTINGS?.readFullCaseStudyLabel || "Read Full Case Study"} <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-2" /></div>
             </div>
           </div>
         </FadeUp>
-        )}
+          );
+        })()}
 
         <FadeUp delay={0.2} className="flex gap-4 mb-12 border-b border-white/10 pb-6 overflow-x-auto font-secondary w-full custom-scrollbar">
           {WORK_PAGE_FILTERS.map((filter) => {
