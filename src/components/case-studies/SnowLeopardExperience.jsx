@@ -626,6 +626,77 @@ const renderCaseStudyTextBlock = (rawText, textItem, accentColor = '#be185d') =>
   );
 };
 
+// One tile in a "row of video links". Instagram only offers its framed player,
+// so the player is laid out at a fixed size and scaled inside a 9:16 window that
+// shows just the video (the Instagram header and footer fall outside the window).
+// YouTube / Vimeo links fill a 16:9 tile as they are.
+const IG_LAYOUT_WIDTH = 400;   // width the Instagram player is laid out at
+const IG_HEADER = 54;          // height of the Instagram header bar
+const IG_MEDIA_RATIO = 1.25;   // Instagram shows the video in a 4:5 box
+const IG_FILL = (16 / 9) / IG_MEDIA_RATIO; // zoom that makes a 9:16 reel fill the tile
+
+const VideoLinkTile = ({ link, index }) => {
+  const tileRef = useRef(null);
+  const [tileWidth, setTileWidth] = useState(0);
+  const isInstagram = /instagram\.com/i.test(link);
+
+  useEffect(() => {
+    const node = tileRef.current;
+    if (!node) return undefined;
+    const measure = () => setTileWidth(node.getBoundingClientRect().width);
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!isInstagram) {
+    return (
+      <div ref={tileRef} className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
+        <iframe
+          src={getSafeEmbedUrl(link)}
+          title={`Video ${index + 1}`}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          allowFullScreen
+          className="absolute inset-0 w-full h-full"
+          style={{ border: 'none' }}
+        />
+      </div>
+    );
+  }
+
+  const scale = tileWidth > 0 ? (tileWidth / IG_LAYOUT_WIDTH) * IG_FILL : 0;
+  return (
+    <div ref={tileRef} className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: '9 / 16' }}>
+      {scale > 0 && (
+        <iframe
+          src={getSafeEmbedUrl(link).replace('/embed/captioned', '/embed')}
+          title={`Video ${index + 1}`}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          allowFullScreen
+          scrolling="no"
+          style={{
+            position: 'absolute',
+            border: 'none',
+            width: IG_LAYOUT_WIDTH,
+            height: IG_HEADER + IG_LAYOUT_WIDTH * IG_MEDIA_RATIO,
+            transformOrigin: '0 0',
+            transform: `scale(${scale})`,
+            left: -((IG_LAYOUT_WIDTH * scale - tileWidth) / 2),
+            top: -(IG_HEADER * scale),
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
 const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, containImages = false, accentColor = '#be185d', isCreatorsConnect = false, sections = [] }) => {
   const isMobile = useIsMobile();
   const containerRef = useRef(null);
@@ -934,40 +1005,24 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
             }
 
             // SINGLE LANDSCAPE — Full bleed, edge to edge, no margin
-            // ROW OF VIDEO LINKS — Instagram / YouTube / Vimeo players side by side
+            // ROW OF VIDEO LINKS — shown edge to edge like a photo strip
             if (slot.type === 'embed-row') {
               const count = slot.links.length;
-              const columns = count >= 4 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' : count === 3 ? 'grid-cols-1 sm:grid-cols-3' : count === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1';
+              const columns = count >= 4 ? 'grid-cols-2 lg:grid-cols-4' : count === 3 ? 'grid-cols-3' : count === 2 ? 'grid-cols-2' : 'grid-cols-1';
               return (
-                <div key={`embed-${sIdx}`} className={`grid ${columns} gap-5 md:gap-8 w-full max-w-[1400px] mx-auto px-4 md:px-8 relative z-20 items-start`}>
-                  {slot.links.map((link, i) => {
-                    const isInstagram = /instagram\.com/i.test(link);
-                    const embedUrl = isInstagram
-                      ? getSafeEmbedUrl(link).replace('/embed/captioned', '/embed')
-                      : getSafeEmbedUrl(link);
-                    return (
-                      <motion.div
-                        key={`${link}-${i}`}
-                        initial={{ opacity: 0, y: 40, scale: 0.97 }}
-                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                        viewport={{ once: true, margin: '400px' }}
-                        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: i * 0.1 }}
-                        className="relative w-full max-w-[420px] mx-auto overflow-hidden rounded-xl bg-white shadow-[0_16px_48px_rgba(0,0,0,0.55)]"
-                        style={{ paddingBottom: isInstagram ? 'calc(125% + 216px)' : '56.25%' }}
-                      >
-                        <iframe
-                          src={embedUrl}
-                          title={`Video ${i + 1}`}
-                          loading="lazy"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                          allowFullScreen
-                          scrolling="no"
-                          className="absolute inset-0 w-full h-full"
-                          style={{ border: 'none' }}
-                        />
-                      </motion.div>
-                    );
-                  })}
+                <div key={`embed-${sIdx}`} className={`grid ${columns} gap-0 w-full relative z-20`}>
+                  {slot.links.map((link, i) => (
+                    <motion.div
+                      key={`${link}-${i}`}
+                      initial={{ opacity: 0, y: 40 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: '400px' }}
+                      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: i * 0.1 }}
+                      className="w-full"
+                    >
+                      <VideoLinkTile link={link} index={i} />
+                    </motion.div>
+                  ))}
                 </div>
               );
             }
