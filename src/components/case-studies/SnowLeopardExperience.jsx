@@ -814,6 +814,10 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
         isBookmark: isNarrowBookmark,
         isVideo,
         isGif,
+        // A "paragraph between images" item from the Sanity gallery
+        textBlock: (img.source?._type === 'galleryText' && typeof img.source.text === 'string' && img.source.text.trim())
+          ? { label: (img.source.heading || '').trim(), text: img.source.text.trim() }
+          : null,
         // A "row of video links" item from the Sanity gallery
         embedLinks: (img.source?._type === 'videoLinkRow' || img._type === 'videoLinkRow')
           ? (img.source?.links || img.links || []).filter(Boolean)
@@ -831,6 +835,18 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
   
   for (let i = 0; i < enhancedImages.length; i++) {
     const img = enhancedImages[i];
+
+    // A paragraph the editor placed between images: close the current row and
+    // put the text exactly here.
+    if (img.source?._type === 'galleryText') {
+      if (currentRow.length > 0) {
+        slots.push({ type: 'justified-row', images: [...currentRow], aspectSum: currentRowAspectSum });
+        currentRow = [];
+        currentRowAspectSum = 0;
+      }
+      if (img.textBlock) slots.push({ type: 'text', block: img.textBlock, manual: true });
+      continue;
+    }
 
     // A row of video links sits where a wide image would: its own full row,
     // followed by the next paragraph.
@@ -896,7 +912,8 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
   // Fix consecutive text blocks: interleave images between them
   // Find sequences of 2+ consecutive 'text' slots and pull the nearest image row between them
   for (let s = 0; s < slots.length - 1; s++) {
-    if (slots[s].type === 'text' && slots[s + 1]?.type === 'text') {
+    // Paragraphs the editor placed by hand stay exactly where they were put.
+    if (slots[s].type === 'text' && slots[s + 1]?.type === 'text' && !slots[s].manual && !slots[s + 1].manual) {
       // Find the nearest image slot BEFORE this text pair to split
       let imgIdx = -1;
       for (let j = s - 1; j >= 0; j--) {

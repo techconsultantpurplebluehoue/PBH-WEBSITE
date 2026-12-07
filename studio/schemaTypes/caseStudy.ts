@@ -250,6 +250,19 @@ export default defineType({
             },
             {
               type: 'object',
+              name: 'galleryText',
+              title: 'Paragraph (text between images)',
+              fields: [
+                defineField({ name: 'heading', title: 'Small heading (optional)', type: 'string' }),
+                defineField({ name: 'text', title: 'Paragraph text', type: 'text', rows: 8, validation: (Rule) => Rule.required() }),
+              ],
+              preview: {
+                select: { heading: 'heading', text: 'text' },
+                prepare: ({ heading, text }) => ({ title: heading ? `Paragraph: ${heading}` : 'Paragraph', subtitle: text }),
+              },
+            },
+            {
+              type: 'object',
               name: 'videoLinkRow',
               title: 'Row of video links (Instagram, YouTube, Vimeo)',
               fields: [

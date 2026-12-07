@@ -25,6 +25,12 @@ export const packMediaRows = (media = []) => {
   };
 
   media.forEach((item) => {
+    // A paragraph placed between images by the editor.
+    if (item.textBlock) {
+      flush();
+      rows.push({ type: 'text', block: item.textBlock, manual: true });
+      return;
+    }
     // A row of video links (Instagram, YouTube, Vimeo) is its own row.
     if (item.embedLinks?.length) {
       flush();
