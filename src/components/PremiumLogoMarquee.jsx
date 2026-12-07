@@ -39,6 +39,8 @@ const LOGOS = [
   { src: '/pbh-logos/kanti-sweets.png',       name: 'Kanti Sweets' },
   { src: '/pbh-logos/artboard6.png',          name: 'Bella Vita' },
   { src: '/pbh-logos/novus.png',              name: 'IIT Delhi' },
+  { src: '/pbh-logos/nzii.png',               name: 'Net Zero India Initiative' },
+  { src: '/pbh-logos/cepora.png',             name: 'CEPoRA, IIT Delhi' },
 ];
 
 const LOGO_CASE_STUDY_ALIASES = {
@@ -124,6 +126,8 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
       // BUMPED UP further per request
       'Sayre Therapeutics': 'h-[200px] md:h-[280px]',
       'IIT Delhi': 'h-[240px] md:h-[320px]',
+      'Net Zero India Initiative': 'h-[90px] md:h-[125px]',
+      'CEPoRA, IIT Delhi': 'h-[52px] md:h-[72px]',
       'Navankur': 'h-[160px] md:h-[220px]',
       
       'Kanti Sweets': 'h-[180px] md:h-[260px]',
