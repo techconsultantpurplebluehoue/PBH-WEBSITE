@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import CaseStudyVideoHero, { hasVideoHeroSource } from './CaseStudyVideoHero';
 import { getSafeEmbedUrl } from '../../lib/videoUtils';
 import CaseStudyMedia, { normalizeMediaItems, getMediaUrl, isVideoMedia, isGifMedia } from './CaseStudyMedia';
+import { buildSectionSlots } from './pageSections';
 import CaseStudySectorPill from './CaseStudySectorPill';
 import PreVideoMedia from './PreVideoMedia';
 import CaseStudyPortfolioReturn from './CaseStudyPortfolioReturn';
@@ -625,7 +626,7 @@ const renderCaseStudyTextBlock = (rawText, textItem, accentColor = '#be185d') =>
   );
 };
 
-const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, containImages = false, accentColor = '#be185d', isCreatorsConnect = false }) => {
+const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, containImages = false, accentColor = '#be185d', isCreatorsConnect = false, sections = [] }) => {
   const isMobile = useIsMobile();
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -672,7 +673,7 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
 
   const textBlocks = rawTextBlocks.filter(b => b.text && b.text.length > 10);
 
-  const enhancedImages = images
+  const enhanceMedia = (list) => list
     .filter(img => {
       // Exclude low-res square icons (e.g. 324x324) that cause blurriness in high-res photo galleries
       const url = getMediaUrl(img) || '';
@@ -743,6 +744,7 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
         isGif
       };
     });
+  const enhancedImages = enhanceMedia(images);
 
   const slots = [];
   let textIdx = 0;
@@ -841,6 +843,11 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
     }
   }
 
+  // Page sections built by hand in Sanity replace the automatic layout above.
+  // No sections = the automatic layout, exactly as before.
+  const sectionSlots = buildSectionSlots(sections, enhanceMedia);
+  const renderSlots = sectionSlots.length > 0 ? sectionSlots : slots;
+
   return (
     <div ref={containerRef} className="w-[100vw] relative left-1/2 -translate-x-1/2 mt-32 z-20 overflow-hidden">
       {hasIntro && (
@@ -864,7 +871,7 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
         </div>
 
         <div className="relative z-10 w-full flex flex-col gap-8 md:gap-16 pb-0">
-          {slots.map((slot, sIdx) => {
+          {renderSlots.map((slot, sIdx) => {
 
             if (slot.type === 'text') {
               const textContainer = {
@@ -890,6 +897,7 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
                     className="w-full flex flex-col items-center justify-center py-12 md:py-24 px-4 text-center"
                   >
                     <div className="max-w-7xl mx-auto flex flex-col items-center">
+                      {slot.block.label ? (
                       <motion.h3
                         variants={textItem}
                         style={{ color: accentColor || '#be185d' }}
@@ -897,6 +905,7 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
                       >
                         {slot.block.label}
                       </motion.h3>
+                      ) : null}
                       {renderCaseStudyTextBlock(slot.block?.text, textItem, accentColor)}
                     </div>
                   </motion.div>
@@ -1117,6 +1126,12 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
   const outcomeText = asOptionalText(project.outcomeText);
   const stats = (project.fullStory?.stats || []).map(getStatContent).filter(Boolean).slice(0, 2);
 
+  const pageSections = (Array.isArray(project.pageSections) ? project.pageSections : []).map((section) => (
+    section?.kind === 'media'
+      ? { ...section, media: normalizeMediaItems(section.media, project.client || 'Case study media') }
+      : section
+  ));
+
   const content = {
     aboutLabel: asOptionalText(project.overviewHeading) || "Overview",
     about: asOptionalText(project.overview),
@@ -1251,6 +1266,7 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
         containImages={isSLT || isAriseVentures}
         accentColor={dynamicBtnBg}
         isCreatorsConnect={isCreatorsConnect}
+        sections={pageSections}
       />
 
       {/* Pre-Video Media (Full Bleed) */}

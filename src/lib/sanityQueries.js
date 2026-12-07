@@ -35,6 +35,17 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
   "bannerVideo": bannerVideo.asset->url,
   "bannerImageDimensions": bannerImage.asset->metadata.dimensions,
   paragraphOrder,
+  "pageSections": pageSections[] {
+    _key,
+    "kind": select(_type == "paragraphBlock" => "paragraph", "media"),
+    heading,
+    text,
+    _type == "imageBlock" => { "media": [image { _key, alt, caption, "url": asset->url, "mimeType": asset->mimeType, "extension": asset->extension, "metadata": asset->metadata { "dimensions": dimensions { width, height, aspectRatio } } }] },
+    _type == "imagesBlock" => { "media": images[] { _key, alt, caption, "url": asset->url, "mimeType": asset->mimeType, "extension": asset->extension, "metadata": asset->metadata { "dimensions": dimensions { width, height, aspectRatio } } } },
+    _type == "videoBlock" => { "media": [{ _key, alt, "url": coalesce(file.asset->url, link), "mimeType": file.asset->mimeType, "isVideo": true }] },
+    _type == "videosBlock" => { "media": videos[] { _key, alt, caption, "url": asset->url, "mimeType": asset->mimeType, "extension": asset->extension, "metadata": asset->metadata { "dimensions": dimensions { width, height, aspectRatio } }, "isVideo": true } },
+    _type == "mixedMediaBlock" => { "media": items[] { _key, alt, caption, "url": asset->url, "mimeType": asset->mimeType, "extension": asset->extension, "metadata": asset->metadata { "dimensions": dimensions { width, height, aspectRatio } } } }
+  },
   challengeHeading,
   solutionHeading,
   deliverablesHeading,

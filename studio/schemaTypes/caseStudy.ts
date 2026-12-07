@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
+import { pageSectionsField } from './pageSections'
 
 export default defineType({
   name: 'caseStudy',
@@ -25,26 +26,23 @@ export default defineType({
   },
   fieldsets: [
     // Same order as the case study page on the website, top to bottom.
-    { name: 'titleLabels', title: '1. Title & labels', options: { collapsible: true, collapsed: false } },
-    { name: 'hero', title: '2. Hero banner (under the title)', options: { collapsible: true, collapsed: false } },
-    { name: 'storyText', title: '3. Paragraphs (Overview, Challenge, Strategy, Execution)', options: { collapsible: true, collapsed: false } },
-    { name: 'gallery', title: '4. Image gallery headings', options: { collapsible: true, collapsed: false } },
-    { name: 'videos', title: '6. Videos', options: { collapsible: true, collapsed: false } },
-    { name: 'outcome', title: '7. Outcome', options: { collapsible: true, collapsed: false } },
-    { name: 'seo', title: '10. SEO (Google)', options: { collapsible: true, collapsed: true } },
-    { name: 'listing', title: '11. Work page listing & setup', options: { collapsible: true, collapsed: true } },
-    { name: 'firefox', title: '12. Firefox case study only', options: { collapsible: true, collapsed: true } },
+    { name: 'sectorLabel', title: '1. Sector label (small pill above the hero banner)', options: { collapsible: true, collapsed: false } },
+    { name: 'hero', title: '2. Hero banner', options: { collapsible: true, collapsed: false } },
+    { name: 'titleLabels', title: '3. Role labels and title', options: { collapsible: true, collapsed: false } },
+    { name: 'gallery', title: '4. Gallery heading (shown above the paragraphs and images)', options: { collapsible: true, collapsed: false } },
+    { name: 'storyText', title: '5. Overview paragraph', options: { collapsible: true, collapsed: false } },
+    { name: 'legacyText', title: 'Older paragraph fields (used only when the ones in section 6 are empty)', options: { collapsible: true, collapsed: true } },
+    { name: 'videos', title: '7. Videos', options: { collapsible: true, collapsed: false } },
+    { name: 'outcome', title: '8. Outcome', options: { collapsible: true, collapsed: false } },
+    { name: 'seo', title: '11. SEO (Google)', options: { collapsible: true, collapsed: true } },
+    { name: 'listing', title: '12. Work page listing & setup', options: { collapsible: true, collapsed: true } },
+    { name: 'firefox', title: '13. Firefox case study only', options: { collapsible: true, collapsed: true } },
   ],
   fields: [
-    defineField({
-      name: 'client',
-      fieldset: 'titleLabels',
-      title: 'Client',
-      type: 'string',
-    }),
+    orderRankField({ type: "caseStudy" }),
     defineField({
       name: 'sector',
-      fieldset: 'titleLabels',
+      fieldset: 'sectorLabel',
       title: 'Sector',
       type: 'string',
       description: 'Select the sector this case study belongs to. Choose "Other" if none fit.',
@@ -91,22 +89,15 @@ export default defineType({
     }),
     defineField({
       name: 'customSector',
-      fieldset: 'titleLabels',
+      fieldset: 'sectorLabel',
       title: 'Custom Sector',
       type: 'string',
       description: 'Please specify the sector.',
       hidden: ({document}) => document?.sector !== 'Other',
     }),
     defineField({
-      name: 'roles',
-      fieldset: 'titleLabels',
-      title: 'Roles',
-      type: 'array',
-      of: [{type: 'string'}],
-    }),
-    defineField({
       name: 'tags',
-      fieldset: 'titleLabels',
+      fieldset: 'sectorLabel',
       title: 'Tags',
       type: 'array',
       of: [{type: 'string'}],
@@ -126,6 +117,48 @@ export default defineType({
       type: 'file',
       options: { accept: 'video/*' },
       description: 'Upload a video to be used as the banner. If provided, the video will take precedence over the Banner Image.'
+    }),
+    defineField({
+      name: 'roles',
+      fieldset: 'titleLabels',
+      title: 'Roles',
+      type: 'array',
+      of: [{type: 'string'}],
+    }),
+    defineField({
+      name: 'client',
+      fieldset: 'titleLabels',
+      title: 'Client',
+      type: 'string',
+    }),
+    pageSectionsField,
+    defineField({
+      name: 'reachHeading',
+      fieldset: 'gallery',
+      title: 'Interactive Reach Section Heading',
+      type: 'string',
+      description: 'Optional heading for the Snow Leopard-style interactive map/gallery section. Leave blank to hide the heading.'
+    }),
+    defineField({
+      name: 'reachSubtext',
+      fieldset: 'gallery',
+      title: 'Interactive Reach Section Subtext',
+      type: 'string',
+      description: 'Optional subtext for the Snow Leopard-style interactive map/gallery section.'
+    }),
+    defineField({
+      name: 'carouselTitle',
+      fieldset: 'gallery',
+      title: 'Image Gallery Title',
+      type: 'string',
+      description: 'Title shown above the image carousel on the case study page. Defaults to "The Unfolding Story".'
+    }),
+    defineField({
+      name: 'carouselSubtext',
+      fieldset: 'gallery',
+      title: 'Image Gallery Subtext',
+      type: 'string',
+      description: 'Subtitle shown below the gallery title. Defaults to "Scroll or drag to explore".'
     }),
     defineField({
       name: 'paragraphOrder',
@@ -170,77 +203,11 @@ export default defineType({
       description: 'Defaults to "The Challenge" if left blank.'
     }),
     defineField({
-      name: 'challenge',
-      fieldset: 'storyText',
-      title: 'Challenge',
-      type: 'text',
-    }),
-    defineField({
-      name: 'solutionHeading',
-      fieldset: 'storyText',
-      title: 'Solution Heading',
-      type: 'string',
-      description: 'Defaults to "The PBH Solution" if left blank.'
-    }),
-    defineField({
-      name: 'solution',
-      fieldset: 'storyText',
-      title: 'Solution',
-      type: 'text',
-    }),
-    defineField({
-      name: 'deliverablesHeading',
-      fieldset: 'storyText',
-      title: 'Deliverables Heading',
-      type: 'string',
-      description: 'Defaults to "Core Deliverables" if left blank.'
-    }),
-    defineField({
-      name: 'reachHeading',
-      fieldset: 'gallery',
-      title: 'Interactive Reach Section Heading',
-      type: 'string',
-      description: 'Optional heading for the Snow Leopard-style interactive map/gallery section. Leave blank to hide the heading.'
-    }),
-    defineField({
-      name: 'reachSubtext',
-      fieldset: 'gallery',
-      title: 'Interactive Reach Section Subtext',
-      type: 'string',
-      description: 'Optional subtext for the Snow Leopard-style interactive map/gallery section.'
-    }),
-    defineField({
-      name: 'carouselTitle',
-      fieldset: 'gallery',
-      title: 'Image Gallery Title',
-      type: 'string',
-      description: 'Title shown above the image carousel on the case study page. Defaults to "The Unfolding Story".'
-    }),
-    defineField({
-      name: 'carouselSubtext',
-      fieldset: 'gallery',
-      title: 'Image Gallery Subtext',
-      type: 'string',
-      description: 'Subtitle shown below the gallery title. Defaults to "Scroll or drag to explore".'
-    }),
-    defineField({
       name: 'fullStory',
-      title: '5. Story: hero, paragraphs, images, chapters & stats',
+      title: '6. Challenge, Strategy and Execution paragraphs, then the images',
+      description: 'On the page the images appear between the paragraphs. Below the images this box also holds the outcome numbers (shown in section 8), story chapters, and a backup hero image/video (used only when section 2 is empty).',
       type: 'object',
       fields: [
-        defineField({ 
-          name: 'heroImg', 
-          title: 'Hero Image (2560 x 1440 px)', 
-          type: 'image',
-          description: 'Spans the top of the case study. Recommended size: 2560 x 1440 px (16:9 Landscape).' 
-        }),
-        defineField({ 
-          name: 'heroVideo', 
-          title: 'Hero Video (Fallback for Image)', 
-          type: 'file',
-          options: { accept: 'video/*' },
-          description: 'Spans the top of the case study. If provided, this video takes precedence over the Hero Image.' 
-        }),
         defineField({ name: 'challenge', title: 'Challenge', type: 'text' }),
         defineField({ name: 'strategy', title: 'Strategy', type: 'text' }),
         defineField({ name: 'execution', title: 'Execution', type: 'text' }),
@@ -268,6 +235,21 @@ export default defineType({
                 defineField({ name: 'caption', title: 'Caption', type: 'string' }),
               ],
             }
+          ],
+        }),
+        defineField({
+          name: 'stats',
+          title: 'Stats',
+          type: 'array',
+          of: [
+            {
+              type: 'object',
+              name: 'statItem',
+              fields: [
+                defineField({ name: 'label', title: 'Label', type: 'string' }),
+                defineField({ name: 'value', title: 'Value', type: 'string' }),
+              ],
+            },
           ],
         }),
         defineField({
@@ -300,22 +282,46 @@ export default defineType({
             }
           ]
         }),
-        defineField({
-          name: 'stats',
-          title: 'Stats',
-          type: 'array',
-          of: [
-            {
-              type: 'object',
-              name: 'statItem',
-              fields: [
-                defineField({ name: 'label', title: 'Label', type: 'string' }),
-                defineField({ name: 'value', title: 'Value', type: 'string' }),
-              ],
-            },
-          ],
+        defineField({ 
+          name: 'heroImg', 
+          title: 'Hero Image (2560 x 1440 px)', 
+          type: 'image',
+          description: 'Spans the top of the case study. Recommended size: 2560 x 1440 px (16:9 Landscape).' 
+        }),
+        defineField({ 
+          name: 'heroVideo', 
+          title: 'Hero Video (Fallback for Image)', 
+          type: 'file',
+          options: { accept: 'video/*' },
+          description: 'Spans the top of the case study. If provided, this video takes precedence over the Hero Image.' 
         }),
       ],
+    }),
+    defineField({
+      name: 'challenge',
+      fieldset: 'legacyText',
+      title: 'Challenge',
+      type: 'text',
+    }),
+    defineField({
+      name: 'solutionHeading',
+      fieldset: 'legacyText',
+      title: 'Solution Heading',
+      type: 'string',
+      description: 'Defaults to "The PBH Solution" if left blank.'
+    }),
+    defineField({
+      name: 'solution',
+      fieldset: 'legacyText',
+      title: 'Solution',
+      type: 'text',
+    }),
+    defineField({
+      name: 'deliverablesHeading',
+      fieldset: 'legacyText',
+      title: 'Deliverables Heading',
+      type: 'string',
+      description: 'Defaults to "Core Deliverables" if left blank.'
     }),
     defineField({
       name: 'preVideoMedia',
@@ -530,7 +536,7 @@ export default defineType({
     }),
     defineField({
       name: 'teamCredits',
-      title: '8. Team credits',
+      title: '9. Team credits',
       type: 'object',
       description:
         'The people who worked on this project. Shown as a credits section at the bottom of the case study. Add as many members as you like — each has an editable Name and Title/Role.',
@@ -575,7 +581,7 @@ export default defineType({
     }),
     defineField({
       name: 'pageFaqs',
-      title: '9. FAQs for this case study',
+      title: '10. FAQs for this case study',
       type: 'array',
       description: 'Select 5-8 specific FAQs related to this case study. If left blank, the global FAQs will be used.',
       of: [{type: 'reference', to: [{type: 'faq'}]}]
@@ -620,7 +626,6 @@ export default defineType({
       description:
         'Older ordering field kept so the current Work page order does not jump. Use Work Page Position for new sequencing changes.',
     }),
-    orderRankField({ type: "caseStudy" }),
     defineField({
       name: 'id',
       fieldset: 'listing',
