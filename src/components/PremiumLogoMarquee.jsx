@@ -43,6 +43,62 @@ const LOGOS = [
   { src: '/pbh-logos/cepora.png',             name: 'CEPoRA, IIT Delhi' },
 ];
 
+// Empty (transparent) space inside each logo file, measured from the image itself:
+// [width / height, then the empty fraction on the left, right, top, bottom].
+// The strip crops this off and sizes every logo by its VISIBLE mark, so all logos
+// carry the same visual weight and the gap you see between any two is identical,
+// whatever padding the source file has. Re-measure when a logo is added or replaced.
+const LOGO_TRIM = {
+  '/clients/logos/hero_lectro/hero_lectro_transparent.png': [1, 0.0525, 0.0525, 0.4375, 0.4387],
+  '/pbh-logos/arise-ventures.png': [2.3831, 0, 0.0118, 0.1424, 0.0633],
+  '/pbh-logos/firefox.png': [1, 0.0725, 0.0575, 0.35, 0.3488],
+  '/pbh-logos/leverage-edu.png': [1, 0.145, 0.13, 0.3738, 0.2625],
+  '/pbh-logos/ebt.png': [2, 0.0539, 0.0184, 0.3273, 0.3094],
+  '/pbh-logos/nse.png': [2.9457, 0, 0, 0, 0],
+  '/pbh-logos/earthy-souls.png': [1, 0.135, 0.1212, 0.1325, 0.13],
+  '/pbh-logos/navankur.png': [1, 0.08, 0.066, 0.212, 0.216],
+  '/pbh-logos/snow-leopard-trust.png': [1.2134, 0.0616, 0.0616, 0.053, 0.0545],
+  '/pbh-logos/back-to-roots.png': [0.7046, 0.2454, 0.1979, 0.1987, 0.2241],
+  '/pbh-logos/orf.png': [2.0294, 0.083, 0.0764, 0.1471, 0.1203],
+  '/pbh-logos/param.png': [1, 0.078, 0.062, 0.328, 0.328],
+  '/pbh-logos/veauli.png': [1, 0.064, 0.048, 0.398, 0.398],
+  '/pbh-logos/igf.png': [1, 0.126, 0.114, 0.262, 0.188],
+  '/pbh-logos/sayre.png': [1.4139, 0.2814, 0.2731, 0.4228, 0.3813],
+  '/pbh-logos/kanti-sweets.png': [1, 0.0352, 0.0664, 0.418, 0.375],
+  '/pbh-logos/artboard6.png': [1, 0.0829, 0.0829, 0.4426, 0.4416],
+  '/pbh-logos/novus.png': [1, 0.082, 0.134, 0.418, 0.386],
+  '/pbh-logos/nzii.png': [2.1638, 0, 0, 0, 0],
+  '/pbh-logos/cepora.png': [4.5198, 0.0063, 0.0037, 0.0254, 0.0621],
+};
+
+// Every visible mark is given the same area (a square mark would be LOGO_BASE px
+// tall), so wide wordmarks come out shorter and compact emblems taller, within limits.
+const LOGO_BASE = 100;
+const LOGO_MIN_HEIGHT = 42;
+const LOGO_MAX_HEIGHT = 118;
+const LOGO_MAX_WIDTH = 250; // very long one-line wordmarks stop growing here
+
+const getLogoBox = (src) => {
+  const trim = LOGO_TRIM[src];
+  if (!trim) return null;
+  const [aspect, left, right, top, bottom] = trim;
+  const shareX = Math.max(0.05, 1 - left - right);
+  const shareY = Math.max(0.05, 1 - top - bottom);
+  const visibleAspect = (aspect * shareX) / shareY;
+  const idealHeight = Math.min(LOGO_MAX_HEIGHT, Math.max(LOGO_MIN_HEIGHT, LOGO_BASE / Math.sqrt(visibleAspect)));
+  const height = Math.min(idealHeight, LOGO_MAX_WIDTH / visibleAspect);
+  return {
+    height: Math.round(height),
+    visibleAspect,
+    image: {
+      width: `${100 / shareX}%`,
+      height: `${100 / shareY}%`,
+      left: `${-(left / shareX) * 100}%`,
+      top: `${-(top / shareY) * 100}%`,
+    },
+  };
+};
+
 const LOGO_CASE_STUDY_ALIASES = {
   'Hero Lectro': ['hero lectro'],
   'Arise Ventures': ['arise ventures'],
@@ -174,6 +230,8 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
     return 'pbh-logo';
   };
 
+  const box = !logo.centerCrop && !logo.fromCMS ? getLogoBox(logo.src) : null;
+
   return (
     <motion.div
       className={`pbh-slot group relative shrink-0 flex items-center justify-center h-full ${canNavigate ? 'cursor-pointer' : ''}`}
@@ -187,6 +245,24 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
     >
       <div className="pbh-hover relative flex items-center justify-center h-full w-full">
         <span className="pbh-glow" aria-hidden="true" />
+        {box ? (
+          // A window exactly the size of the visible mark; the image is placed so
+          // its empty edges fall outside the window.
+          <span
+            className="pbh-logo-box relative z-10 block shrink-0 overflow-hidden"
+            style={{ '--pbh-logo-h': `${box.height}px`, aspectRatio: String(box.visibleAspect) }}
+          >
+            <img
+              src={logo.src}
+              alt={logo.name}
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              className={`absolute max-w-none select-none ${getFilterClass(logo.name)}`}
+              style={box.image}
+            />
+          </span>
+        ) : (
         <img
           src={logo.src}
           alt={logo.name}
@@ -195,6 +271,7 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
           draggable="false"
           className={`relative z-10 w-auto max-w-none select-none ${logo.centerCrop ? 'object-cover w-[180px] h-[180px] rounded-full' : 'object-contain'} ${logo.centerCrop ? '' : getSizeClass(logo.name)} ${getFilterClass(logo.name)}`}
         />
+        )}
       </div>
     </motion.div>
   );
@@ -333,6 +410,8 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [] }) =>
       </div>
 
       <style>{`
+        .pbh-logo-box { height: calc(var(--pbh-logo-h) * 0.8); }
+        @media (min-width: 768px) { .pbh-logo-box { height: var(--pbh-logo-h); } }
         .pbh-logo {
           filter: brightness(0);
           opacity: 0.7;
