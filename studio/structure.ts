@@ -109,12 +109,5 @@ export const structure: StructureResolver = (S, context) => {
         settings('copy', 'Global UI copy'),
       ]),
 
-      S.divider(),
-
-      // Nothing here is shown on the website any more. Kept so no old content is lost.
-      folder('unused', 'Not used on the website', [
-        list('timelineEvent', 'Timeline events (old)'),
-        list('lead', 'Leads (old)'),
-      ]),
     ])
 }

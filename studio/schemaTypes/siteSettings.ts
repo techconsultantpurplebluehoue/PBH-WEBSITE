@@ -95,7 +95,7 @@ export default defineType({
     defineField({ name: 'homeHeroSubtitle', title: 'Hero Subtitle', type: 'text', group: 'home' }),
     defineField({ name: 'homeExploreButton', title: 'Explore Button', type: 'string', group: 'home' }),
     defineField({ name: 'marqueeText', title: 'Marquee Text', type: 'string', group: 'home' }),
-    defineField({ name: 'assessmentButton', title: 'Assessment Button', type: 'string', group: 'home' }),
+    defineField({ name: 'assessmentButton', hidden: true, /* not used by the website; stored content kept */ title: 'Assessment Button', type: 'string', group: 'home' }),
     defineField({ name: 'homeSection3Subtitle', title: 'Section 3 Subtitle (Old vs New Way)', type: 'text', group: 'home' }),
     defineField({
       name: 'homePage',
@@ -444,9 +444,9 @@ export default defineType({
     defineField({ name: 'footerTagline', title: 'Footer Tagline', type: 'text', group: 'footer' }),
     defineField({ name: 'footerCopyright', title: 'Footer Copyright', type: 'string', group: 'footer' }),
     defineField({ name: 'footerCTA', title: 'Footer CTA', type: 'string', group: 'footer' }),
-    defineField({ name: 'contactEmail', title: 'Contact Email', type: 'string', group: 'footer' }),
+    defineField({ name: 'contactEmail', hidden: true, /* not used by the website; stored content kept */ title: 'Contact Email', type: 'string', group: 'footer' }),
     defineField({ name: 'contactPhone', title: 'Contact Phone', type: 'string', group: 'footer' }),
-    defineField({ name: 'contactAddress', title: 'Contact Address (Legacy)', type: 'string', group: 'footer' }),
+    defineField({ name: 'contactAddress', hidden: true, /* not used by the website; stored content kept */ title: 'Contact Address (Legacy)', type: 'string', group: 'footer' }),
     defineField({ name: 'localAddress', title: 'Local Address', type: 'text', group: 'footer' }),
     defineField({ name: 'registeredAddress', title: 'Registered Address', type: 'text', group: 'footer' }),
 
@@ -508,15 +508,15 @@ export default defineType({
     }),
 
     // ── CASE STUDIES UI ──
-    defineField({ name: 'csBackToWork', title: 'Back to Work Text', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csSeeMoreWork', title: 'See More Work Text', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csBackToWork', hidden: true, /* not used by the website; stored content kept */ title: 'Back to Work Text', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csSeeMoreWork', hidden: true, /* not used by the website; stored content kept */ title: 'See More Work Text', type: 'string', group: 'caseStudies' }),
     defineField({ name: 'csAllProjects', title: 'All Projects Text', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csScrollStory', title: 'Scroll Story Text', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csTheApproach', title: 'The Approach Text', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csScrollStory', hidden: true, /* not used by the website; stored content kept */ title: 'Scroll Story Text', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csTheApproach', hidden: true, /* not used by the website; stored content kept */ title: 'The Approach Text', type: 'string', group: 'caseStudies' }),
     
     // Global Fallbacks for Storytelling Chapters
     defineField({ 
-      name: 'defaultStoryChapters', 
+      name: 'defaultStoryChapters', hidden: true, /* not used by the website; stored content kept */ 
       title: 'Default Story Chapters (The Seed, The Soil, etc.)', 
       type: 'array', 
       group: 'caseStudies',
@@ -533,15 +533,15 @@ export default defineType({
     }),
     
     // Global Fallbacks for Case Study Text
-    defineField({ name: 'csCarouselFallbackTitle', title: 'Carousel Fallback Title (e.g. "The Unfolding Story")', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csCarouselFallbackSubtitle', title: 'Carousel Fallback Subtitle (e.g. "Scroll or drag to explore")', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csOurRole', title: '"Our Role" Label', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csTheProcess', title: '"The Process" Label', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csResults', title: '"Results" Label', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csAboutTheBrand', title: '"About the Brand" Label', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csTheProblem', title: '"The Problem" Label', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csCreativeSolution', title: '"Creative Solution" Label', type: 'string', group: 'caseStudies' }),
-    defineField({ name: 'csEcosystemHighlights', title: '"Ecosystem Highlights" Label', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csCarouselFallbackTitle', hidden: true, /* not used by the website; stored content kept */ title: 'Carousel Fallback Title (e.g. "The Unfolding Story")', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csCarouselFallbackSubtitle', hidden: true, /* not used by the website; stored content kept */ title: 'Carousel Fallback Subtitle (e.g. "Scroll or drag to explore")', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csOurRole', hidden: true, /* not used by the website; stored content kept */ title: '"Our Role" Label', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csTheProcess', hidden: true, /* not used by the website; stored content kept */ title: '"The Process" Label', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csResults', hidden: true, /* not used by the website; stored content kept */ title: '"Results" Label', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csAboutTheBrand', hidden: true, /* not used by the website; stored content kept */ title: '"About the Brand" Label', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csTheProblem', hidden: true, /* not used by the website; stored content kept */ title: '"The Problem" Label', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csCreativeSolution', hidden: true, /* not used by the website; stored content kept */ title: '"Creative Solution" Label', type: 'string', group: 'caseStudies' }),
+    defineField({ name: 'csEcosystemHighlights', hidden: true, /* not used by the website; stored content kept */ title: '"Ecosystem Highlights" Label', type: 'string', group: 'caseStudies' }),
 
     // ── ASSESSMENT UI ──
     defineField({
@@ -664,9 +664,9 @@ export default defineType({
     defineField({ name: 'frameworkHeader', title: 'Framework Header', type: 'string', group: 'method' }),
     defineField({ name: 'timelineHeader', title: 'Timeline Header', type: 'string', group: 'method' }),
     defineField({ name: 'ourJourneyHeader', title: 'Our Journey Header', type: 'string', group: 'story' }),
-    defineField({ name: 'teamPageHeader', title: 'Team Page Header (legacy)', type: 'string', group: 'team' }),
-    defineField({ name: 'teamPageSubtext', title: 'Team Page Subtext (legacy)', type: 'string', group: 'team' }),
-    defineField({ name: 'methodPageHeader', title: 'Method Page Header (legacy)', type: 'string', group: 'method' }),
-    defineField({ name: 'methodPageSubtext', title: 'Method Page Subtext (legacy)', type: 'string', group: 'method' }),
+    defineField({ name: 'teamPageHeader', hidden: true, /* not used by the website; stored content kept */ title: 'Team Page Header (legacy)', type: 'string', group: 'team' }),
+    defineField({ name: 'teamPageSubtext', hidden: true, /* not used by the website; stored content kept */ title: 'Team Page Subtext (legacy)', type: 'string', group: 'team' }),
+    defineField({ name: 'methodPageHeader', hidden: true, /* not used by the website; stored content kept */ title: 'Method Page Header (legacy)', type: 'string', group: 'method' }),
+    defineField({ name: 'methodPageSubtext', hidden: true, /* not used by the website; stored content kept */ title: 'Method Page Subtext (legacy)', type: 'string', group: 'method' }),
   ],
 })

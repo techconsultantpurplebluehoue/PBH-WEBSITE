@@ -30,13 +30,11 @@ export default defineType({
     { name: 'hero', title: '2. Hero banner', options: { collapsible: true, collapsed: false } },
     { name: 'titleLabels', title: '3. Role labels and title', options: { collapsible: true, collapsed: false } },
     { name: 'gallery', title: '4. Gallery heading (shown above the paragraphs and images)', options: { collapsible: true, collapsed: false } },
-    { name: 'storyText', title: '5. Overview paragraph', options: { collapsible: true, collapsed: false } },
-    { name: 'legacyText', title: 'Older paragraph fields (used only when the ones in section 6 are empty)', options: { collapsible: true, collapsed: true } },
+    { name: 'storyText', title: '5. Paragraphs: Overview, Challenge, Strategy', options: { collapsible: true, collapsed: false } },
     { name: 'videos', title: '7. Videos', options: { collapsible: true, collapsed: false } },
     { name: 'outcome', title: '8. Outcome', options: { collapsible: true, collapsed: false } },
     { name: 'seo', title: '11. SEO (Google)', options: { collapsible: true, collapsed: true } },
     { name: 'listing', title: '12. Work page listing & setup', options: { collapsible: true, collapsed: true } },
-    { name: 'firefox', title: '13. Firefox case study only', options: { collapsible: true, collapsed: true } },
   ],
   fields: [
     orderRankField({ type: "caseStudy" }),
@@ -203,9 +201,24 @@ export default defineType({
       description: 'Defaults to "The Challenge" if left blank.'
     }),
     defineField({
+      name: 'challenge',
+      fieldset: 'storyText',
+      title: 'Challenge (short text on the Work page cards, and the Challenge paragraph on the page)',
+      description: 'If a Challenge is also written in section 6, the page shows that one and this text is used only on the cards.',
+      type: 'text',
+    }),
+    defineField({
+      name: 'solution',
+      fieldset: 'storyText',
+      title: 'Strategy paragraph',
+      description: 'Shown on the page as the Strategy paragraph. Hidden here when a Strategy is written in section 6, because the page then uses that one.',
+      hidden: ({ document }) => Boolean((document?.fullStory as { strategy?: string } | undefined)?.strategy),
+      type: 'text',
+    }),
+    defineField({
       name: 'fullStory',
-      title: '6. Challenge, Strategy and Execution paragraphs, then the images',
-      description: 'On the page the images appear between the paragraphs. Below the images this box also holds the outcome numbers (shown in section 8), story chapters, and a backup hero image/video (used only when section 2 is empty).',
+      title: '6. Page paragraphs (Challenge, Strategy, Execution), then the images',
+      description: 'On the page the images appear between the paragraphs. Below the images this box also holds the outcome numbers (shown in section 8) and a second hero image/video (shown as the preview in the header Work menu, and as the hero banner when section 2 is empty).',
       type: 'object',
       fields: [
         defineField({ name: 'challenge', title: 'Challenge', type: 'text' }),
@@ -254,6 +267,8 @@ export default defineType({
         }),
         defineField({
           name: 'storyChapters',
+          // Not shown anywhere on the website. Hidden from the form; stored content is kept.
+          hidden: true,
           title: 'Story Chapters (Narrative Gallery)',
           type: 'array',
           description: 'Used for narrative-driven galleries like Back To Roots.',
@@ -298,27 +313,17 @@ export default defineType({
       ],
     }),
     defineField({
-      name: 'challenge',
-      fieldset: 'legacyText',
-      title: 'Challenge',
-      type: 'text',
-    }),
-    defineField({
       name: 'solutionHeading',
-      fieldset: 'legacyText',
+      // Not shown anywhere on the website. Hidden from the form; stored content is kept.
+      hidden: true,
       title: 'Solution Heading',
       type: 'string',
       description: 'Defaults to "The PBH Solution" if left blank.'
     }),
     defineField({
-      name: 'solution',
-      fieldset: 'legacyText',
-      title: 'Solution',
-      type: 'text',
-    }),
-    defineField({
       name: 'deliverablesHeading',
-      fieldset: 'legacyText',
+      // Not shown anywhere on the website. Hidden from the form; stored content is kept.
+      hidden: true,
       title: 'Deliverables Heading',
       type: 'string',
       description: 'Defaults to "Core Deliverables" if left blank.'
@@ -529,7 +534,8 @@ export default defineType({
     }),
     defineField({
       name: 'results',
-      fieldset: 'outcome',
+      // Not shown anywhere on the website. Hidden from the form; stored content is kept.
+      hidden: true,
       title: 'Results',
       type: 'array',
       of: [{type: 'string'}],
@@ -646,7 +652,8 @@ export default defineType({
     }),
     defineField({
       name: 'template',
-      fieldset: 'listing',
+      // Not shown anywhere on the website. Hidden from the form; stored content is kept.
+      hidden: true,
       title: 'Experience Template',
       type: 'string',
       description: 'Choose the visual layout template for this case study. If none is selected, the system will attempt to automatically route based on the client name.',
@@ -670,7 +677,8 @@ export default defineType({
     }),
     defineField({
       name: 'heroTypography',
-      fieldset: 'listing',
+      // Not shown anywhere on the website. Hidden from the form; stored content is kept.
+      hidden: true,
       title: 'Hero Typography',
       type: 'array',
       of: [{type: 'string'}],
@@ -678,7 +686,8 @@ export default defineType({
     }),
     defineField({
       name: 'worldMapImage',
-      fieldset: 'listing',
+      // Not shown anywhere on the website. Hidden from the form; stored content is kept.
+      hidden: true,
       title: 'Planetary Swarm Background Map (Sci-Art Saga Template Only)',
       type: 'image',
       description: 'Upload a custom world map or background image for the planetary swarm component. If left blank, it will default to the standard globe map.',
@@ -686,7 +695,8 @@ export default defineType({
     }),
     defineField({
       name: 'firefoxSections',
-      fieldset: 'firefox',
+      // Not shown anywhere on the website. Hidden from the form; stored content is kept.
+      hidden: true,
       title: '🦊 Firefox Editorial Sections (Firefox Only)',
       type: 'array',
       description: 'Optional content blocks for the Firefox case study. Each section has a title, body, images, layout variant, and section type. Only used by the Firefox experience template.',
@@ -713,7 +723,8 @@ export default defineType({
     }),
     defineField({
       name: 'firefoxAssets',
-      fieldset: 'firefox',
+      // Not shown anywhere on the website. Hidden from the form; stored content is kept.
+      hidden: true,
       title: '🦊 Firefox Assets (Strict UI Mapping)',
       type: 'object',
       description: 'Upload exactly the images needed for the Firefox UI layout. Leave empty to fallback to default static assets.',
