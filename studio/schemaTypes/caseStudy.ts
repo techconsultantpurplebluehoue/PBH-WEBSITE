@@ -259,13 +259,15 @@ export default defineType({
     }),
     defineField({
       name: 'fullStory',
-      title: '6. Page paragraphs (Challenge, Strategy, Execution), then the images',
-      description: 'On the page the images appear between the paragraphs. Below the images this box also holds the outcome numbers (shown in section 8) and a second hero image/video (shown as the preview in the header Work menu, and as the hero banner when section 2 is empty).',
+      title: '6. Execution paragraph, then the images',
+      description: 'The images list is here. To put text between two images, open the ⋮ menu on an image, choose "Add item after", then "Paragraph (text between images)". Below the images this box also holds the outcome numbers (shown in section 8) and a second hero image/video (the preview in the header Work menu).',
       type: 'object',
       fields: [
-        defineField({ name: 'challenge', title: 'Challenge', type: 'text' }),
-        defineField({ name: 'strategy', title: 'Strategy', type: 'text' }),
-        defineField({ name: 'execution', title: 'Execution', type: 'text' }),
+        // Second copies of Challenge and Strategy. The main ones are in section 5, so
+        // these only show on the few case studies that already use them.
+        defineField({ name: 'challenge', title: 'Challenge (page version)', type: 'text', description: 'This case study has a separate Challenge text for the page. It is shown on the page instead of the Challenge in section 5. Clear it to use the one in section 5.', hidden: ({ value }) => !value }),
+        defineField({ name: 'strategy', title: 'Strategy (page version)', type: 'text', description: 'This case study keeps its Strategy paragraph here. It is the one shown on the page.', hidden: ({ value }) => !value }),
+        defineField({ name: 'execution', title: 'Execution paragraph', type: 'text', description: 'Optional. Shown on the page after the Strategy paragraph. Leave empty if this case study has no Execution paragraph.' }),
         defineField({
           name: 'images',
           title: 'Gallery Media (Images, GIFs, Videos)',
