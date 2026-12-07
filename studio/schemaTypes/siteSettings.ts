@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { SettingsGroupInput } from '../components/SettingsGroupInput'
 
 const DEFAULT_STORY_CHAPTERS = [
   {
@@ -49,6 +50,7 @@ export default defineType({
   name: 'siteSettings',
   title: 'Site Settings',
   type: 'document',
+  components: { input: SettingsGroupInput },
   initialValue: {
     defaultStoryChapters: DEFAULT_STORY_CHAPTERS,
     journalPage: {
@@ -70,20 +72,21 @@ export default defineType({
     },
   },
   groups: [
-    { name: 'home', title: 'Home Page' },
-    { name: 'about', title: 'About Us Page' },
-    { name: 'story', title: 'Our Story Page' },
-    { name: 'team', title: 'Team Page' },
-    { name: 'method', title: 'Method Page' },
-    { name: 'services', title: 'Services Page' },
-    { name: 'journal', title: 'Journal Page' },
-    { name: 'work', title: 'Work Page' },
-    { name: 'footer', title: 'Footer & Contact' },
-    { name: 'caseStudies', title: 'Case Studies UI' },
-    { name: 'assessment', title: 'Assessment UI' },
-    { name: 'forms', title: 'Forms & Modals' },
-    { name: 'navigation', title: 'Navigation & Misc' },
+    // Same order as the website's own menu.
+    { name: 'home', title: 'Home' },
     { name: 'clients', title: 'Client Logos' },
+    { name: 'work', title: 'Work' },
+    { name: 'caseStudies', title: 'Case Study Labels' },
+    { name: 'services', title: 'Services' },
+    { name: 'about', title: 'About Us' },
+    { name: 'method', title: 'Method' },
+    { name: 'story', title: 'Our Story' },
+    { name: 'team', title: 'Team' },
+    { name: 'journal', title: 'Journal' },
+    { name: 'footer', title: 'Footer & Contact' },
+    { name: 'assessment', title: 'Blueprint / Assessment' },
+    { name: 'navigation', title: 'Menu & Misc' },
+    { name: 'forms', title: 'Forms & Pop-ups' },
     { name: 'copy', title: 'Global UI Copy' },
   ],
   fields: [

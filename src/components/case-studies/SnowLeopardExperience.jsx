@@ -638,12 +638,22 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
   const hasIntro = title || subtext;
 
   console.log("TEXT_BLOCKS_DEBUG", content);
-  const rawTextBlocks = [
-    { label: content?.aboutLabel || "Overview", text: content?.about || content?.overview },
-    { label: content?.problemLabel || "The Challenge", text: content?.problem || content?.challenge },
-    { label: content?.solution1Label || "Strategy", text: content?.solution1 || content?.solution },
-    { label: content?.solution2Label || "Execution", text: content?.solution2 || content?.impact }
+  const defaultTextBlocks = [
+    { key: 'overview', label: content?.aboutLabel || "Overview", text: content?.about || content?.overview },
+    { key: 'challenge', label: content?.problemLabel || "The Challenge", text: content?.problem || content?.challenge },
+    { key: 'strategy', label: content?.solution1Label || "Strategy", text: content?.solution1 || content?.solution },
+    { key: 'execution', label: content?.solution2Label || "Execution", text: content?.solution2 || content?.impact }
   ];
+  // Paragraphs named in the Sanity order come first, in that order; any that are
+  // not named keep their standard position after them. No order = no change.
+  const chosenOrder = Array.isArray(content?.order) ? content.order : [];
+  const rawTextBlocks = defaultTextBlocks
+    .map((block, index) => {
+      const chosen = chosenOrder.indexOf(block.key);
+      return { block, rank: chosen === -1 ? chosenOrder.length + index : chosen };
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ block }) => block);
 
   // If content has custom sections or chapters uploaded by client in Sanity
   if (Array.isArray(content?.sections)) {
@@ -1115,7 +1125,9 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
     solution1Label: asOptionalText(project.strategyHeading) || "Strategy",
     solution1: asOptionalText(project.fullStory?.strategy) || asOptionalText(project.solution),
     solution2Label: asOptionalText(project.executionHeading) || "Execution",
-    solution2: asOptionalText(project.fullStory?.execution)
+    solution2: asOptionalText(project.fullStory?.execution),
+    // Optional paragraph order chosen in Sanity. Empty = the standard order.
+    order: Array.isArray(project.paragraphOrder) ? project.paragraphOrder : []
   };
 
   return (

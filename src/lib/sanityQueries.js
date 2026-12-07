@@ -34,6 +34,7 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
   "worldMapImage": worldMapImage.asset->url,
   "bannerVideo": bannerVideo.asset->url,
   "bannerImageDimensions": bannerImage.asset->metadata.dimensions,
+  paragraphOrder,
   challengeHeading,
   solutionHeading,
   deliverablesHeading,

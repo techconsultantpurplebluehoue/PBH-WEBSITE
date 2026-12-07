@@ -23,165 +23,28 @@ export default defineType({
       }
     },
   },
+  fieldsets: [
+    // Same order as the case study page on the website, top to bottom.
+    { name: 'titleLabels', title: '1. Title & labels', options: { collapsible: true, collapsed: false } },
+    { name: 'hero', title: '2. Hero banner (under the title)', options: { collapsible: true, collapsed: false } },
+    { name: 'storyText', title: '3. Paragraphs (Overview, Challenge, Strategy, Execution)', options: { collapsible: true, collapsed: false } },
+    { name: 'gallery', title: '4. Image gallery headings', options: { collapsible: true, collapsed: false } },
+    { name: 'videos', title: '6. Videos', options: { collapsible: true, collapsed: false } },
+    { name: 'outcome', title: '7. Outcome', options: { collapsible: true, collapsed: false } },
+    { name: 'seo', title: '10. SEO (Google)', options: { collapsible: true, collapsed: true } },
+    { name: 'listing', title: '11. Work page listing & setup', options: { collapsible: true, collapsed: true } },
+    { name: 'firefox', title: '12. Firefox case study only', options: { collapsible: true, collapsed: true } },
+  ],
   fields: [
-    orderRankField({ type: "caseStudy" }),
-    defineField({
-      name: 'workPageOrder',
-      title: 'Work Page Position',
-      type: 'number',
-      description:
-        'Controls the sequence on the Work page. Lower numbers appear first. Leave blank to use the legacy display order and then the draggable Sanity order.',
-      validation: (Rule) => Rule.integer().min(0),
-    }),
-    defineField({
-      name: 'challenge',
-      title: 'Challenge',
-      type: 'text',
-    }),
     defineField({
       name: 'client',
+      fieldset: 'titleLabels',
       title: 'Client',
       type: 'string',
     }),
     defineField({
-      name: 'template',
-      title: 'Experience Template',
-      type: 'string',
-      description: 'Choose the visual layout template for this case study. If none is selected, the system will attempt to automatically route based on the client name.',
-      options: {
-        list: [
-          { title: 'Arise Ventures (Modern & Technical)', value: 'arise' },
-          { title: 'Sci-Art Saga / Snow Leopard (Abstract & Research)', value: 'snow-leopard' },
-          { title: 'Param Innovation (Dark & Technical)', value: 'param' },
-          { title: 'Back To Roots (Earthy & Grounded)', value: 'back-to-roots' },
-          { title: 'Legacy (Classic PBH Layout)', value: 'legacy' },
-          { title: 'Storytelling Corner (Editorial)', value: 'storytelling' }
-        ],
-      }
-    }),
-    defineField({
-      name: 'bannerImage',
-      title: 'Work Page Thumbnail (1600 x 1200 px — 4:3)',
-      type: 'image',
-      description: 'Thumbnail displayed on the "Our Work" grid. Upload at 1600 × 1200 px (4:3 landscape) for the best fit — the card crops to this ratio. Hotspot lets you control which part of the image stays centred.',
-      options: { hotspot: true }
-    }),
-    defineField({
-      name: 'bannerVideo',
-      title: 'Work Page Banner Video (Fallback for Image)',
-      type: 'file',
-      options: { accept: 'video/*' },
-      description: 'Upload a video to be used as the banner. If provided, the video will take precedence over the Banner Image.'
-    }),
-    defineField({
-      name: 'worldMapImage',
-      title: 'Planetary Swarm Background Map (Sci-Art Saga Template Only)',
-      type: 'image',
-      description: 'Upload a custom world map or background image for the planetary swarm component. If left blank, it will default to the standard globe map.',
-      options: { hotspot: true }
-    }),
-    defineField({
-      name: 'overviewHeading',
-      title: 'Overview Heading',
-      type: 'string',
-      description: 'Defaults to "The Brand" if left blank.'
-    }),
-    defineField({
-      name: 'challengeHeading',
-      title: 'Challenge Heading',
-      type: 'string',
-      description: 'Defaults to "The Challenge" if left blank.'
-    }),
-    defineField({
-      name: 'solutionHeading',
-      title: 'Solution Heading',
-      type: 'string',
-      description: 'Defaults to "The PBH Solution" if left blank.'
-    }),
-    defineField({
-      name: 'deliverablesHeading',
-      title: 'Deliverables Heading',
-      type: 'string',
-      description: 'Defaults to "Core Deliverables" if left blank.'
-    }),
-    defineField({
-      name: 'carouselTitle',
-      title: 'Image Gallery Title',
-      type: 'string',
-      description: 'Title shown above the image carousel on the case study page. Defaults to "The Unfolding Story".'
-    }),
-    defineField({
-      name: 'carouselSubtext',
-      title: 'Image Gallery Subtext',
-      type: 'string',
-      description: 'Subtitle shown below the gallery title. Defaults to "Scroll or drag to explore".'
-    }),
-    defineField({
-      name: 'reachHeading',
-      title: 'Interactive Reach Section Heading',
-      type: 'string',
-      description: 'Optional heading for the Snow Leopard-style interactive map/gallery section. Leave blank to hide the heading.'
-    }),
-    defineField({
-      name: 'reachSubtext',
-      title: 'Interactive Reach Section Subtext',
-      type: 'string',
-      description: 'Optional subtext for the Snow Leopard-style interactive map/gallery section.'
-    }),
-    defineField({
-      name: 'outcomeHeading',
-      title: 'Outcome Section Heading',
-      type: 'string',
-      description: 'Optional heading shown near the end of Snow Leopard-style case studies. Leave blank to hide this section heading.'
-    }),
-    defineField({
-      name: 'outcomeText',
-      title: 'Outcome Section Body',
-      type: 'text',
-      description: 'Optional body copy shown near the end of Snow Leopard-style case studies. Leave blank to hide the outcome copy.'
-    }),
-    defineField({
-      name: 'colors',
-      title: 'Colors',
-      type: 'array',
-      of: [{type: 'string'}],
-    }),
-    defineField({
-      name: 'id',
-      title: 'Id',
-      type: 'string',
-    }),
-    defineField({
-      name: 'order',
-      title: 'Legacy Display Order (Fallback)',
-      type: 'number',
-      description:
-        'Older ordering field kept so the current Work page order does not jump. Use Work Page Position for new sequencing changes.',
-    }),
-    defineField({
-      name: 'overview',
-      title: 'Overview',
-      type: 'text',
-    }),
-    defineField({
-      name: 'results',
-      title: 'Results',
-      type: 'array',
-      of: [{type: 'string'}],
-    }),
-    defineField({
-      name: 'roles',
-      title: 'Roles',
-      type: 'array',
-      of: [{type: 'string'}],
-    }),
-    defineField({
-      name: 'route',
-      title: 'Route',
-      type: 'string',
-    }),
-    defineField({
       name: 'sector',
+      fieldset: 'titleLabels',
       title: 'Sector',
       type: 'string',
       description: 'Select the sector this case study belongs to. Choose "Other" if none fit.',
@@ -228,80 +91,143 @@ export default defineType({
     }),
     defineField({
       name: 'customSector',
+      fieldset: 'titleLabels',
       title: 'Custom Sector',
       type: 'string',
       description: 'Please specify the sector.',
       hidden: ({document}) => document?.sector !== 'Other',
     }),
     defineField({
-      name: 'teamCredits',
-      title: 'Team Credits',
-      type: 'object',
-      description:
-        'The people who worked on this project. Shown as a credits section at the bottom of the case study. Add as many members as you like — each has an editable Name and Title/Role.',
-      options: { collapsible: true, collapsed: false },
-      fields: [
-        defineField({
-          name: 'heading',
-          title: 'Section Heading',
-          type: 'string',
-          initialValue: 'The Minds Behind the Magic',
-        }),
-        defineField({
-          name: 'subtext',
-          title: 'Subtext (optional)',
-          type: 'string',
-        }),
-        defineField({
-          name: 'members',
-          title: 'Team Members',
-          type: 'array',
-          of: [
-            {
-              type: 'object',
-              name: 'member',
-              title: 'Member',
-              fields: [
-                {
-                  name: 'name',
-                  title: 'Name',
-                  type: 'string',
-                  validation: (Rule) => Rule.required(),
-                },
-                {name: 'title', title: 'Title / Role', type: 'string'},
-              ],
-              preview: {
-                select: {title: 'name', subtitle: 'title'},
-              },
-            },
-          ],
-        }),
-      ],
-    }),
-    defineField({
-      name: 'solution',
-      title: 'Solution',
-      type: 'text',
+      name: 'roles',
+      fieldset: 'titleLabels',
+      title: 'Roles',
+      type: 'array',
+      of: [{type: 'string'}],
     }),
     defineField({
       name: 'tags',
+      fieldset: 'titleLabels',
       title: 'Tags',
       type: 'array',
       of: [{type: 'string'}],
     }),
     defineField({
-      name: 'type',
-      title: 'Type',
+      name: 'bannerImage',
+      fieldset: 'hero',
+      title: 'Work Page Thumbnail (1600 x 1200 px — 4:3)',
+      type: 'image',
+      description: 'Thumbnail displayed on the "Our Work" grid. Upload at 1600 × 1200 px (4:3 landscape) for the best fit — the card crops to this ratio. Hotspot lets you control which part of the image stays centred.',
+      options: { hotspot: true }
+    }),
+    defineField({
+      name: 'bannerVideo',
+      fieldset: 'hero',
+      title: 'Work Page Banner Video (Fallback for Image)',
+      type: 'file',
+      options: { accept: 'video/*' },
+      description: 'Upload a video to be used as the banner. If provided, the video will take precedence over the Banner Image.'
+    }),
+    defineField({
+      name: 'paragraphOrder',
+      fieldset: 'storyText',
+      title: 'Paragraph order on the page',
+      type: 'array',
+      description:
+        'Optional. Add the paragraphs and drag them into the order you want them to appear on the page. Images are placed between them automatically. Leave empty to keep the standard order: Overview, Challenge, Strategy, Execution.',
+      of: [
+        {
+          type: 'string',
+          options: {
+            list: [
+              { title: 'Overview', value: 'overview' },
+              { title: 'The Challenge', value: 'challenge' },
+              { title: 'Strategy', value: 'strategy' },
+              { title: 'Execution', value: 'execution' },
+            ],
+          },
+        },
+      ],
+      validation: (Rule) => Rule.unique().max(4),
+    }),
+    defineField({
+      name: 'overviewHeading',
+      fieldset: 'storyText',
+      title: 'Overview Heading',
       type: 'string',
+      description: 'Defaults to "The Brand" if left blank.'
+    }),
+    defineField({
+      name: 'overview',
+      fieldset: 'storyText',
+      title: 'Overview',
+      type: 'text',
+    }),
+    defineField({
+      name: 'challengeHeading',
+      fieldset: 'storyText',
+      title: 'Challenge Heading',
+      type: 'string',
+      description: 'Defaults to "The Challenge" if left blank.'
+    }),
+    defineField({
+      name: 'challenge',
+      fieldset: 'storyText',
+      title: 'Challenge',
+      type: 'text',
+    }),
+    defineField({
+      name: 'solutionHeading',
+      fieldset: 'storyText',
+      title: 'Solution Heading',
+      type: 'string',
+      description: 'Defaults to "The PBH Solution" if left blank.'
+    }),
+    defineField({
+      name: 'solution',
+      fieldset: 'storyText',
+      title: 'Solution',
+      type: 'text',
+    }),
+    defineField({
+      name: 'deliverablesHeading',
+      fieldset: 'storyText',
+      title: 'Deliverables Heading',
+      type: 'string',
+      description: 'Defaults to "Core Deliverables" if left blank.'
+    }),
+    defineField({
+      name: 'reachHeading',
+      fieldset: 'gallery',
+      title: 'Interactive Reach Section Heading',
+      type: 'string',
+      description: 'Optional heading for the Snow Leopard-style interactive map/gallery section. Leave blank to hide the heading.'
+    }),
+    defineField({
+      name: 'reachSubtext',
+      fieldset: 'gallery',
+      title: 'Interactive Reach Section Subtext',
+      type: 'string',
+      description: 'Optional subtext for the Snow Leopard-style interactive map/gallery section.'
+    }),
+    defineField({
+      name: 'carouselTitle',
+      fieldset: 'gallery',
+      title: 'Image Gallery Title',
+      type: 'string',
+      description: 'Title shown above the image carousel on the case study page. Defaults to "The Unfolding Story".'
+    }),
+    defineField({
+      name: 'carouselSubtext',
+      fieldset: 'gallery',
+      title: 'Image Gallery Subtext',
+      type: 'string',
+      description: 'Subtitle shown below the gallery title. Defaults to "Scroll or drag to explore".'
     }),
     defineField({
       name: 'fullStory',
-      title: 'Full Story',
+      title: '5. Story: hero, paragraphs, images, chapters & stats',
       type: 'object',
       fields: [
-        defineField({ name: 'challenge', title: 'Challenge', type: 'text' }),
-        defineField({ name: 'execution', title: 'Execution', type: 'text' }),
-        defineField({ name: 'strategy', title: 'Strategy', type: 'text' }),
         defineField({ 
           name: 'heroImg', 
           title: 'Hero Image (2560 x 1440 px)', 
@@ -315,6 +241,9 @@ export default defineType({
           options: { accept: 'video/*' },
           description: 'Spans the top of the case study. If provided, this video takes precedence over the Hero Image.' 
         }),
+        defineField({ name: 'challenge', title: 'Challenge', type: 'text' }),
+        defineField({ name: 'strategy', title: 'Strategy', type: 'text' }),
+        defineField({ name: 'execution', title: 'Execution', type: 'text' }),
         defineField({
           name: 'images',
           title: 'Gallery Media (Images, GIFs, Videos)',
@@ -390,6 +319,7 @@ export default defineType({
     }),
     defineField({
       name: 'preVideoMedia',
+      fieldset: 'videos',
       title: '🖼️ Pre-Video Hero Media (Optional)',
       type: 'object',
       description: 'An optional full-width media block (image, GIF, or video) that sits right above the video section.',
@@ -433,6 +363,7 @@ export default defineType({
     // Keep old field name as hidden alias for backward compat
     defineField({
       name: 'preVideoImage',
+      fieldset: 'videos',
       title: 'Pre-Video Image (Legacy)',
       type: 'image',
       options: { hotspot: true },
@@ -440,6 +371,7 @@ export default defineType({
     }),
     defineField({
       name: 'videoSection',
+      fieldset: 'videos',
       title: '📽️ Add Simple Video (Square/Rectangle)',
       type: 'object',
       description: 'Use this to add a standard video anywhere in the case study.',
@@ -498,6 +430,7 @@ export default defineType({
     }),
     defineField({
       name: 'videoHero',
+      fieldset: 'videos',
       title: '🎬 Add Cinematic Fullscreen Video (Premium)',
       type: 'object',
       description: 'Use this for massive screen-spanning videos like Arise Ventures.',
@@ -575,14 +508,81 @@ export default defineType({
       ],
     }),
     defineField({
-      name: 'heroTypography',
-      title: 'Hero Typography',
+      name: 'outcomeHeading',
+      fieldset: 'outcome',
+      title: 'Outcome Section Heading',
+      type: 'string',
+      description: 'Optional heading shown near the end of Snow Leopard-style case studies. Leave blank to hide this section heading.'
+    }),
+    defineField({
+      name: 'outcomeText',
+      fieldset: 'outcome',
+      title: 'Outcome Section Body',
+      type: 'text',
+      description: 'Optional body copy shown near the end of Snow Leopard-style case studies. Leave blank to hide the outcome copy.'
+    }),
+    defineField({
+      name: 'results',
+      fieldset: 'outcome',
+      title: 'Results',
       type: 'array',
       of: [{type: 'string'}],
-      description: 'Used for specialized hero sections (e.g. Leverage Edu letters)'
+    }),
+    defineField({
+      name: 'teamCredits',
+      title: '8. Team credits',
+      type: 'object',
+      description:
+        'The people who worked on this project. Shown as a credits section at the bottom of the case study. Add as many members as you like — each has an editable Name and Title/Role.',
+      options: { collapsible: true, collapsed: false },
+      fields: [
+        defineField({
+          name: 'heading',
+          title: 'Section Heading',
+          type: 'string',
+          initialValue: 'The Minds Behind the Magic',
+        }),
+        defineField({
+          name: 'subtext',
+          title: 'Subtext (optional)',
+          type: 'string',
+        }),
+        defineField({
+          name: 'members',
+          title: 'Team Members',
+          type: 'array',
+          of: [
+            {
+              type: 'object',
+              name: 'member',
+              title: 'Member',
+              fields: [
+                {
+                  name: 'name',
+                  title: 'Name',
+                  type: 'string',
+                  validation: (Rule) => Rule.required(),
+                },
+                {name: 'title', title: 'Title / Role', type: 'string'},
+              ],
+              preview: {
+                select: {title: 'name', subtitle: 'title'},
+              },
+            },
+          ],
+        }),
+      ],
+    }),
+    defineField({
+      name: 'pageFaqs',
+      title: '9. FAQs for this case study',
+      type: 'array',
+      description: 'Select 5-8 specific FAQs related to this case study. If left blank, the global FAQs will be used.',
+      of: [{type: 'reference', to: [{type: 'faq'}]}]
     }),
     defineField({
       name: 'seoTitle',
+      fieldset: 'seo',
       title: 'SEO Title',
       type: 'string',
       description: 'Format: Primary Keyword + Use Case / Buyer Intent + Location. Max 60 characters.',
@@ -590,6 +590,7 @@ export default defineType({
     }),
     defineField({
       name: 'metaDescription',
+      fieldset: 'seo',
       title: 'Meta Description',
       type: 'text',
       description: 'One sentence. No keyword stuffing. Keep it under 155 characters.',
@@ -597,12 +598,90 @@ export default defineType({
     }),
     defineField({
       name: 'focusKeyword',
+      fieldset: 'seo',
       title: 'Primary Keyword',
       type: 'string',
       description: 'The single phrase this page must rank for.'
     }),
     defineField({
+      name: 'workPageOrder',
+      fieldset: 'listing',
+      title: 'Work Page Position',
+      type: 'number',
+      description:
+        'Controls the sequence on the Work page. Lower numbers appear first. Leave blank to use the legacy display order and then the draggable Sanity order.',
+      validation: (Rule) => Rule.integer().min(0),
+    }),
+    defineField({
+      name: 'order',
+      fieldset: 'listing',
+      title: 'Legacy Display Order (Fallback)',
+      type: 'number',
+      description:
+        'Older ordering field kept so the current Work page order does not jump. Use Work Page Position for new sequencing changes.',
+    }),
+    orderRankField({ type: "caseStudy" }),
+    defineField({
+      name: 'id',
+      fieldset: 'listing',
+      title: 'Id',
+      type: 'string',
+    }),
+    defineField({
+      name: 'type',
+      fieldset: 'listing',
+      title: 'Type',
+      type: 'string',
+    }),
+    defineField({
+      name: 'route',
+      fieldset: 'listing',
+      title: 'Route',
+      type: 'string',
+    }),
+    defineField({
+      name: 'template',
+      fieldset: 'listing',
+      title: 'Experience Template',
+      type: 'string',
+      description: 'Choose the visual layout template for this case study. If none is selected, the system will attempt to automatically route based on the client name.',
+      options: {
+        list: [
+          { title: 'Arise Ventures (Modern & Technical)', value: 'arise' },
+          { title: 'Sci-Art Saga / Snow Leopard (Abstract & Research)', value: 'snow-leopard' },
+          { title: 'Param Innovation (Dark & Technical)', value: 'param' },
+          { title: 'Back To Roots (Earthy & Grounded)', value: 'back-to-roots' },
+          { title: 'Legacy (Classic PBH Layout)', value: 'legacy' },
+          { title: 'Storytelling Corner (Editorial)', value: 'storytelling' }
+        ],
+      }
+    }),
+    defineField({
+      name: 'colors',
+      fieldset: 'listing',
+      title: 'Colors',
+      type: 'array',
+      of: [{type: 'string'}],
+    }),
+    defineField({
+      name: 'heroTypography',
+      fieldset: 'listing',
+      title: 'Hero Typography',
+      type: 'array',
+      of: [{type: 'string'}],
+      description: 'Used for specialized hero sections (e.g. Leverage Edu letters)'
+    }),
+    defineField({
+      name: 'worldMapImage',
+      fieldset: 'listing',
+      title: 'Planetary Swarm Background Map (Sci-Art Saga Template Only)',
+      type: 'image',
+      description: 'Upload a custom world map or background image for the planetary swarm component. If left blank, it will default to the standard globe map.',
+      options: { hotspot: true }
+    }),
+    defineField({
       name: 'firefoxSections',
+      fieldset: 'firefox',
       title: '🦊 Firefox Editorial Sections (Firefox Only)',
       type: 'array',
       description: 'Optional content blocks for the Firefox case study. Each section has a title, body, images, layout variant, and section type. Only used by the Firefox experience template.',
@@ -629,6 +708,7 @@ export default defineType({
     }),
     defineField({
       name: 'firefoxAssets',
+      fieldset: 'firefox',
       title: '🦊 Firefox Assets (Strict UI Mapping)',
       type: 'object',
       description: 'Upload exactly the images needed for the Firefox UI layout. Leave empty to fallback to default static assets.',
@@ -674,13 +754,6 @@ export default defineType({
         })
       ]
     }),
-    defineField({
-      name: 'pageFaqs',
-      title: 'Page-Specific FAQs',
-      type: 'array',
-      description: 'Select 5-8 specific FAQs related to this case study. If left blank, the global FAQs will be used.',
-      of: [{type: 'reference', to: [{type: 'faq'}]}]
-    })
   ],
   preview: {
     select: {
