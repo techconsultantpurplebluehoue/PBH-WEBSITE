@@ -247,6 +247,28 @@ export default defineType({
                 defineField({ name: 'alt', title: 'Alt Text', type: 'string' }),
                 defineField({ name: 'caption', title: 'Caption', type: 'string' }),
               ],
+            },
+            {
+              type: 'object',
+              name: 'videoLinkRow',
+              title: 'Row of video links (Instagram, YouTube, Vimeo)',
+              fields: [
+                defineField({
+                  name: 'links',
+                  title: 'Video links, left to right',
+                  type: 'array',
+                  description: 'Paste 1 to 4 links. They appear side by side in this order, at this position in the gallery.',
+                  of: [{ type: 'url' }],
+                  validation: (Rule) => Rule.min(1).max(4),
+                }),
+              ],
+              preview: {
+                select: { links: 'links' },
+                prepare: ({ links }) => ({
+                  title: `Row of video links (${Array.isArray(links) ? links.length : 0})`,
+                  subtitle: Array.isArray(links) ? links.join('  ·  ') : '',
+                }),
+              },
             }
           ],
         }),

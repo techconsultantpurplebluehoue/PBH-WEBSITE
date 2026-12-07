@@ -741,7 +741,11 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
         isPortrait,
         isBookmark: isNarrowBookmark,
         isVideo,
-        isGif
+        isGif,
+        // A "row of video links" item from the Sanity gallery
+        embedLinks: (img.source?._type === 'videoLinkRow' || img._type === 'videoLinkRow')
+          ? (img.source?.links || img.links || []).filter(Boolean)
+          : null
       };
     });
   const enhancedImages = enhanceMedia(images);
@@ -755,6 +759,22 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
   
   for (let i = 0; i < enhancedImages.length; i++) {
     const img = enhancedImages[i];
+
+    // A row of video links sits where a wide image would: its own full row,
+    // followed by the next paragraph.
+    if (img.embedLinks?.length) {
+      if (currentRow.length > 0) {
+        slots.push({ type: 'justified-row', images: [...currentRow], aspectSum: currentRowAspectSum });
+        currentRow = [];
+        currentRowAspectSum = 0;
+      }
+      slots.push({ type: 'embed-row', links: img.embedLinks });
+      if (textIdx < textBlocks.length) {
+        slots.push({ type: 'text', block: textBlocks[textIdx] });
+        textIdx++;
+      }
+      continue;
+    }
     
     // Very wide single landscape gets its own full-bleed row
     if (img.aspect >= 2.0) {
@@ -914,6 +934,44 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
             }
 
             // SINGLE LANDSCAPE — Full bleed, edge to edge, no margin
+            // ROW OF VIDEO LINKS — Instagram / YouTube / Vimeo players side by side
+            if (slot.type === 'embed-row') {
+              const count = slot.links.length;
+              const columns = count >= 4 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' : count === 3 ? 'grid-cols-1 sm:grid-cols-3' : count === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1';
+              return (
+                <div key={`embed-${sIdx}`} className={`grid ${columns} gap-5 md:gap-8 w-full max-w-[1400px] mx-auto px-4 md:px-8 relative z-20 items-start`}>
+                  {slot.links.map((link, i) => {
+                    const isInstagram = /instagram\.com/i.test(link);
+                    const embedUrl = isInstagram
+                      ? getSafeEmbedUrl(link).replace('/embed/captioned', '/embed')
+                      : getSafeEmbedUrl(link);
+                    return (
+                      <motion.div
+                        key={`${link}-${i}`}
+                        initial={{ opacity: 0, y: 40, scale: 0.97 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                        viewport={{ once: true, margin: '400px' }}
+                        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: i * 0.1 }}
+                        className="relative w-full max-w-[420px] mx-auto overflow-hidden rounded-xl bg-white shadow-[0_16px_48px_rgba(0,0,0,0.55)]"
+                        style={{ paddingBottom: isInstagram ? 'calc(125% + 216px)' : '56.25%' }}
+                      >
+                        <iframe
+                          src={embedUrl}
+                          title={`Video ${i + 1}`}
+                          loading="lazy"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                          allowFullScreen
+                          scrolling="no"
+                          className="absolute inset-0 w-full h-full"
+                          style={{ border: 'none' }}
+                        />
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              );
+            }
+
             if (slot.type === 'full-bleed-landscape') {
               return (
                 <div key={`img-${sIdx}`} className="w-full relative origin-center relative z-20">

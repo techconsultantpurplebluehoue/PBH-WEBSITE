@@ -25,6 +25,12 @@ export const packMediaRows = (media = []) => {
   };
 
   media.forEach((item) => {
+    // A row of video links (Instagram, YouTube, Vimeo) is its own row.
+    if (item.embedLinks?.length) {
+      flush();
+      rows.push({ type: 'embed-row', links: item.embedLinks });
+      return;
+    }
     // A very wide item gets the full width to itself.
     if (item.aspect >= 2.0) {
       flush();
