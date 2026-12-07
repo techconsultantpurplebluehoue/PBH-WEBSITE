@@ -543,3 +543,36 @@ html.mega-menu-open body {
     color: #6865fa !important;
   }
 }
+
+/* Featured case study card (Work page).
+   Side by side (1024px+): the picture keeps the banner's own shape and sets the
+   card's height. The text side fills that height and trims itself to fit: the
+   summary shortens, then hides, then the tags hide, so nothing is ever cut off. */
+.featured-card-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .featured-card-text {
+    container-type: size;
+    container-name: featured-card;
+    position: relative;
+    overflow: hidden;
+  }
+  .featured-card-text-inner {
+    position: absolute;
+    inset: 0;
+  }
+  .featured-card-summary { -webkit-line-clamp: 2; }
+  @container featured-card (min-height: 500px) {
+    .featured-card-summary { -webkit-line-clamp: 3; }
+  }
+  @container featured-card (max-height: 400px) {
+    .featured-card-summary { display: none; }
+  }
+  @container featured-card (max-height: 290px) {
+    .featured-card-tags { display: none; }
+  }
+}
