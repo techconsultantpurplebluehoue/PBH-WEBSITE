@@ -175,28 +175,32 @@ export default defineType({
     defineField({
       name: 'reachHeading',
       fieldset: 'gallery',
-      title: 'Interactive Reach Section Heading',
+      // Older duplicate of the gallery heading/subtext; shown only where it holds text.
+      hidden: ({ value }) => !value,
+      title: 'Gallery heading (older field — the page shows this one first)',
       type: 'string',
       description: 'Optional heading for the Snow Leopard-style interactive map/gallery section. Leave blank to hide the heading.'
     }),
     defineField({
       name: 'reachSubtext',
       fieldset: 'gallery',
-      title: 'Interactive Reach Section Subtext',
+      // Older duplicate of the gallery heading/subtext; shown only where it holds text.
+      hidden: ({ value }) => !value,
+      title: 'Gallery subtext (older field — the page shows this one first)',
       type: 'string',
       description: 'Optional subtext for the Snow Leopard-style interactive map/gallery section.'
     }),
     defineField({
       name: 'carouselTitle',
       fieldset: 'gallery',
-      title: 'Image Gallery Title',
+      title: 'Gallery heading',
       type: 'string',
       description: 'Title shown above the image carousel on the case study page. Defaults to "The Unfolding Story".'
     }),
     defineField({
       name: 'carouselSubtext',
       fieldset: 'gallery',
-      title: 'Image Gallery Subtext',
+      title: 'Gallery subtext (optional)',
       type: 'string',
       description: 'Subtitle shown below the gallery title. Defaults to "Scroll or drag to explore".'
     }),
@@ -267,7 +271,7 @@ export default defineType({
         // these only show on the few case studies that already use them.
         defineField({ name: 'challenge', title: 'Challenge (page version)', type: 'text', description: 'This case study has a separate Challenge text for the page. It is shown on the page instead of the Challenge in section 5. Clear it to use the one in section 5.', hidden: ({ value }) => !value }),
         defineField({ name: 'strategy', title: 'Strategy (page version)', type: 'text', description: 'This case study keeps its Strategy paragraph here. It is the one shown on the page.', hidden: ({ value }) => !value }),
-        defineField({ name: 'execution', title: 'Execution paragraph', type: 'text', description: 'Optional. Shown on the page after the Strategy paragraph. Leave empty if this case study has no Execution paragraph.' }),
+        defineField({ name: 'execution', title: 'Execution paragraph (optional)', type: 'text', rows: 3, description: 'Optional. Shown on the page after the Strategy paragraph. Leave empty if this case study has no Execution paragraph.' }),
         defineField({
           name: 'images',
           title: 'Gallery Media (Images, GIFs, Videos)',
@@ -412,7 +416,8 @@ export default defineType({
       fieldset: 'videos',
       title: '🖼️ Pre-Video Hero Media (Optional)',
       type: 'object',
-      description: 'An optional full-width media block (image, GIF, or video) that sits right above the video section.',
+      description: 'Optional. Click to open. A full-width image, GIF or video that sits right above the video section.',
+      options: { collapsible: true, collapsed: true },
       fields: [
         defineField({
           name: 'mediaType',
@@ -464,7 +469,8 @@ export default defineType({
       fieldset: 'videos',
       title: '📽️ Add Simple Video (Square/Rectangle)',
       type: 'object',
-      description: 'Use this to add a standard video anywhere in the case study.',
+      description: 'Optional. Click to open. Use this to add a standard video to the case study.',
+      options: { collapsible: true, collapsed: true },
       fields: [
         defineField({
           name: 'videoTitle',
@@ -523,8 +529,8 @@ export default defineType({
       fieldset: 'videos',
       title: '🎬 Add Cinematic Fullscreen Video (Premium)',
       type: 'object',
-      description: 'Use this for massive screen-spanning videos like Arise Ventures.',
-      options: { collapsible: true, collapsed: false },
+      description: 'Optional. Click to open. Use this for massive screen-spanning videos like Arise Ventures.',
+      options: { collapsible: true, collapsed: true },
       fields: [
         defineField({
           name: 'enabled',
