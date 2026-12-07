@@ -45,9 +45,9 @@ const LOGOS = [
 
 // Empty (transparent) space inside each logo file, measured from the image itself:
 // [width / height, then the empty fraction on the left, right, top, bottom].
-// The strip crops this off and sizes every logo by its VISIBLE mark, so all logos
-// carry the same visual weight and the gap you see between any two is identical,
-// whatever padding the source file has. Re-measure when a logo is added or replaced.
+// Each logo keeps its tuned height, but the strip crops the empty space off its
+// left and right, so the gap you see between any two logos is identical whatever
+// padding the source file has. Re-measure when a logo is added or replaced.
 const LOGO_TRIM = {
   '/clients/logos/hero_lectro/hero_lectro_transparent.png': [1, 0.0525, 0.0525, 0.4375, 0.4387],
   '/pbh-logos/arise-ventures.png': [2.3831, 0, 0.0118, 0.1424, 0.0633],
@@ -71,31 +71,15 @@ const LOGO_TRIM = {
   '/pbh-logos/cepora.png': [4.5198, 0.0063, 0.0037, 0.0254, 0.0621],
 };
 
-// Every visible mark is given the same area (a square mark would be LOGO_BASE px
-// tall), so wide wordmarks come out shorter and compact emblems taller, within limits.
-const LOGO_BASE = 100;
-const LOGO_MIN_HEIGHT = 42;
-const LOGO_MAX_HEIGHT = 118;
-const LOGO_MAX_WIDTH = 250; // very long one-line wordmarks stop growing here
-
 const getLogoBox = (src) => {
   const trim = LOGO_TRIM[src];
   if (!trim) return null;
-  const [aspect, left, right, top, bottom] = trim;
+  const [aspect, left, right] = trim;
   const shareX = Math.max(0.05, 1 - left - right);
-  const shareY = Math.max(0.05, 1 - top - bottom);
-  const visibleAspect = (aspect * shareX) / shareY;
-  const idealHeight = Math.min(LOGO_MAX_HEIGHT, Math.max(LOGO_MIN_HEIGHT, LOGO_BASE / Math.sqrt(visibleAspect)));
-  const height = Math.min(idealHeight, LOGO_MAX_WIDTH / visibleAspect);
   return {
-    height: Math.round(height),
-    visibleAspect,
-    image: {
-      width: `${100 / shareX}%`,
-      height: `${100 / shareY}%`,
-      left: `${-(left / shareX) * 100}%`,
-      top: `${-(top / shareY) * 100}%`,
-    },
+    // width of the visible mark relative to the image's full height
+    aspect: aspect * shareX,
+    image: { width: `${100 / shareX}%`, height: '100%', left: `${-(left / shareX) * 100}%`, top: 0 },
   };
 };
 
@@ -246,11 +230,11 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
       <div className="pbh-hover relative flex items-center justify-center h-full w-full">
         <span className="pbh-glow" aria-hidden="true" />
         {box ? (
-          // A window exactly the size of the visible mark; the image is placed so
-          // its empty edges fall outside the window.
+          // A window exactly as wide as the visible mark; the image is placed so its
+          // empty left and right edges fall outside the window.
           <span
-            className="pbh-logo-box relative z-10 block shrink-0 overflow-hidden"
-            style={{ '--pbh-logo-h': `${box.height}px`, aspectRatio: String(box.visibleAspect) }}
+            className={`pbh-logo-box relative z-10 block shrink-0 overflow-hidden ${getSizeClass(logo.name)}`}
+            style={{ aspectRatio: String(box.aspect) }}
           >
             <img
               src={logo.src}
@@ -398,7 +382,7 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [] }) =>
           <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-16 md:w-40" style={{ background: 'linear-gradient(to left, #d4cefc, rgba(212,206,252,0))' }} />
 
           {/* Track — two identical sets translated by a single motion value */}
-          <motion.div className="absolute top-0 left-0 h-full flex w-max items-center will-change-transform gap-16 md:gap-28" style={{ x }}>
+          <motion.div className="absolute top-0 left-0 h-full flex w-max items-center will-change-transform" style={{ x }}>
             <div ref={firstSet} className="flex items-center gap-16 md:gap-28 shrink-0 pl-16 md:pl-28">
               {logos.map((logo, i) => <Logo key={`a-${i}`} logo={logo} i={i} reduce={reduce} navigate={navigate} />)}
             </div>
@@ -410,8 +394,6 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [] }) =>
       </div>
 
       <style>{`
-        .pbh-logo-box { height: calc(var(--pbh-logo-h) * 0.8); }
-        @media (min-width: 768px) { .pbh-logo-box { height: var(--pbh-logo-h); } }
         .pbh-logo {
           filter: brightness(0);
           opacity: 0.7;
