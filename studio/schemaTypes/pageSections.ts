@@ -5,6 +5,21 @@ const altAndCaption = [
   defineField({ name: 'caption', title: 'Caption', type: 'string' }),
 ]
 
+const layoutField = defineField({
+  name: 'layout',
+  title: 'Layout',
+  type: 'string',
+  description: 'How this block sits on the page. Automatic suits most cases.',
+  options: {
+    list: [
+      { title: 'Automatic', value: 'auto' },
+      { title: 'Side by side, full width', value: 'row' },
+      { title: 'One tall image, centred', value: 'tall' },
+      { title: 'One image, edge to edge', value: 'wide' },
+    ],
+  },
+})
+
 const imageMember = defineArrayMember({
   type: 'image',
   title: 'Image or GIF',
@@ -26,10 +41,10 @@ const videoMember = defineArrayMember({
  */
 export const pageSectionsField = defineField({
   name: 'pageSections',
-  title: '★ Page sections — build the page in your own order',
+  title: '5. Page content — in the same order as the website',
   type: 'array',
   description:
-    'Optional. Click "Add item" and pick Paragraph, Image, Images, Video, Videos or Mixed media. Drag a section to move it. To add one in between, open the ⋮ menu on a section and choose "Add item before" or "Add item after". When this list has sections, the page shows them in this order instead of the standard Paragraphs and Gallery below. Leave it empty to keep the page as it is.',
+    'This list IS the middle of the page, top to bottom: each paragraph, image row and video row in the order visitors see it. Drag an item to move it. To add something in between, open the ⋮ menu on an item and choose "Add item before" or "Add item after", then pick Paragraph, Image, Images, Video, Videos, Video links or Mixed media. If this list is empty, the page is built from the older paragraph and image fields further down.',
   of: [
     defineArrayMember({
       type: 'object',
@@ -50,6 +65,7 @@ export const pageSectionsField = defineField({
       title: 'Image or GIF (one)',
       fields: [
         defineField({ name: 'image', title: 'Image or GIF', type: 'image', options: { hotspot: true }, fields: altAndCaption, validation: (Rule) => Rule.required() }),
+        layoutField,
       ],
       preview: {
         select: { media: 'image', alt: 'image.alt' },
@@ -62,6 +78,7 @@ export const pageSectionsField = defineField({
       title: 'Images or GIFs (several, side by side)',
       fields: [
         defineField({ name: 'images', title: 'Images or GIFs', type: 'array', description: 'Up to 3 fit in one row. More than that wrap onto the next row.', of: [imageMember], options: { layout: 'grid' }, validation: (Rule) => Rule.min(1) }),
+        layoutField,
       ],
       preview: {
         select: { media: 'images.0', images: 'images' },
@@ -96,10 +113,23 @@ export const pageSectionsField = defineField({
     }),
     defineArrayMember({
       type: 'object',
+      name: 'videoLinksBlock',
+      title: 'Video links, side by side (Instagram, YouTube, Vimeo)',
+      fields: [
+        defineField({ name: 'links', title: 'Video links, left to right', type: 'array', description: 'Paste 1 to 6 links. They appear side by side in this order.', of: [{ type: 'url' }], validation: (Rule) => Rule.min(1).max(6) }),
+      ],
+      preview: {
+        select: { links: 'links' },
+        prepare: ({ links }) => ({ title: `Video links (${Array.isArray(links) ? links.length : 0})`, subtitle: Array.isArray(links) ? links.join('  ·  ') : '' }),
+      },
+    }),
+    defineArrayMember({
+      type: 'object',
       name: 'mixedMediaBlock',
       title: 'Mixed media (images, GIFs and videos together)',
       fields: [
         defineField({ name: 'items', title: 'Images, GIFs and videos', type: 'array', of: [imageMember, videoMember], validation: (Rule) => Rule.min(1) }),
+        layoutField,
       ],
       preview: {
         select: { media: 'items.0', items: 'items' },

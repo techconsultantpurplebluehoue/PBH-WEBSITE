@@ -1026,9 +1026,16 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
             // ROW OF VIDEO LINKS — shown edge to edge like a photo strip
             if (slot.type === 'embed-row') {
               const count = slot.links.length;
-              const columns = count >= 4 ? 'grid-cols-2 lg:grid-cols-4' : count === 3 ? 'grid-cols-3' : count === 2 ? 'grid-cols-2' : 'grid-cols-1';
+              // Up to four: a grid (2 x 2 on phones). Five or six: one strip, which
+              // scrolls sideways on phones so every tile stays a comfortable size.
+              const isStrip = count >= 5;
+              const columns = count >= 6 ? 'lg:grid-cols-6' : count === 5 ? 'lg:grid-cols-5' : count === 4 ? 'grid-cols-2 lg:grid-cols-4' : count === 3 ? 'grid-cols-3' : count === 2 ? 'grid-cols-2' : 'grid-cols-1';
               return (
-                <div key={`embed-${sIdx}`} className={`grid ${columns} gap-0 w-full relative z-20`}>
+                <div
+                  key={`embed-${sIdx}`}
+                  className={`${isStrip ? 'flex overflow-x-auto snap-x snap-mandatory lg:grid lg:overflow-visible' : 'grid'} ${columns} gap-0 w-full relative z-20`}
+                  style={isStrip ? { scrollbarWidth: 'none' } : undefined}
+                >
                   {slot.links.map((link, i) => (
                     <motion.div
                       key={`${link}-${i}`}
@@ -1036,7 +1043,7 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: '400px' }}
                       transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: i * 0.1 }}
-                      className="w-full"
+                      className={isStrip ? 'shrink-0 w-[44vw] sm:w-[30vw] lg:w-auto snap-start' : 'w-full'}
                     >
                       <VideoLinkTile link={link} index={i} />
                     </motion.div>

@@ -73,6 +73,21 @@ export const buildSectionSlots = (sections, enhance = (list) => list) => {
     }
 
     const media = enhance(Array.isArray(section.media) ? section.media.filter(Boolean) : []);
+    const plain = media.filter((item) => !item.embedLinks?.length && !item.textBlock);
+
+    // An explicit layout chosen in Sanity; otherwise the rows are packed automatically.
+    if (section.layout === 'row' && plain.length > 0 && plain.length === media.length) {
+      slots.push({ type: 'justified-row', images: plain, aspectSum: plain.reduce((sum, item) => sum + item.aspect, 0) });
+      return;
+    }
+    if (section.layout === 'tall' && media.length === 1 && plain.length === 1) {
+      slots.push({ type: 'single-padded', images: plain });
+      return;
+    }
+    if (section.layout === 'wide' && media.length === 1 && plain.length === 1) {
+      slots.push({ type: 'full-bleed-landscape', images: plain });
+      return;
+    }
     packMediaRows(media).forEach((row) => slots.push(row));
   });
 

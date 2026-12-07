@@ -4,6 +4,12 @@ import { pageSectionsField } from './pageSections'
 import { ColorPickerInput } from '../components/ColorPickerInput'
 
 const HEX_COLOUR = /^#[0-9a-f]{6}$/i
+// True once a case study is built with the ordered "Page content" list. The older
+// separate paragraph and image fields are then not used by the page, so they hide.
+const usesPageContent = (document: unknown) => {
+  const sections = (document as { pageSections?: unknown[] } | undefined)?.pageSections
+  return Array.isArray(sections) && sections.length > 0
+}
 // How bright a colour is, 0 (black) to 1 (white).
 const brightness = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -42,7 +48,7 @@ export default defineType({
     { name: 'hero', title: '2. Hero banner', options: { collapsible: true, collapsed: false } },
     { name: 'titleLabels', title: '3. Role labels and title', options: { collapsible: true, collapsed: false } },
     { name: 'gallery', title: '4. Gallery heading (shown above the paragraphs and images)', options: { collapsible: true, collapsed: false } },
-    { name: 'storyText', title: '5. Paragraphs: Overview, Challenge, Strategy', options: { collapsible: true, collapsed: false } },
+    { name: 'storyText', title: 'Work page card text, and older paragraph fields', options: { collapsible: true, collapsed: false } },
     { name: 'videos', title: '7. Videos', options: { collapsible: true, collapsed: false } },
     { name: 'outcome', title: '8. Outcome', options: { collapsible: true, collapsed: false } },
     { name: 'seo', title: '11. SEO (Google)', options: { collapsible: true, collapsed: true } },
@@ -171,7 +177,6 @@ export default defineType({
       title: 'Client',
       type: 'string',
     }),
-    pageSectionsField,
     defineField({
       name: 'reachHeading',
       fieldset: 'gallery',
@@ -204,9 +209,11 @@ export default defineType({
       type: 'string',
       description: 'Subtitle shown below the gallery title. Defaults to "Scroll or drag to explore".'
     }),
+    pageSectionsField,
     defineField({
       name: 'paragraphOrder',
       fieldset: 'storyText',
+      hidden: ({ document }) => usesPageContent(document),
       title: 'Paragraph order on the page',
       type: 'array',
       description:
@@ -229,6 +236,7 @@ export default defineType({
     defineField({
       name: 'overviewHeading',
       fieldset: 'storyText',
+      hidden: ({ document }) => usesPageContent(document),
       title: 'Overview Heading',
       type: 'string',
       description: 'Defaults to "The Brand" if left blank.'
@@ -236,12 +244,14 @@ export default defineType({
     defineField({
       name: 'overview',
       fieldset: 'storyText',
+      hidden: ({ document }) => usesPageContent(document),
       title: 'Overview',
       type: 'text',
     }),
     defineField({
       name: 'challengeHeading',
       fieldset: 'storyText',
+      hidden: ({ document }) => usesPageContent(document),
       title: 'Challenge Heading',
       type: 'string',
       description: 'Defaults to "The Challenge" if left blank.'
@@ -249,8 +259,8 @@ export default defineType({
     defineField({
       name: 'challenge',
       fieldset: 'storyText',
-      title: 'Challenge (short text on the Work page cards, and the Challenge paragraph on the page)',
-      description: 'If a Challenge is also written in section 6, the page shows that one and this text is used only on the cards.',
+      title: 'Short text on the Work page cards',
+      description: 'The one or two lines shown under this case study on the Work page and in the header menu. On a case study that does not use the Page content list, it is also the Challenge paragraph on the page.',
       type: 'text',
     }),
     defineField({
@@ -258,22 +268,23 @@ export default defineType({
       fieldset: 'storyText',
       title: 'Strategy paragraph',
       description: 'Shown on the page as the Strategy paragraph. Hidden here when a Strategy is written in section 6, because the page then uses that one.',
-      hidden: ({ document }) => Boolean((document?.fullStory as { strategy?: string } | undefined)?.strategy),
+      hidden: ({ document }) => usesPageContent(document) || Boolean((document?.fullStory as { strategy?: string } | undefined)?.strategy),
       type: 'text',
     }),
     defineField({
       name: 'fullStory',
-      title: '6. Execution paragraph, then the images',
-      description: 'The images list is here. To put text between two images, open the ⋮ menu on an image, choose "Add item after", then "Paragraph (text between images)". Below the images this box also holds the outcome numbers (shown in section 8) and a second hero image/video (the preview in the header Work menu).',
+      title: '6. Older images list, outcome numbers and second hero image',
+      description: 'On a case study that uses the Page content list above, this box only holds the outcome numbers (shown in section 8) and the second hero image/video (the preview in the header Work menu). On other case studies it also holds the images list and the Execution paragraph.',
       type: 'object',
       fields: [
         // Second copies of Challenge and Strategy. The main ones are in section 5, so
         // these only show on the few case studies that already use them.
-        defineField({ name: 'challenge', title: 'Challenge (page version)', type: 'text', description: 'This case study has a separate Challenge text for the page. It is shown on the page instead of the Challenge in section 5. Clear it to use the one in section 5.', hidden: ({ value }) => !value }),
-        defineField({ name: 'strategy', title: 'Strategy (page version)', type: 'text', description: 'This case study keeps its Strategy paragraph here. It is the one shown on the page.', hidden: ({ value }) => !value }),
-        defineField({ name: 'execution', title: 'Execution paragraph (optional)', type: 'text', rows: 3, description: 'Optional. Shown on the page after the Strategy paragraph. Leave empty if this case study has no Execution paragraph.' }),
+        defineField({ name: 'challenge', title: 'Challenge (page version)', type: 'text', description: 'This case study has a separate Challenge text for the page. It is shown on the page instead of the Challenge in section 5. Clear it to use the one in section 5.', hidden: ({ document, value }) => !value || usesPageContent(document) }),
+        defineField({ name: 'strategy', title: 'Strategy (page version)', type: 'text', description: 'This case study keeps its Strategy paragraph here. It is the one shown on the page.', hidden: ({ document, value }) => !value || usesPageContent(document) }),
+        defineField({ name: 'execution', title: 'Execution paragraph (optional)', type: 'text', rows: 3, hidden: ({ document }) => usesPageContent(document), description: 'Optional. Shown on the page after the Strategy paragraph. Leave empty if this case study has no Execution paragraph.' }),
         defineField({
           name: 'images',
+          hidden: ({ document }) => usesPageContent(document),
           title: 'Gallery Media (Images, GIFs, Videos)',
           type: 'array',
           description: 'Supports static images, GIFs, and videos. For Masonry Grids (Arise/Leverage): Mix 1200x1200 and 1920x1080. For Carousels (Albatross): Strictly Portrait 1080x1440.',
@@ -318,9 +329,9 @@ export default defineType({
                   name: 'links',
                   title: 'Video links, left to right',
                   type: 'array',
-                  description: 'Paste 1 to 4 links. They appear side by side in this order, at this position in the gallery.',
+                  description: 'Paste 1 to 6 links. They appear side by side in this order, at this position in the gallery.',
                   of: [{ type: 'url' }],
-                  validation: (Rule) => Rule.min(1).max(4),
+                  validation: (Rule) => Rule.min(1).max(6),
                 }),
               ],
               preview: {
