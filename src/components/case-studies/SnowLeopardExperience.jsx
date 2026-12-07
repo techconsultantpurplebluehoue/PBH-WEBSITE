@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform, useInView, AnimatePresence, useSpring,
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import CaseStudyVideoHero, { hasVideoHeroSource } from './CaseStudyVideoHero';
 import { getSafeEmbedUrl } from '../../lib/videoUtils';
+import { themeFromBannerPalette } from '../../lib/bannerTheme';
 import CaseStudyMedia, { normalizeMediaItems, getMediaUrl, isVideoMedia, isGifMedia } from './CaseStudyMedia';
 import { buildSectionSlots } from './pageSections';
 import CaseStudySectorPill from './CaseStudySectorPill';
@@ -1227,11 +1228,19 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
     if (name.includes('india global forum') || name.includes('igf')) return { bg: '#082624', btn: '#14b8a6' };
     if (name.includes('albatross')) return { bg: '#0a1628', btn: '#60a5fa' };
 
+    // No hand-picked theme: take the colours from the banner image itself, so the
+    // background matches the banner and headings stay readable. (HALE keeps its
+    // existing look, which the credits section is tuned for.)
+    if (!name.includes('hale')) {
+      const bannerTheme = themeFromBannerPalette(project?.bannerPalette);
+      if (bannerTheme) return { ...bannerTheme, fromBanner: true };
+    }
+
     // Default Fallback to App.jsx palette logic
     return { bg: hexColor || '#010d54', btn: '#6865fa' };
   };
 
-  const { bg: dynamicBgColor, btn: dynamicBtnBg } = getTheme();
+  const { bg: dynamicBgColor, btn: dynamicBtnBg, fromBanner: themeFromBanner } = getTheme();
 
   const reachTitle = asOptionalText(project.reachHeading) || asOptionalText(project.carouselTitle);
   const reachSubtext = asOptionalText(project.reachSubtext) || asOptionalText(project.carouselSubtext);
@@ -1476,7 +1485,7 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
 
       </div>
 <DynamicBgSetter bg={dynamicBgColor} btnBg={dynamicBtnBg} />
-<CaseStudyTeamCredits project={project} bgDeep="transparent" brandColor={dynamicBtnBg} />
+<CaseStudyTeamCredits project={project} bgDeep="transparent" brandColor={dynamicBtnBg} pageBg={themeFromBanner ? dynamicBgColor : undefined} />
       <CaseStudyPortfolioReturn navigate={navigate} SITE_SETTINGS={SITE_SETTINGS} project={project} brandColor={dynamicBtnBg} />
     </div>
   );

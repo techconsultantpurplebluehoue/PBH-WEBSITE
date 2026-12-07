@@ -34,6 +34,14 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
   "worldMapImage": worldMapImage.asset->url,
   "bannerVideo": bannerVideo.asset->url,
   "bannerImageDimensions": bannerImage.asset->metadata.dimensions,
+  "bannerPalette": bannerImage.asset->metadata.palette {
+    "darkVibrant": darkVibrant.background,
+    "darkMuted": darkMuted.background,
+    "dominant": dominant.background,
+    "vibrant": vibrant.background,
+    "lightVibrant": lightVibrant.background,
+    "lightMuted": lightMuted.background
+  },
   paragraphOrder,
   "pageSections": pageSections[] {
     _key,

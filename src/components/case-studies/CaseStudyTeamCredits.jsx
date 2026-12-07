@@ -105,7 +105,7 @@ const getLuminance = (hex) => {
   return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
 };
 
-const CaseStudyTeamCredits = ({ project, bgDeep = 'transparent', brandColor }) => {
+const CaseStudyTeamCredits = ({ project, bgDeep = 'transparent', brandColor, pageBg }) => {
   const clientStr = (project?.client || project?.title || '').toLowerCase();
   const calculatedBrand = getBrandColor(project, '#22d3ee');
   const finalBrandColor = (clientStr.includes('creators connect') ? '#d4cefc' : (brandColor || calculatedBrand));
@@ -114,7 +114,9 @@ const CaseStudyTeamCredits = ({ project, bgDeep = 'transparent', brandColor }) =
   if (members.length === 0) return null;
 
   // Determine if the case study background is light/mid-tone (e.g. HALE, ACS) or deep dark
-  const actualBg = (bgDeep && bgDeep !== 'transparent') ? bgDeep : getCaseStudyBg(project);
+  // pageBg is passed when the page colours come from the banner image, so the
+  // text colours here are chosen against the background actually on screen.
+  const actualBg = pageBg || ((bgDeep && bgDeep !== 'transparent') ? bgDeep : getCaseStudyBg(project));
   const isLightBg = getLuminance(actualBg) > 0.12;
 
   // Forcibly override the casual CMS title to a more professional one
