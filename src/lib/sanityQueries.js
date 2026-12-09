@@ -260,9 +260,12 @@ export const GET_SITE_SETTINGS = `*[_type == "siteSettings" ][0] {
   defaultStoryChapters, csCarouselFallbackTitle, csCarouselFallbackSubtitle, csOurRole, csTheProcess, csResults,
   csAboutTheBrand, csTheProblem, csCreativeSolution, csEcosystemHighlights,
   assessmentPage, forms, navigation,
-  "clientLogos": clientLogos[] {
+  hiddenPartnerLogos,
+  "clientLogos": clientLogos[defined(image.asset)] {
     name,
     "src": image.asset->url,
+    "aspect": image.asset->metadata.dimensions.aspectRatio,
+    size,
     invert,
     centerCrop
   }

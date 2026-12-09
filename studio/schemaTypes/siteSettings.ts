@@ -74,7 +74,7 @@ export default defineType({
   groups: [
     // Same order as the website's own menu.
     { name: 'home', title: 'Home' },
-    { name: 'clients', title: 'Client Logos' },
+    { name: 'clients', title: 'Our Partners logos' },
     { name: 'work', title: 'Work' },
     { name: 'caseStudies', title: 'Case Study Labels' },
     { name: 'services', title: 'Services' },
@@ -640,23 +640,90 @@ export default defineType({
       ],
     }),
 
-    // ── CLIENT LOGOS ──
+    // ── OUR PARTNERS LOGOS (home page strip) ──
     defineField({
       name: 'clientLogos',
-      title: 'Client Logos',
+      title: 'Add partner logos',
+      description:
+        'Logos added here join the "Our Partners" strip on the home page, after the logos that are already there. The website trims the empty space around each logo and spaces it evenly, so nothing needs adjusting by hand.',
       type: 'array',
       group: 'clients',
       of: [
         {
           type: 'object',
+          name: 'partnerLogo',
+          title: 'Partner logo',
           fields: [
-            defineField({ name: 'name', title: 'Client Name', type: 'string' }),
-            defineField({ name: 'image', title: 'Logo Image', type: 'image', description: 'Recommended dimensions: 600x400px (or similar ratio) with a transparent background (PNG or SVG).' }),
-            defineField({ name: 'invert', title: 'Invert Logo Color', type: 'boolean', description: 'Check this if the logo is black and needs to be inverted to white.' }),
-            defineField({ name: 'centerCrop', title: 'Center Crop', type: 'boolean', description: 'Center crop the logo.' }),
+            defineField({
+              name: 'name',
+              title: 'Partner name',
+              description: 'If this matches the client name of a case study, clicking the logo opens that case study.',
+              type: 'string',
+              validation: (Rule) => Rule.required().error('Add the partner name.'),
+            }),
+            defineField({
+              name: 'image',
+              title: 'Logo',
+              description: 'Use a PNG with a transparent background. Any size works; the website fits it automatically.',
+              type: 'image',
+              validation: (Rule) => [
+                Rule.required().error('Upload the logo.'),
+                Rule.custom((value: any) => {
+                  const ref: string = value?.asset?._ref || ''
+                  if (/-(jpg|jpeg)$/i.test(ref)) {
+                    return 'This is a JPG, so it has a solid background and will show as a box. A PNG with a transparent background looks right.'
+                  }
+                  return true
+                }).warning(),
+              ],
+            }),
+            defineField({
+              name: 'size',
+              title: 'Size on the strip',
+              description: 'Start with Medium. Change it only if this logo looks too small or too big next to the others.',
+              type: 'string',
+              options: {
+                list: [
+                  {title: 'Small', value: 'small'},
+                  {title: 'Medium', value: 'medium'},
+                  {title: 'Large', value: 'large'},
+                ],
+                layout: 'radio',
+                direction: 'horizontal',
+              },
+              initialValue: 'medium',
+            }),
+            // Older options, kept so nothing saved earlier is lost. Not used by the website.
+            defineField({ name: 'invert', title: 'Invert Logo Color', type: 'boolean', hidden: true }),
+            defineField({ name: 'centerCrop', title: 'Center Crop', type: 'boolean', hidden: true }),
           ],
+          preview: {
+            select: {title: 'name', media: 'image', size: 'size'},
+            prepare: ({title, media, size}: any) => ({
+              title: title || 'Partner logo',
+              subtitle: size ? `Size: ${size}` : 'Size: medium',
+              media,
+            }),
+          },
         },
       ],
+    }),
+    defineField({
+      name: 'hiddenPartnerLogos',
+      title: 'Hide logos that are already on the strip',
+      description: 'Tick a logo to take it off the home page. Untick it to bring it back. Nothing is deleted.',
+      type: 'array',
+      group: 'clients',
+      of: [{type: 'string'}],
+      options: {
+        list: [
+          'Hero Lectro', 'Arise Ventures', 'Firefox', 'Leverage Edu', 'EcoBiotraps', 'NSE', 'Earthy Souls',
+          'Navankur', 'Snow Leopard Trust', 'Back To Roots', 'ORF', 'Param Science Centre', 'Veauli Techniks',
+          'India Global Forum', 'Sayre Therapeutics', 'Kanti Sweets', 'Bella Vita', 'IIT Delhi',
+          'Net Zero India Initiative', 'CEPoRA, IIT Delhi',
+        ].map((name) => ({title: name, value: name})),
+        layout: 'grid',
+      },
     }),
 
     // ── PRESERVED EXISTING FIELDS ──

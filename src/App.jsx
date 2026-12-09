@@ -4805,7 +4805,7 @@ const HomePage = ({ navigate }) => {
         </div>
       </section>
 
-      <PremiumLogoMarquee navigate={navigate} caseStudies={CASE_STUDIES} clientLogos={finalSettings.clientLogos} />
+      <PremiumLogoMarquee navigate={navigate} caseStudies={CASE_STUDIES} clientLogos={finalSettings.clientLogos} hiddenLogos={finalSettings.hiddenPartnerLogos} />
 
       {/* Global Mission */}
       <section className="py-32 px-[3%] text-center relative overflow-hidden w-full" style={{ backgroundColor: palette.bgDeep }}>

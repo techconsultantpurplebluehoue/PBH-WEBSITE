@@ -42,7 +42,7 @@ export const structure: StructureResolver = (S, context) => {
       folder('home', 'Home', [
         settings('home', 'Home page text'),
         list('problemData', 'Problems section'),
-        settings('clients', 'Client logos'),
+        settings('clients', 'Our Partners logos'),
       ]),
 
       folder('work', 'Work', [

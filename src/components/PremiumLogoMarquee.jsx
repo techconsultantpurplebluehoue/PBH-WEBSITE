@@ -1,4 +1,4 @@
-import { useRef, useEffect, useMemo, memo } from 'react';
+import { useRef, useEffect, useMemo, useState, memo } from 'react';
 import { motion, useMotionValue, useAnimationFrame, useReducedMotion } from 'framer-motion';
 
 /**
@@ -83,6 +83,98 @@ const getLogoBox = (src) => {
   };
 };
 
+// ── Logos added in Sanity ──
+// Nobody hand-tunes these, so the browser measures the empty space around each
+// uploaded logo and crops it away. That gives them exactly the same gap as the
+// built-in logos, and a height picked from the logo's own shape.
+const CMS_SIZE_SCALE = { small: 0.8, medium: 1, large: 1.25 };
+const NO_TRIM = { left: 0, right: 0, top: 0, bottom: 0, opaque: false };
+const trimJobs = new Map();
+
+const measureLogoTrim = (src) => {
+  if (trimJobs.has(src)) return trimJobs.get(src);
+  const job = new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) { resolve(null); return; }
+        const scale = Math.min(1, 240 / Math.max(w, h));
+        const cw = Math.max(1, Math.round(w * scale));
+        const ch = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, cw, ch);
+        const { data } = ctx.getImageData(0, 0, cw, ch);
+        let minX = cw, minY = ch, maxX = -1, maxY = -1, clear = 0;
+        for (let y = 0; y < ch; y += 1) {
+          for (let x = 0; x < cw; x += 1) {
+            if (data[(y * cw + x) * 4 + 3] > 24) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            } else {
+              clear += 1;
+            }
+          }
+        }
+        if (maxX < 0) { resolve(null); return; }
+        resolve({
+          aspect: w / h,
+          left: minX / cw,
+          right: (cw - 1 - maxX) / cw,
+          top: minY / ch,
+          bottom: (ch - 1 - maxY) / ch,
+          opaque: clear === 0,
+        });
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  trimJobs.set(src, job);
+  return job;
+};
+
+const useCmsLogoBox = (logo) => {
+  const src = logo.fromCMS ? logo.src : null;
+  const [trim, setTrim] = useState(null);
+
+  useEffect(() => {
+    if (!src) return undefined;
+    let alive = true;
+    measureLogoTrim(src).then((result) => { if (alive) setTrim(result); });
+    return () => { alive = false; };
+  }, [src]);
+
+  if (!src) return null;
+  // Until the measurement arrives (or if it cannot be made) the whole image is shown.
+  const t = trim || { ...NO_TRIM, aspect: logo.aspect || 1.5 };
+  const shareX = Math.max(0.05, 1 - t.left - t.right);
+  const shareY = Math.max(0.05, 1 - t.top - t.bottom);
+  const aspect = (t.aspect * shareX) / shareY;
+  // Wide wordmarks sit shorter, compact marks sit taller, so they carry similar weight.
+  const natural = Math.min(120, Math.max(44, 150 / Math.sqrt(aspect)));
+  return {
+    aspect,
+    opaque: t.opaque,
+    height: Math.round(natural * (CMS_SIZE_SCALE[logo.size] || 1)),
+    image: {
+      width: `${100 / shareX}%`,
+      height: `${100 / shareY}%`,
+      left: `${-(t.left / shareX) * 100}%`,
+      top: `${-(t.top / shareY) * 100}%`,
+    },
+  };
+};
+
 const LOGO_CASE_STUDY_ALIASES = {
   'Hero Lectro': ['hero lectro'],
   'Arise Ventures': ['arise ventures'],
@@ -147,6 +239,7 @@ const findCaseStudyForLogo = (logo, caseStudies = []) => {
 
 const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
   const canNavigate = Boolean(navigate && logo.caseStudy?.id);
+  const cmsBox = useCmsLogoBox(logo);
 
   const openCaseStudy = () => {
     if (canNavigate) navigate(`work/${logo.caseStudy.id}`);
@@ -199,6 +292,8 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
   const getFilterClass = (name) => {
     if (logo.fromCMS) {
       if (logo.invert) return 'pbh-logo-vector-black-cutout';
+      // A logo with no transparent background would turn into a solid block.
+      if (cmsBox?.opaque) return 'pbh-logo-grayscale';
       return 'pbh-logo';
     }
 
@@ -214,7 +309,7 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
     return 'pbh-logo';
   };
 
-  const box = !logo.centerCrop && !logo.fromCMS ? getLogoBox(logo.src) : null;
+  const box = logo.fromCMS ? cmsBox : (!logo.centerCrop ? getLogoBox(logo.src) : null);
 
   return (
     <motion.div
@@ -233,8 +328,10 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
           // A window exactly as wide as the visible mark; the image is placed so its
           // empty left and right edges fall outside the window.
           <span
-            className={`pbh-logo-box relative z-10 block shrink-0 overflow-hidden ${getSizeClass(logo.name)}`}
-            style={{ aspectRatio: String(box.aspect) }}
+            className={`pbh-logo-box relative z-10 block shrink-0 overflow-hidden ${logo.fromCMS ? 'pbh-cms-box' : getSizeClass(logo.name)}`}
+            style={logo.fromCMS
+              ? { aspectRatio: String(box.aspect), '--logo-h': `${box.height}px` }
+              : { aspectRatio: String(box.aspect) }}
           >
             <img
               src={logo.src}
@@ -261,7 +358,7 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
   );
 });
 
-const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [] }) => {
+const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hiddenLogos = [] }) => {
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const setWidth = useRef(0);
@@ -272,14 +369,24 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [] }) =>
   const sectionRef = useRef(null);
 
   const logos = useMemo(() => {
-    const activeLogos = clientLogos && clientLogos.length > 0
-      ? clientLogos.map(cl => ({ ...cl, fromCMS: true }))
-      : LOGOS;
-    return activeLogos.map((logo) => ({
+    // The built-in logos stay (minus any the team switched off in Sanity), and
+    // logos uploaded in Sanity are added after them.
+    const hidden = new Set((hiddenLogos || []).filter(Boolean));
+    const builtIn = LOGOS.filter((logo) => !hidden.has(logo.name));
+    const added = (clientLogos || [])
+      .filter((cl) => cl && cl.src)
+      .map((cl) => ({
+        ...cl,
+        name: cl.name || 'Partner',
+        src: /cdn\.sanity\.io/.test(cl.src) && !/\.svg$/i.test(cl.src) ? `${cl.src}?h=360&fit=max` : cl.src,
+        centerCrop: false,
+        fromCMS: true,
+      }));
+    return [...builtIn, ...added].map((logo) => ({
       ...logo,
       caseStudy: findCaseStudyForLogo(logo, caseStudies),
     }));
-  }, [clientLogos, caseStudies]);
+  }, [clientLogos, hiddenLogos, caseStudies]);
 
   const speedTarget = useRef(1);
   const speedCurrent = useRef(1);
@@ -433,6 +540,10 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [] }) =>
           filter: none;
           opacity: 1;
         }
+
+        /* Logos added in Sanity: height comes from the logo's own shape. */
+        .pbh-cms-box { height: calc(var(--logo-h) * 0.72); }
+        @media (min-width: 768px) { .pbh-cms-box { height: var(--logo-h); } }
 
         .pbh-hover {
           transition: transform 0.3s ease;
