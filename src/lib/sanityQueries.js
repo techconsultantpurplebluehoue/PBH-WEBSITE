@@ -261,13 +261,17 @@ export const GET_SITE_SETTINGS = `*[_type == "siteSettings" ][0] {
   csAboutTheBrand, csTheProblem, csCreativeSolution, csEcosystemHighlights,
   assessmentPage, forms, navigation,
   hiddenPartnerLogos,
-  "clientLogos": clientLogos[defined(image.asset)] {
+  "clientLogos": clientLogos[defined(image.asset) && hidden != true] {
     name,
     "src": image.asset->url,
+    "assetRef": image.asset._ref,
     "aspect": image.asset->metadata.dimensions.aspectRatio,
     size,
+    heightDesktop,
+    heightMobile,
+    style,
     invert,
-    centerCrop
+    trim
   }
 }`;
 

@@ -101,7 +101,7 @@ const measureLogoTrim = (src) => {
         const w = img.naturalWidth;
         const h = img.naturalHeight;
         if (!w || !h) { resolve(null); return; }
-        const scale = Math.min(1, 240 / Math.max(w, h));
+        const scale = Math.min(1, 512 / Math.max(w, h));
         const cw = Math.max(1, Math.round(w * scale));
         const ch = Math.max(1, Math.round(h * scale));
         const canvas = document.createElement('canvas');
@@ -143,8 +143,18 @@ const measureLogoTrim = (src) => {
   return job;
 };
 
+// A logo moved into Sanity from the original hand-tuned set carries its measured
+// empty space with it, valid for as long as its picture is the one it was measured
+// from. It is then drawn exactly where the hand-tuned version sat.
+const storedTrim = (logo) => {
+  const t = logo.trim;
+  if (!t || !t.assetRef || t.assetRef !== logo.assetRef || !(t.aspect > 0)) return null;
+  return { aspect: t.aspect, left: t.left || 0, right: t.right || 0, top: t.top || 0, bottom: t.bottom || 0, opaque: false, stored: true };
+};
+
 const useCmsLogoBox = (logo) => {
-  const src = logo.fromCMS ? logo.src : null;
+  const fixed = logo.fromCMS ? storedTrim(logo) : null;
+  const src = logo.fromCMS && !fixed ? logo.src : null;
   const [trim, setTrim] = useState(null);
 
   useEffect(() => {
@@ -154,18 +164,33 @@ const useCmsLogoBox = (logo) => {
     return () => { alive = false; };
   }, [src]);
 
-  if (!src) return null;
+  if (!logo.fromCMS) return null;
   // Until the measurement arrives (or if it cannot be made) the whole image is shown.
-  const t = trim || { ...NO_TRIM, aspect: logo.aspect || 1.5 };
+  const t = fixed || trim || { ...NO_TRIM, aspect: logo.aspect || 1.5 };
   const shareX = Math.max(0.05, 1 - t.left - t.right);
   const shareY = Math.max(0.05, 1 - t.top - t.bottom);
   const aspect = (t.aspect * shareX) / shareY;
-  // Wide wordmarks sit shorter, compact marks sit taller, so they carry similar weight.
-  const natural = Math.min(120, Math.max(44, 150 / Math.sqrt(aspect)));
+
+  // Height of the visible logo. "Custom" uses the numbers typed in Sanity;
+  // otherwise wide wordmarks sit shorter and compact marks taller.
+  let height;
+  let heightMobile;
+  if (logo.size === 'custom' && logo.heightDesktop > 0) {
+    height = logo.heightDesktop;
+    heightMobile = logo.heightMobile > 0 ? logo.heightMobile : height * 0.72;
+  } else {
+    const natural = Math.min(120, Math.max(44, 150 / Math.sqrt(aspect)));
+    height = Math.round(natural * (CMS_SIZE_SCALE[logo.size] || 1));
+    heightMobile = height * 0.72;
+  }
+
   return {
     aspect,
     opaque: t.opaque,
-    height: Math.round(natural * (CMS_SIZE_SCALE[logo.size] || 1)),
+    height,
+    heightMobile,
+    // Keeps a hand-tuned logo at the exact height it always sat at in the strip.
+    shiftY: t.stored ? ((t.top - t.bottom) / 2 / shareY) * 100 : 0,
     image: {
       width: `${100 / shareX}%`,
       height: `${100 / shareY}%`,
@@ -173,6 +198,26 @@ const useCmsLogoBox = (logo) => {
       top: `${-(t.top / shareY) * 100}%`,
     },
   };
+};
+
+const CMS_STYLE_CLASS = {
+  standard: 'pbh-logo',
+  grey: 'pbh-logo-grayscale',
+  invert: 'pbh-logo-vector-black-cutout',
+  contrast: 'pbh-logo-vector-white-cutout',
+};
+
+// Asks Sanity for a picture just large enough to stay sharp on a high-density screen.
+const cmsLogoUrl = (logo) => {
+  const src = logo.src;
+  if (!/cdn\.sanity\.io/.test(src) || /\.svg$/i.test(src)) return src;
+  const t = storedTrim(logo);
+  let h = 600;
+  if (t && logo.size === 'custom' && logo.heightDesktop > 0) {
+    const shareY = Math.max(0.05, 1 - t.top - t.bottom);
+    h = Math.min(1600, Math.ceil(((logo.heightDesktop / shareY) * 2) / 50) * 50);
+  }
+  return `${src}?h=${h}&fit=max&auto=format`;
 };
 
 const LOGO_CASE_STUDY_ALIASES = {
@@ -291,6 +336,7 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
 
   const getFilterClass = (name) => {
     if (logo.fromCMS) {
+      if (logo.style && logo.style !== 'standard' && CMS_STYLE_CLASS[logo.style]) return CMS_STYLE_CLASS[logo.style];
       if (logo.invert) return 'pbh-logo-vector-black-cutout';
       // A logo with no transparent background would turn into a solid block.
       if (cmsBox?.opaque) return 'pbh-logo-grayscale';
@@ -330,7 +376,12 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
           <span
             className={`pbh-logo-box relative z-10 block shrink-0 overflow-hidden ${logo.fromCMS ? 'pbh-cms-box' : getSizeClass(logo.name)}`}
             style={logo.fromCMS
-              ? { aspectRatio: String(box.aspect), '--logo-h': `${box.height}px` }
+              ? {
+                  aspectRatio: String(box.aspect),
+                  '--logo-h': `${box.height}px`,
+                  '--logo-h-m': `${box.heightMobile}px`,
+                  transform: box.shiftY ? `translateY(${box.shiftY}%)` : undefined,
+                }
               : { aspectRatio: String(box.aspect) }}
           >
             <img
@@ -369,20 +420,17 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hidd
   const sectionRef = useRef(null);
 
   const logos = useMemo(() => {
-    // The built-in logos stay (minus any the team switched off in Sanity), and
-    // logos uploaded in Sanity are added after them.
+    // The strip is the list kept in Sanity, in that order. The built-in set is only
+    // the fallback for when Sanity has no logos (or cannot be reached).
     const hidden = new Set((hiddenLogos || []).filter(Boolean));
-    const builtIn = LOGOS.filter((logo) => !hidden.has(logo.name));
-    const added = (clientLogos || [])
+    const fromSanity = (clientLogos || [])
       .filter((cl) => cl && cl.src)
-      .map((cl) => ({
-        ...cl,
-        name: cl.name || 'Partner',
-        src: /cdn\.sanity\.io/.test(cl.src) && !/\.svg$/i.test(cl.src) ? `${cl.src}?h=360&fit=max` : cl.src,
-        centerCrop: false,
-        fromCMS: true,
-      }));
-    return [...builtIn, ...added].map((logo) => ({
+      .map((cl) => {
+        const logo = { ...cl, name: cl.name || 'Partner', centerCrop: false, fromCMS: true };
+        return { ...logo, src: cmsLogoUrl(logo) };
+      });
+    const activeLogos = (fromSanity.length > 0 ? fromSanity : LOGOS).filter((logo) => !hidden.has(logo.name));
+    return activeLogos.map((logo) => ({
       ...logo,
       caseStudy: findCaseStudyForLogo(logo, caseStudies),
     }));
@@ -542,7 +590,7 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hidd
         }
 
         /* Logos added in Sanity: height comes from the logo's own shape. */
-        .pbh-cms-box { height: calc(var(--logo-h) * 0.72); }
+        .pbh-cms-box { height: var(--logo-h-m); }
         @media (min-width: 768px) { .pbh-cms-box { height: var(--logo-h); } }
 
         .pbh-hover {

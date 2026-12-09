@@ -643,9 +643,9 @@ export default defineType({
     // ── OUR PARTNERS LOGOS (home page strip) ──
     defineField({
       name: 'clientLogos',
-      title: 'Add partner logos',
+      title: 'Partner logos',
       description:
-        'Logos added here join the "Our Partners" strip on the home page, after the logos that are already there. The website trims the empty space around each logo and spaces it evenly, so nothing needs adjusting by hand.',
+        'The logos on the "Our Partners" strip of the home page, in the order they appear. Drag a logo to move it, open it to change it, or add a new one at the bottom. The website trims the empty space around each logo and keeps the gaps equal.',
       type: 'array',
       group: 'clients',
       of: [
@@ -680,28 +680,85 @@ export default defineType({
             defineField({
               name: 'size',
               title: 'Size on the strip',
-              description: 'Start with Medium. Change it only if this logo looks too small or too big next to the others.',
+              description:
+                'For a new logo, start with Medium. Custom lets you type the exact height; the original logos use Custom so they keep their hand-tuned size.',
               type: 'string',
               options: {
                 list: [
                   {title: 'Small', value: 'small'},
                   {title: 'Medium', value: 'medium'},
                   {title: 'Large', value: 'large'},
+                  {title: 'Custom', value: 'custom'},
                 ],
                 layout: 'radio',
                 direction: 'horizontal',
               },
               initialValue: 'medium',
             }),
+            defineField({
+              name: 'heightDesktop',
+              title: 'Logo height on a computer (pixels)',
+              description: 'Height of the logo itself, not counting empty space around it. Most logos sit between 40 and 120.',
+              type: 'number',
+              hidden: ({parent}: any) => parent?.size !== 'custom',
+              validation: (Rule) => Rule.min(16).max(170).warning('The strip is 190 pixels tall. Keep this between 16 and 170.'),
+            }),
+            defineField({
+              name: 'heightMobile',
+              title: 'Logo height on a phone (pixels)',
+              description: 'Leave empty to use about three quarters of the computer height.',
+              type: 'number',
+              hidden: ({parent}: any) => parent?.size !== 'custom',
+              validation: (Rule) => Rule.min(12).max(140).warning('The strip is 160 pixels tall on a phone. Keep this between 12 and 140.'),
+            }),
+            defineField({
+              name: 'style',
+              title: 'How the logo is drawn',
+              description: 'Every logo shows in its real colours when the mouse is over it. This sets how it looks the rest of the time.',
+              type: 'string',
+              options: {
+                list: [
+                  {title: 'Dark shape (most logos)', value: 'standard'},
+                  {title: 'Greyscale, keeps the shading', value: 'grey'},
+                  {title: 'Swapped: dark parts become light', value: 'invert'},
+                  {title: 'High contrast: only white stays white', value: 'contrast'},
+                ],
+                layout: 'radio',
+              },
+              initialValue: 'standard',
+            }),
+            defineField({
+              name: 'hidden',
+              title: 'Hide this logo from the website',
+              description: 'Switch on to take the logo off the strip without deleting it.',
+              type: 'boolean',
+              initialValue: false,
+            }),
+            // Measured empty space around an original logo. Filled in when the logos were
+            // moved into Sanity; the website ignores it once the picture is replaced.
+            defineField({
+              name: 'trim',
+              title: 'Measured empty space',
+              type: 'object',
+              hidden: true,
+              fields: [
+                defineField({name: 'assetRef', type: 'string'}),
+                defineField({name: 'aspect', type: 'number'}),
+                defineField({name: 'left', type: 'number'}),
+                defineField({name: 'right', type: 'number'}),
+                defineField({name: 'top', type: 'number'}),
+                defineField({name: 'bottom', type: 'number'}),
+              ],
+            }),
             // Older options, kept so nothing saved earlier is lost. Not used by the website.
             defineField({ name: 'invert', title: 'Invert Logo Color', type: 'boolean', hidden: true }),
             defineField({ name: 'centerCrop', title: 'Center Crop', type: 'boolean', hidden: true }),
           ],
           preview: {
-            select: {title: 'name', media: 'image', size: 'size'},
-            prepare: ({title, media, size}: any) => ({
+            select: {title: 'name', media: 'image', size: 'size', hidden: 'hidden'},
+            prepare: ({title, media, size, hidden}: any) => ({
               title: title || 'Partner logo',
-              subtitle: size ? `Size: ${size}` : 'Size: medium',
+              subtitle: hidden ? 'Hidden from the website' : `Size: ${size || 'medium'}`,
               media,
             }),
           },
@@ -711,9 +768,10 @@ export default defineType({
     defineField({
       name: 'hiddenPartnerLogos',
       title: 'Hide logos that are already on the strip',
-      description: 'Tick a logo to take it off the home page. Untick it to bring it back. Nothing is deleted.',
+      description: 'Older way of hiding a logo. Each logo now has its own "Hide this logo" switch.',
       type: 'array',
       group: 'clients',
+      hidden: true,
       of: [{type: 'string'}],
       options: {
         list: [
