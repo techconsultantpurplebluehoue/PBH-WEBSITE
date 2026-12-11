@@ -6,8 +6,18 @@ import { sanityClient } from './sanityClient';
 // instead of re-hitting the network.
 const requestCache = new Map();
 
+const requestKey = (query, params = {}) => query + JSON.stringify(params);
+
+function getBuildSnapshot(query, params) {
+  if (typeof window === 'undefined' || !window.__PBH_SANITY__) return { found: false };
+  const key = requestKey(query, params);
+  return Object.prototype.hasOwnProperty.call(window.__PBH_SANITY__, key)
+    ? { found: true, data: window.__PBH_SANITY__[key] }
+    : { found: false };
+}
+
 function fetchCached(query, params) {
-  const key = query + JSON.stringify(params);
+  const key = requestKey(query, params);
   if (!requestCache.has(key)) {
     const promise = sanityClient.fetch(query, params).catch((err) => {
       requestCache.delete(key);
@@ -19,11 +29,24 @@ function fetchCached(query, params) {
 }
 
 export function useSanity(query, fallbackData = null, params = {}) {
-  const [data, setData] = useState(fallbackData);
-  const [loading, setLoading] = useState(true);
+  const snapshot = getBuildSnapshot(query, params);
+  const [data, setData] = useState(() => snapshot.found ? snapshot.data : fallbackData);
+  const [loading, setLoading] = useState(() => !snapshot.found);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const built = getBuildSnapshot(query, params);
+    if (built.found) {
+      setData(built.data);
+      setLoading(false);
+      // The page capture for search engines uses only the build snapshot.
+      if (window.__PBH_PRERENDER__) return undefined;
+    }
+    // Visitors start from the build snapshot (fast, crawlable), then the latest
+    // published Sanity content replaces it, so an edit in Sanity shows up at once
+    // instead of waiting for the next website build.
+    const keepSnapshotOnFailure = built.found;
+    const snapshotJson = built.found ? JSON.stringify(built.data) : null;
     let isMounted = true;
 
     async function fetchData() {
@@ -53,8 +76,8 @@ export function useSanity(query, fallbackData = null, params = {}) {
                 return docMap.get(originalId)._id === doc._id;
               });
             }
-            setData(finalResult);
-          } else {
+            if (!snapshotJson || JSON.stringify(finalResult) !== snapshotJson) setData(finalResult);
+          } else if (!keepSnapshotOnFailure) {
             console.warn('Sanity returned empty or null. Using fallback data.');
             setData(fallbackData);
           }
@@ -63,7 +86,7 @@ export function useSanity(query, fallbackData = null, params = {}) {
         if (isMounted) {
           console.error('Sanity fetch error:', err);
           setError(err);
-          setData(fallbackData);
+          if (!keepSnapshotOnFailure) setData(fallbackData);
         }
       } finally {
         if (isMounted) {

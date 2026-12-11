@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef, createContext, useContext, lazy, Su
 import { createPortal } from 'react-dom';
 import { PortableText } from '@portabletext/react';
 import { useSanity } from './lib/useSanity';
+import { resolveRoute } from './lib/seoRoutes';
+import { navigationHref, followLink } from './lib/navigation';
+import { getPageSeo, applyPageSeo, resolveContentHref } from './lib/seo';
 import { useEditableUiCopy } from './lib/useEditableUiCopy';
 import { CASE_STUDIES_QUERY, GET_JOURNAL_ARTICLES, GET_PROBLEM_DATA, GET_QUIZ_QUESTIONS, GET_ROUTES_INFO, GET_DELIVERABLES, GET_SITE_SETTINGS, GET_TEAM_MEMBERS, GET_CORE_VALUES, GET_TIMELINE, GET_FRAMEWORK, GET_FAQS, GET_SCOPE_BUILDER_CONTENT } from './lib/sanityQueries';
 import { pickFeaturedCaseStudy, normalizeCaseStudyUrlId, orderCaseStudies } from './lib/caseStudyOrdering';
@@ -33,6 +36,8 @@ import storytellingArtworkSvg from '../Storytelling_Corner.svg?raw';
 
 import PremiumLogoMarquee from './components/PremiumLogoMarquee';
 import TermsPage from './components/TermsPage';
+import { CookieBanner, LegalPolicyPage } from './components/CookiePolicy';
+import { useConsent, openCookieSettings, readDiscoveryState, saveDiscoveryState, isExternalMedia } from './lib/cookieConsent';
 import TurnstileWidget from './components/TurnstileWidget';
 
 const serviceArtworkByRoute = {
@@ -1512,6 +1517,7 @@ const SECTORS = [
 
 // --- STRATEGIC ENGINE (SCOPE BUILDER) ---
 const StrategicEngine = ({ navigate }) => {
+  const { functional: allowSavedProgress } = useConsent();
   const { QUIZ_QUESTIONS, ROUTES_INFO, DELIVERABLES_MASTER, SITE_SETTINGS, SCOPE_BUILDER_CONTENT } = useContext(GlobalContext);
   const finalSettings = SITE_SETTINGS || {};
   const sb = SCOPE_BUILDER_CONTENT || {};
@@ -1735,10 +1741,10 @@ const StrategicEngine = ({ navigate }) => {
 
   // --- LocalStorage Persistence ---
   useEffect(() => {
-    const savedState = localStorage.getItem('pbh_scope_builder_state');
+    const savedState = readDiscoveryState();
     if (savedState) {
       try {
-        const parsed = JSON.parse(savedState);
+        const parsed = savedState;
         // Clear saved state if the user already reached the final submission/results screen
         if (parsed.step && parsed.step >= QUIZ_QUESTIONS.length + 1) {
           localStorage.removeItem('pbh_scope_builder_state');
@@ -1752,7 +1758,7 @@ const StrategicEngine = ({ navigate }) => {
           if (parsed.selectedDeliverables) setSelectedDeliverables(parsed.selectedDeliverables);
           if (parsed.priorities) setPriorities(parsed.priorities);
           if (parsed.context) setContext(parsed.context);
-          if (parsed.leadForm) setLeadForm(parsed.leadForm);
+          // Do not restore contact details from browser storage.
         }
       } catch (e) {
         console.error("Failed to load saved progress", e);
@@ -1762,13 +1768,11 @@ const StrategicEngine = ({ navigate }) => {
   }, []);
 
   useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('pbh_scope_builder_state', JSON.stringify({
-        step, answers, comments, clusters, routes, selectedRoutes, 
-        selectedDeliverables, priorities, context, leadForm
-      }));
+    if (isLoaded && allowSavedProgress) {
+      // Save only non-contact discovery progress, never lead-form details or free text.
+      saveDiscoveryState({ step, answers, clusters, routes, selectedRoutes, selectedDeliverables, priorities });
     }
-  }, [step, answers, comments, clusters, routes, selectedRoutes, selectedDeliverables, priorities, context, leadForm, isLoaded]);
+  }, [step, answers, clusters, routes, selectedRoutes, selectedDeliverables, priorities, isLoaded, allowSavedProgress]);
   const [expandedRoute, setExpandedRoute] = useState(null);
   const [readMorePopup, setReadMorePopup] = useState(null);
   const [dependencyModal, setDependencyModal] = useState(null);
@@ -3794,9 +3798,9 @@ const StrategicEngine = ({ navigate }) => {
 
       {(step === 0 || step === (N_QUIZ + 5)) && (
         <div className="fixed top-[104px] md:top-[120px] left-[3%] z-50 flex items-center gap-3 print:hidden">
-          <button onClick={() => navigate('home')} className="flex items-center gap-2.5 t-body uppercase tracking-[0.25em] font-secondary transition-colors hover:opacity-70 px-4 py-2 xl:py-1.5 rounded-full border text-white/60 hover:text-white border-white/20 bg-white/5 backdrop-blur-md">
+          <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="flex items-center gap-2.5 t-body uppercase tracking-[0.25em] font-secondary transition-colors hover:opacity-70 px-4 py-2 xl:py-1.5 rounded-full border text-white/60 hover:text-white border-white/20 bg-white/5 backdrop-blur-md">
             <ArrowLeft className="w-4 h-4" /> Home
-          </button>
+          </a>
         </div>
       )}
 
@@ -3945,7 +3949,7 @@ const NavLink = ({ children, onClick, active, onMouseEnter, onMouseLeave, href }
   return (
     <a
       href={href || '#'}
-      onClick={(e) => { e.preventDefault(); onClick && onClick(); }}
+      onClick={followLink(onClick)}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={`relative px-3 xl:px-5 py-2.5 cursor-pointer transition-colors capitalize rounded-full overflow-hidden font-secondary ${active ? 'text-white' : 'text-white/50 hover:text-white'}`}
@@ -4239,9 +4243,9 @@ const Header = ({ navigate, current }) => {
         </div>
 
         <div className={`lg:hidden flex items-center transition-all duration-300 ${current === 'home' && !scrolledPastHero ? 'opacity-0 pointer-events-none -translate-y-2' : 'opacity-100 translate-y-0'}`}>
-          <button onClick={() => navigate('build-my-brand-blueprint')} className="text-[10px] sm:text-xs font-medium text-white px-3 py-1.5 rounded-[6px] tracking-wide shadow-md font-primary leading-tight whitespace-normal text-center max-w-[100px] sm:max-w-none" style={{ backgroundColor: 'var(--dynamic-btn-bg, #6865fa)' }}>
+          <a href={navigationHref('build-my-brand-blueprint')} onClick={followLink(() => navigate('build-my-brand-blueprint'))} className="text-[10px] sm:text-xs font-medium text-white px-3 py-1.5 rounded-[6px] tracking-wide shadow-md font-primary leading-tight whitespace-normal text-center max-w-[100px] sm:max-w-none" style={{ backgroundColor: 'var(--dynamic-btn-bg, #6865fa)' }}>
             Begin Brand<br className="sm:hidden" />Discovery
-          </button>
+          </a>
         </div>
       </div>
     </header>
@@ -4526,31 +4530,18 @@ const SciArtAnimatedBalls = ({ isHome = false }) => {
   );
 };
 
+const HomeHorizontalReveal = ({children, delay=0, className="", style={}, direction=-1, ...props}) => {
+  const ref=useRef(null);
+  const visible=useInView(ref,{once:true,margin:"-10%"});
+  const reduced=useReducedMotion();
+  return <motion.div ref={ref} initial={{opacity:0,x:reduced?0:direction*40}} animate={visible?{opacity:1,x:0}:{opacity:0,x:reduced?0:direction*40}} transition={{duration:reduced?0:0.8,delay:reduced?0:delay,ease:[0.16,1,0.3,1]}} className={className} style={style} {...props}>{children}</motion.div>;
+};
+const HomeHorizontalItem = ({children,className=""}) => <motion.div variants={{hidden:{opacity:0,x:-40},visible:{opacity:1,x:0,transition:{duration:0.8,ease:[0.16,1,0.3,1]}}}} className={className}>{children}</motion.div>;
+
 const HomePage = ({ navigate }) => {
-  const { SITE_SETTINGS, ROUTES_INFO, PROBLEM_DATA, CASE_STUDIES, JOURNAL_ARTICLES } = useContext(GlobalContext);
+  const { SITE_SETTINGS, ROUTES_INFO, PROBLEM_DATA, CASE_STUDIES, JOURNAL_ARTICLES, TEAM_MEMBERS } = useContext(GlobalContext);
   const [activeMobileCard, setActiveMobileCard] = useState(null);
   const finalSettings = SITE_SETTINGS || {};
-  const heroRef = useRef(null);
-  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroY = useTransform(heroProgress, [0, 1], ["0%", "40%"]);
-  const heroOpacity = useTransform(heroProgress, [0, 0.8], [1, 0]);
-  // PERF: InteractiveFlowingLines redraws SVG path geometry every frame (not a
-  // cheap compositor-only transform), so it's only mounted while the hero is
-  // in view rather than running continuously for the rest of the session.
-  const isHeroInView = useInView(heroRef, { margin: '0px' });
-
-  const [isHovered, setIsHovered] = useState(false);
-  const mouseX = useMotionValue(0); const mouseY = useMotionValue(0);
-  const mousePx = useMotionValue(0); const mousePy = useMotionValue(0);
-  const smoothMouseX = useSpring(mouseX, { stiffness: 30, damping: 20 });
-  const smoothMouseY = useSpring(mouseY, { stiffness: 30, damping: 20 });
-  const smoothMousePx = useSpring(mousePx, { stiffness: 100, damping: 25, mass: 0.5 });
-  const smoothMousePy = useSpring(mousePy, { stiffness: 100, damping: 25, mass: 0.5 });
-
-  const orbX = useTransform(smoothMouseX, v => v * -40); const orbY = useTransform(smoothMouseY, v => v * -40);
-  const gridX = useTransform(smoothMouseX, v => v * 20); const gridY = useTransform(smoothMouseY, v => v * 20);
-  const spotlightX = useTransform(smoothMousePx, v => v - 400); const spotlightY = useTransform(smoothMousePy, v => v - 400);
-
   // PERF: the three decorative ambient mesh-glow blobs below (blurred +
   // mix-blend-screen + infinite loop) are expensive to keep compositing while
   // scrolled far out of view, so each is only rendered while its section is
@@ -4560,121 +4551,184 @@ const HomePage = ({ navigate }) => {
   const isMeshGlow1InView = useInView(meshGlowRef1, { margin: '200px' });
   const meshGlowRef2 = useRef(null);
   const isMeshGlow2InView = useInView(meshGlowRef2, { margin: '200px' });
-  const meshGlowRef3 = useRef(null);
-  const isMeshGlow3InView = useInView(meshGlowRef3, { margin: '200px' });
+
 
   const rgbPrimary = hexToRgbStr(palette.primary);
 
-  const handleMouseMove = (e) => {
-    if (!heroRef.current) return;
-    const rect = heroRef.current.getBoundingClientRect();
-    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
-    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
-    mousePx.set(e.clientX - rect.left);
-    mousePy.set(e.clientY - rect.top);
+  const storyMedia = SITE_SETTINGS?.storyPage?.nameSectionMedia;
+  const [storyGalleryIndex, setStoryGalleryIndex] = useState(null);
+  const storyGallery = [
+    ...(SITE_SETTINGS?.storyPage?.ecosystemHighlights || []),
+    ...(Array.isArray(storyMedia) ? storyMedia : storyMedia ? [storyMedia] : [])
+  ].map(item => {
+    const asset = item?.image?.asset || item?.asset;
+    const ref = asset?._ref;
+    const src = typeof item === 'string' ? item : item?.imageUrl || (typeof item?.image === 'string' ? item.image : null) || item?.url || asset?.url || (ref?.startsWith('image-') ? 'https://cdn.sanity.io/images/5nzj8z3i/production/' + ref.slice(6).replace(/-([a-z0-9]+)$/i,'.$1') + '?fm=webp&w=1400' : null);
+    return {src,alt:item?.title || item?.alt || 'PurpleBlue House brand imagery'};
+  }).filter((item,index,items) => item.src && typeof item.src === 'string' && items.findIndex(other => other.src === item.src) === index).slice(0,6);
+  const storyFallbacks = [
+    {src:'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80',alt:'Brand Boulevard'},
+    {src:'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80',alt:'SciArt Saga'},
+    {src:'https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&q=80',alt:'Storytelling Corner'},
+    {src:'/creators-connect-stage-enhanced-4240x2384.jpg',alt:'PurpleBlue House at Creators Connect'},
+    {src:'/og-image.jpg',alt:'PurpleBlue House brand artwork'},
+    {src:'/creators-connect-bookmark-1450x4330.webp',alt:'PurpleBlue House event brand collateral'}
+  ];
+  const visibleStoryGallery = ["https://static.wixstatic.com/media/548938_43a2fabb0c2d43c08906aa7fd2034465~mv2.jpg","https://static.wixstatic.com/media/548938_87d00552db614dd090b34759460a1356~mv2.jpg","https://static.wixstatic.com/media/548938_9dba690af6684e309b14694bb9ce1cfd~mv2.jpg","https://static.wixstatic.com/media/548938_f5533488358f420b994ac552edcaabc3~mv2.jpg","https://static.wixstatic.com/media/548938_93412e4a0ee4480eab962cc27442a824~mv2.jpg","https://static.wixstatic.com/media/548938_4691f5fa23924db9903f88f2d61aa4f4~mv2.jpg","https://static.wixstatic.com/media/548938_aeca1dbd9ed64288ad41715b79e43061~mv2.avif"].map((src,index)=>({src,alt:'PurpleBlue House story image '+(index+1)}));
+  const selectedWorkArtwork = ["https://static.wixstatic.com/media/548938_1bd2320527bf459ebdd3bafc559670e4~mv2.png","https://static.wixstatic.com/media/548938_8844b9a8872f4b94bb091c5142bb969f~mv2.png","https://static.wixstatic.com/media/548938_006930a320084281959ef2ebed7d96b8~mv2.png","https://static.wixstatic.com/media/548938_abc7be6a630548299d12a032d5488bc7~mv2.png","https://static.wixstatic.com/media/548938_f66e2cd495084ede94a60f4866e2fcc3~mv2.png","https://static.wixstatic.com/media/548938_d4ef3898e05f4447886ff56f54119cb3~mv2.png"];
+  const heroProjects = [
+    { name:'The Purple Stori Ice Creams', match:/purple[\s-]*stori/i, fallback:'https://static.wixstatic.com/media/32f09f_075a9f91e6064746bf9f928ac934a255~mv2.png?q=80&w=1600', artwork:'https://static.wixstatic.com/media/548938_03a1f01a7e004beda8be4d836739d187~mv2.png' },
+    { name:'Earthy Souls', match:/earthy[\s-]*souls/i, fallback:'https://cdn.sanity.io/images/5nzj8z3i/production/9a5a42fdcc91c97e0550125a6f4dd266511e1cc8-1661x938.heif?fm=webp&w=1600', artwork:'https://static.wixstatic.com/media/548938_fe91f69475104818a1756e75edcb88c7~mv2.png' },
+    { name:'Firefox Bicycles', match:/firefox/i, fallback:new URL('./assets/firefox/ecosystem.png',import.meta.url).href, artwork:'https://static.wixstatic.com/media/548938_c5aed805f8264dd19f173415003cd053~mv2.png' },
+    { name:'Creators Connect', match:/creators[\s-]*connect/i, fallback:'/creators-connect-stage-enhanced-4240x2384.jpg', artwork:'https://static.wixstatic.com/media/548938_a155abe426b540e987ba337831d5d43b~mv2.png' }
+  ];
+  const renderBentoProject = (index, extraClass = '') => {
+    const project = heroProjects[index];
+    const cs = CASE_STUDIES.find(item => project.match.test(item.client || '') || project.match.test(item.id || ''));
+    const media = project.artwork || cs?.bannerVideo || cs?.fullStory?.heroVideo || cs?.bannerImage || cs?.fullStory?.heroImg || cs?.imageUrl || project.fallback;
+    const thumbnail = getCaseStudyThumbnailMediaProps(cs || {client:project.name});
+    return (
+      <button key={project.name} type="button" data-pbh-copy-ignore onClick={() => {if(cs?.id) navigate('work/' + cs.id);}}
+        aria-label={cs?.id ? 'View case study: ' + project.name : project.name}
+        className={'pbh-hero-tile group text-left cursor-pointer ' + extraClass}
+        style={{backgroundColor:palette.panel}}>
+        <div className="absolute inset-0 pointer-events-none">
+          <img src={project.artwork || project.fallback} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
+          <CaseStudyMedia key={typeof media === 'string' ? media : project.name} src={media} alt={project.name} className={'absolute inset-0 '+thumbnail.className.replace('object-contain','object-cover').replace(/group-hover:scale-\S+/g,'')} style={project.artwork ? {objectPosition:'center'} : thumbnail.style} sizes="(min-width: 1024px) 45vw, 100vw" priority={index === 0} onError={(event) => { event.currentTarget.style.visibility='hidden'; }} />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-4 py-4 lg:px-5 bg-gradient-to-t from-black/90 via-black/70 to-transparent">
+          <h2 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{project.name}</h2>
+          {cs?.id && <ArrowUpRight aria-hidden="true" className="w-5 h-5 shrink-0 text-white" />}
+        </div>
+      </button>
+    );
   };
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="min-h-screen text-[#F4F4F5] w-full relative" style={{ backgroundColor: palette.bgDeep }}>
 
-      <section ref={heroRef} onMouseMove={handleMouseMove} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} className="relative min-h-screen flex flex-col overflow-hidden w-full pt-28 pb-8 px-[3%]">
-        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute inset-0 overflow-hidden" style={{ backgroundColor: '#100e46' }}></div>
-          <motion.div style={{ x: gridX, y: gridY }} animate={{ rotate: 360 }} transition={{ duration: 150, repeat: Infinity, ease: "linear" }} className="absolute inset-0 opacity-[0.15] flex items-center justify-center origin-center">
-            <svg className="w-full max-w-[1000px] h-auto" viewBox="0 0 1000 1000" fill="none">
-              <circle cx="500" cy="500" r="300" stroke="url(#paint0_linear)" strokeWidth="0.5" strokeDasharray="4 8" /><circle cx="500" cy="500" r="450" stroke="url(#paint1_linear)" strokeWidth="0.5" /><circle cx="500" cy="500" r="200" stroke="url(#paint0_linear)" strokeWidth="1" strokeDasharray="1 16" />
-              <defs><linearGradient id="paint0_linear" x1="200" y1="200" x2="800" y2="800" gradientUnits="userSpaceOnUse"><stop stopColor="white" stopOpacity="0.5" /><stop offset="1" stopColor="white" stopOpacity="0" /></linearGradient><linearGradient id="paint1_linear" x1="500" y1="50" x2="500" y2="950" gradientUnits="userSpaceOnUse"><stop stopColor={palette.primary} stopOpacity="0.4" /><stop offset="1" stopColor="white" stopOpacity="0" /></linearGradient></defs>
-            </svg>
-          </motion.div>
-          {isHeroInView && <InteractiveFlowingLines />}
-        </motion.div>
-
-        {/* Brand geometric accents */}
-        <div className="geo-circle hidden md:block" style={{ top: '16%', right: '6%' }} />
-        <div className="geo-diamond hidden md:block" style={{ bottom: '26%', right: '20%' }} />
-
-        <div className="w-full relative z-10 text-left my-auto py-8">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.05 }}
-            className="mb-5 lg:mb-7 inline-flex w-fit items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 backdrop-blur-md"
-          >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: '#ffcd00', boxShadow: '0 0 10px #ffcd00' }} />
-            <span className="t-label text-white/70">{SITE_SETTINGS?.homePage?.heroEyebrow || "Strategy · Story · Systems"}</span>
-          </motion.div>
-          <RevealText delay={0.1}>
-            <h1 className="text-[clamp(2.5rem,8vw,4rem)] md:text-[clamp(3.5rem,6vw,5.5rem)] lg:text-[clamp(3.2rem,5.2vw,5rem)] xl:text-[clamp(4.5rem,6vw,6rem)] font-light tracking-[-0.03em] leading-[1.05] lg:leading-[1] text-white drop-shadow-lg pb-2 font-primary whitespace-pre-wrap">
-              {renderWithItalics(SITE_SETTINGS?.homeHeroTitle || "Breakthroughs happen when strategy and execution *move as one.*", "text-white/60 mx-1 sm:mx-2 whitespace-normal sm:whitespace-nowrap")}
-            </h1>
-          </RevealText>
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.5 }} className="mt-6 lg:mt-8 t-body text-white/60 max-w-2xl xl:max-w-3xl">{SITE_SETTINGS?.homeHeroSubtitle || "PurpleBlue House partners with visionary teams to build clear, scalable brand systems that turn complex innovations into market breakthroughs."}</motion.p>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.7 }} className="mt-8 lg:mt-12 flex flex-col sm:flex-row gap-6">
-            <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="w-full sm:w-auto sm:min-w-[240px]" style={{ boxShadow: `0 0 40px rgba(255, 205, 0, 0.28)` }}>{BRAND_BLUEPRINT_CTA}</PremiumButton>
-            <PremiumButton variant="secondary" onClick={() => navigate('work')} className="w-full sm:w-auto sm:min-w-[240px]">{SITE_SETTINGS.homeExploreButton || 'Explore Our Work'}</PremiumButton>
-          </motion.div>
-        </div>
-      </section>
-
-      <section ref={meshGlowRef1} className="py-24 px-[3%] relative w-full text-left overflow-hidden" style={{ background: `linear-gradient(to bottom, #100e46, ${SURFACE.purpleDeep})` }}>
-        {/* Ambient Mesh Glow (Primary Purple) */}
-        <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none z-0">
-          {isMeshGlow1InView && <motion.div animate={{ x: ['-5%', '5%', '-5%'], y: ['-5%', '5%', '-5%'] }} transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }} className="absolute top-[-20%] left-[-10%] w-[50vw] h-[50vh] rounded-full blur-[140px] opacity-40 mix-blend-screen" style={{ backgroundColor: palette.primary }} />}
-        </div>
-        <div className="relative z-10 w-full">
-        <div className="geo-diamond hidden md:block" style={{ top: '12%', right: '8%' }} />
-        <RevealText><h2 className="t-display mb-16">{SITE_SETTINGS?.homePage?.problemTitle || "Scaling a breakthrough"} <br /><AnimatedItalic className="text-white/50">{SITE_SETTINGS?.homePage?.problemTitleItalic || "requires deep alignment."}</AnimatedItalic></h2></RevealText>
-        <FadeUp><p className="t-body text-white/50 max-w-3xl mb-16">{SITE_SETTINGS?.homePage?.problemBody || "Low engagement, inconsistent visuals, and scattered teams aren't just creative issues they are strategic bottlenecks. We align your brand thinking with execution to drive sustainable, long-term growth."}</p></FadeUp>
-        <StaggerGroup className="grid grid-cols-2 md:grid-cols-5 gap-4 w-full">
-          {PROBLEM_DATA.map((prob, i) => (
-            <StaggerItem key={i}><ProblemHoverCard title={prob.title} icon={prob.icon} type={prob.type} /></StaggerItem>
-          ))}
-        </StaggerGroup>
-        </div>
-      </section>
-
-      <section className="py-32 px-[3%] w-full text-left" style={{ background: `linear-gradient(to bottom, ${SURFACE.purpleDeep}, ${palette.bgDeep})` }}>
-        <div className="max-w-4xl mb-24">
-          <RevealText><h2 className="t-display mb-6">{SITE_SETTINGS?.homePage?.modelTitle || "Breakthrough innovation"} <br /><AnimatedItalic className="text-white/50">{SITE_SETTINGS?.homePage?.modelTitleItalic || "demands a new model."}</AnimatedItalic></h2></RevealText>
-          <FadeUp><p className="t-body text-white/50">{SITE_SETTINGS?.homeSection3Subtitle || "Traditional execution models struggle to translate complex ideas into scalable systems. We build a strategic foundation first, ensuring every asset accelerates your 5-year vision and market impact."}</p></FadeUp>
-        </div>
-        <StaggerGroup className="grid md:grid-cols-2 gap-8 w-full">
-          <StaggerItem>
-            <div className="border border-white/10 rounded-[24px] p-10 md:p-14 h-full w-full backdrop-blur-3xl" style={{ background: `linear-gradient(135deg, ${hexToRgba(palette.panel, 0.5)} 0%, ${hexToRgba(palette.bgDeep, 0.5)} 100%)`, boxShadow: `inset 0 1px 0 ${hexToRgba(palette.secondary, 0.1)}` }}>
-              <h3 className="t-label text-white/40 mb-10">{SITE_SETTINGS?.homePage?.oldWayLabel || "The Old Way"}</h3>
-              <ul className="space-y-8">
-                <li className="flex gap-5 t-body text-white/50"><X className="w-6 h-6 shrink-0 text-red-500/50 mt-1" /> <span>{SITE_SETTINGS?.methodPage?.traditionalModel?.[0] || "Execution disconnected from core business objectives."}</span></li>
-                <li className="flex gap-5 t-body text-white/50"><X className="w-6 h-6 shrink-0 text-red-500/50 mt-1" /> <span>{SITE_SETTINGS?.methodPage?.traditionalModel?.[1] || "Short-term aesthetic fixes over long-term strategic systems."}</span></li>
-                <li className="flex gap-5 t-body text-white/50"><X className="w-6 h-6 shrink-0 text-red-500/50 mt-1" /> <span>{SITE_SETTINGS?.methodPage?.traditionalModel?.[2] || "Disjointed touchpoints that dilute the brand's potential."}</span></li>
-              </ul>
+      <section className="pbh-hero-section relative min-h-screen flex flex-col w-full pt-28 pb-8 px-[3%]" style={{ backgroundColor: '#100e46' }} aria-label="PurpleBlue House">
+        <style>{`
+          .pbh-hero-bento { display:flex; flex-direction:column; gap:12px; width:100%; margin:auto 0; }
+          .pbh-hero-row { display:flex; gap:12px; min-width:0; }
+          .pbh-hero-row-top { min-height:clamp(300px,38vh,420px); }
+          .pbh-hero-row-bottom { min-height:clamp(300px,38vh,420px); }
+          .pbh-hero-stack { display:flex; flex-direction:column; gap:12px; flex:1; min-width:0; }
+          .pbh-hero-stack > .pbh-hero-tile, .pbh-hero-stack > .pbh-hero-row { flex:1; min-height:145px; }
+          .pbh-bento-number { position:absolute; top:12px; right:12px; z-index:20; border-radius:999px; padding:4px 9px; background:rgba(0,0,0,.65); pointer-events:none; }
+          .pbh-hero-row-bottom > .pbh-hero-stack { min-height:302px; }
+          .pbh-hero-row-bottom > .pbh-hero-tile { min-height:302px; }
+          .pbh-hero-tile { position:relative; min-width:0; flex:1; overflow:hidden; border-radius:24px; border:1px solid rgba(255,255,255,.1); transition:flex-grow .55s cubic-bezier(.16,1,.3,1),border-color .35s; }
+          .pbh-hero-lead { flex:1.05; }
+          @media (min-width:1024px) { .pbh-hero-lead h1 > span { white-space:nowrap; } }
+          .pbh-hero-feature { flex:1.2; }
+          .pbh-hero-project-wide { flex:1.05; }
+          .pbh-hero-tile:focus-visible { outline:2px solid #ffcd00; outline-offset:-4px; }
+          @media (min-width:1024px) {
+            .pbh-hero-row-top { height:clamp(300px,38vh,420px); }
+            .pbh-hero-row-bottom { height:clamp(302px,38vh,420px); }
+            .pbh-hero-row > * { flex:0 0 calc((100% - var(--gaps,12px)) * var(--share,.5)); box-sizing:border-box; transition:flex-basis .55s cubic-bezier(.16,1,.3,1),border-color .35s; }
+            .pbh-hero-row-top > :first-child { --share:.4666666667; }
+            .pbh-hero-row-top > :last-child { --share:.5333333333; }
+            .pbh-hero-row-bottom { --gaps:24px; }
+            .pbh-hero-row-bottom > :first-child { --share:.3442622951; }
+            .pbh-hero-row-bottom > .pbh-hero-stack, .pbh-hero-row-bottom > .pbh-hero-merged { --share:.32786885245; }
+            .pbh-hero-stack > .pbh-hero-row { --gaps:12px; }
+            .pbh-hero-stack > .pbh-hero-row > * { --share:.5; }
+          }
+          @media (hover:hover) and (min-width:1024px) {
+            .pbh-hero-row:has(> .pbh-hero-tile:is(:hover,:focus-visible)) > .pbh-hero-tile:is(:hover,:focus-visible) { flex-basis:calc((100% - var(--gaps,12px)) * var(--share,.5) * 1.1); border-color:rgba(255,255,255,.3); }
+            .pbh-hero-row-top:has(> :first-child:is(:hover,:focus-visible)) > :last-child { flex-basis:calc((100% - 12px) * .48666666663); }
+            .pbh-hero-row-top:has(> :last-child:is(:hover,:focus-visible)) > :first-child { flex-basis:calc((100% - 12px) * .41333333337); }
+            .pbh-hero-row-bottom:has(> :first-child:is(:hover,:focus-visible)) > :not(:first-child) { flex-basis:calc((100% - 24px) * .310655737695); }
+            .pbh-hero-row-bottom:has(> .pbh-hero-stack > .pbh-hero-tile:is(:hover,:focus-visible)) > .pbh-hero-stack:has(> .pbh-hero-tile:is(:hover,:focus-visible)) { flex-basis:calc((100% - 24px) * .360655737695); }
+            .pbh-hero-row-bottom:has(> .pbh-hero-stack > .pbh-hero-tile:is(:hover,:focus-visible)) > .pbh-hero-stack:not(:has(> .pbh-hero-tile:is(:hover,:focus-visible))) { flex-basis:calc((100% - 24px) * .3114754098275); }
+            .pbh-hero-row-bottom:has(> .pbh-hero-stack > .pbh-hero-tile:is(:hover,:focus-visible)) > :first-child { flex-basis:calc((100% - 24px) * .3278688524775); }
+            .pbh-hero-stack > .pbh-hero-row:has(> .pbh-hero-tile:is(:hover,:focus-visible)) > .pbh-hero-tile:not(:is(:hover,:focus-visible)) { flex-basis:calc((100% - 12px) * .45); }
+          }
+          @media (hover:hover) and (min-width:1024px) {
+            .pbh-hero-row-bottom:has(> .pbh-hero-merged:is(:hover,:focus-visible)) > :first-child { flex-basis:calc((100% - 24px) * .3278688524775); }
+            .pbh-hero-row-bottom:has(> .pbh-hero-merged:is(:hover,:focus-visible)) > .pbh-hero-stack { flex-basis:calc((100% - 24px) * .3114754098275); }
+          }
+          @media (max-width:1023px) {
+            .pbh-hero-row-top { flex-direction:column; }
+            .pbh-hero-row-top > .pbh-hero-tile { min-height:300px; }
+            .pbh-hero-row-bottom { flex-wrap:wrap; }
+            .pbh-hero-row-bottom > .pbh-hero-tile { flex:1 1 100%; min-height:240px; }
+            .pbh-hero-row-bottom > .pbh-hero-stack { flex:1 1 calc(50% - 12px); min-height:340px; }
+          }
+          @media (max-width:600px) {
+            .pbh-hero-row-bottom > .pbh-hero-stack { flex:1 1 100%; min-height:380px; }
+            .pbh-hero-row-top > .pbh-hero-tile { min-height:260px; }
+          }
+          .pbh-hero-work-stack > .pbh-hero-tile:first-child { flex:3 1 0; min-height:0; }
+          .pbh-hero-work-stack > .pbh-hero-tile:last-child { flex:1 1 0; min-height:0; }
+          @media (max-width:600px) {
+            .pbh-hero-section { min-height:0; padding-left:16px; padding-right:16px; padding-bottom:16px; }
+            .pbh-hero-bento { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:minmax(180px,auto) 190px 150px 112px 56px; gap:8px; margin:0; }
+            .pbh-hero-bento .pbh-hero-row, .pbh-hero-bento .pbh-hero-stack { display:contents; }
+            .pbh-hero-bento .pbh-hero-tile { min-height:0; min-width:0; }
+            .pbh-hero-row-top > .pbh-hero-lead { grid-area:1 / 1 / 2 / 11; }
+            .pbh-hero-row-top > .pbh-hero-feature { grid-area:2 / 1 / 3 / 7; }
+            .pbh-hero-row-bottom > .pbh-hero-project-wide { grid-area:2 / 7 / 3 / 11; }
+            .pbh-hero-work-stack > .pbh-hero-tile:first-child { grid-area:3 / 1 / 4 / 5; }
+            .pbh-hero-work-stack > .pbh-hero-tile:last-child { grid-area:5 / 1 / 6 / 11; }
+            .pbh-hero-row-bottom > .pbh-hero-stack:last-child > .pbh-hero-tile { grid-area:3 / 5 / 4 / 11; }
+            .pbh-hero-row-bottom > .pbh-hero-stack:last-child > .pbh-hero-row > :first-child { grid-area:4 / 1 / 5 / 6; }
+            .pbh-hero-row-bottom > .pbh-hero-stack:last-child > .pbh-hero-row > :last-child { grid-area:4 / 6 / 5 / 11; }
+            .pbh-hero-work-stack > .pbh-hero-tile:last-child { padding-top:8px; padding-bottom:8px; }
+          }
+          @media (prefers-reduced-motion:reduce) { .pbh-hero-bento * { transition:none !important; animation:none !important; } }
+        `}</style>
+        <div className="pbh-hero-bento">
+          <div className="pbh-hero-row pbh-hero-row-top">
+            <div className="pbh-hero-tile pbh-hero-lead flex flex-col justify-center p-6 lg:p-8" style={{background:`linear-gradient(135deg, ${palette.primary}, ${palette.bgDeep})`}}>
+              <div className="mb-5 inline-flex w-fit items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full" style={{backgroundColor:palette.accent}} />
+                <span className="t-label text-white/70">{SITE_SETTINGS?.homePage?.heroEyebrow || "Strategy · Story · Systems"}</span>
+              </div>
+              <h1 className="t-display font-normal text-white font-primary" style={{fontWeight:400}}><span className="block">Breakthroughs</span><span className="block">happen when we</span><span className="block italic text-white/60">move as one.</span></h1>
             </div>
-          </StaggerItem>
-          <StaggerItem>
-            <div className="border rounded-[24px] p-10 md:p-14 relative overflow-hidden h-full w-full backdrop-blur-3xl" style={{ background: `linear-gradient(to bottom right, rgba(${rgbPrimary},0.2), rgba(${rgbPrimary},0.05))`, borderColor: `rgba(${rgbPrimary},0.4)`, boxShadow: `0 30px 60px ${hexToRgba(palette.primary, 0.1)}, inset 0 1px 0 ${hexToRgba(palette.secondary, 0.3)}` }}>
-              <div className="absolute bottom-[-10%] right-[-10%] w-80 h-80 opacity-[0.35] blur-[100px] pointer-events-none" style={{ backgroundColor: palette.primary }} />
-              <div className="absolute top-[-10%] left-[-10%] w-64 h-64 opacity-[0.25] blur-[80px] pointer-events-none" style={{ backgroundColor: palette.secondary }} />
-              <h3 className="t-label mb-10 relative z-10" style={{ color: palette.primary }}>{SITE_SETTINGS?.homePage?.pbhWayLabel || "The PBH Way"}</h3>
-              <ul className="space-y-8 relative z-10">
-                <li className="flex gap-5 t-body text-white/90"><Check className="w-6 h-6 shrink-0 mt-1" style={{ color: palette.primary }} /> <span>{SITE_SETTINGS?.methodPage?.pbhMethod?.[0] || "Mapping the root business gap before designing anything."}</span></li>
-                <li className="flex gap-5 t-body text-white/90"><Check className="w-6 h-6 shrink-0 mt-1" style={{ color: palette.primary }} /> <span>{SITE_SETTINGS?.methodPage?.pbhMethod?.[1] || "Modular scoping based on exact strategic requirements."}</span></li>
-                <li className="flex gap-5 t-body text-white/90"><Check className="w-6 h-6 shrink-0 mt-1" style={{ color: palette.primary }} /> <span>{SITE_SETTINGS?.methodPage?.pbhMethod?.[2] || "Building connected systems where strategy dictates execution."}</span></li>
-              </ul>
+            {renderBentoProject(0, 'pbh-hero-feature')}
+          </div>
+          <div className="pbh-hero-row pbh-hero-row-bottom">
+            {renderBentoProject(1, 'pbh-hero-project-wide')}
+            <div className="pbh-hero-stack pbh-hero-work-stack">
+              {renderBentoProject(2)}
+              <button type="button" onClick={() => navigate('work')} className="pbh-hero-tile text-left flex items-center justify-between gap-3 p-5 md:p-6" style={{background:`linear-gradient(135deg, ${palette.bgDeep}, ${palette.primary})`}}>
+                <span className="t-body font-primary font-semibold text-white">{SITE_SETTINGS?.homeExploreButton || 'Explore Our Work'}</span>
+                <ArrowRight aria-hidden="true" className="w-6 h-6 shrink-0 text-white" />
+              </button>
             </div>
-          </StaggerItem>
-        </StaggerGroup>
+            <div className="pbh-hero-stack">
+              <div className="pbh-hero-row">
+                <div className="pbh-hero-tile p-4 flex flex-col justify-center" style={{background:`linear-gradient(135deg, ${palette.bgDeep}, ${palette.primary})`}}>
+                  <span className="t-display font-primary text-white">{String(Object.keys(ROUTES_INFO || {}).length).padStart(2,'0')}</span>
+                  <span className="t-label text-white/70">Brand routes</span>
+                </div>
+                <div className="pbh-hero-tile p-4 flex flex-col items-center justify-center gap-3" style={{backgroundColor:palette.secondary}}>
+                  <div aria-hidden="true" className="relative flex items-center justify-center w-full h-12"><span className="w-12 h-12 rounded-full" style={{backgroundColor:palette.primary}}/><span className="w-12 h-12 rounded-full -ml-4" style={{backgroundColor:palette.bgDeep}}/></div>
+                  <span className="t-body font-primary font-semibold" style={{color:palette.bgDeep}}>Sci + Art</span>
+                </div>
+              </div>
+              {renderBentoProject(3)}
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* SciArt Philosophy */}
       <section className="py-32 px-[3%] relative w-full text-left" style={{ background: `linear-gradient(to bottom, ${palette.bgDeep}, ${SURFACE.purpleDeep})` }}>
         <div className="grid md:grid-cols-2 gap-16 items-center w-full">
-          <FadeUp>
+          <HomeHorizontalReveal>
             <h3 className="t-label mb-6" style={{ color: palette.primary }}>{SITE_SETTINGS?.aboutPage?.philosophyLabel || "Our Philosophy"}</h3>
             <h2 className="t-display mb-6" style={{ color: 'white' }}>{SITE_SETTINGS?.aboutPage?.philosophyTitle || "Engineering breakthroughs with the SciArt framework."}</h2>
             <p className="t-body" style={{ color: 'rgba(255,255,255,0.7)' }}>{SITE_SETTINGS?.aboutPage?.philosophyText || "We bridge the divide between rigorous strategic logic and intense imagination. Science gives us the framework, the data, and the scalable systems. Art gives us the empathy, the visual impact, and the connection. Together, they create brands engineered for the future."}</p>
-          </FadeUp>
-          <FadeUp delay={0.2} className="relative h-[300px] md:h-[400px] flex items-center justify-center rounded-[32px] border border-black/5 overflow-hidden shadow-2xl w-full" style={{ backgroundColor: palette.secondary }}>
+          </HomeHorizontalReveal>
+          <HomeHorizontalReveal delay={0.2} className="relative h-[300px] md:h-[400px] flex items-center justify-center rounded-[32px] border border-black/5 overflow-hidden shadow-2xl w-full" style={{ backgroundColor: palette.secondary }}>
             <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" style={{ mixBlendMode: 'multiply' }} />
             <div className="absolute inset-0" style={{  }} />
             <SciArtAnimatedBalls isHome={true} />
-          </FadeUp>
+          </HomeHorizontalReveal>
         </div>
       </section>
 
@@ -4684,12 +4738,12 @@ const HomePage = ({ navigate }) => {
           {isMeshGlow2InView && <motion.div animate={{ x: ['5%', '-5%', '5%'], y: ['5%', '-5%', '5%'] }} transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }} className="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vh] rounded-full blur-[140px] opacity-30 mix-blend-screen" style={{ backgroundColor: palette.secondary }} />}
         </div>
         <div className="relative z-10 w-full">
-          <RevealText><h2 className="t-display mb-20">{SITE_SETTINGS?.servicesHeader || "We connect strategy, story, and execution."}</h2></RevealText>
+          <HomeHorizontalReveal><h2 className="t-display mb-20">{SITE_SETTINGS?.servicesHeader || "We connect strategy, story, and execution."}</h2></HomeHorizontalReveal>
         <StaggerGroup className="grid md:grid-cols-3 gap-6 w-full">
           {Object.values(ROUTES_INFO).map((route, i) => {
             const rColor = palette[route.type] || palette.primary;
             return (
-              <StaggerItem key={route.id}>
+              <HomeHorizontalItem key={route.id}>
                 <div className="rounded-[24px] h-full w-full">
                   <div className="border rounded-[24px] p-6 md:p-8 aspect-[4/3] flex flex-row items-center justify-between gap-4 md:gap-6 hover:border-black/10 transition-all duration-500 w-full text-left" style={{ backgroundColor: palette.secondary, borderColor: hexToRgba(palette.primary, 0.15) }}>
                     <div className="self-center relative w-[35%] md:w-1/2 aspect-square flex-shrink-0 flex items-center justify-center">
@@ -4706,7 +4760,7 @@ const HomePage = ({ navigate }) => {
                     </div>
                   </div>
                 </div>
-              </StaggerItem>
+              </HomeHorizontalItem>
             )
           })}
         </StaggerGroup>
@@ -4719,47 +4773,35 @@ const HomePage = ({ navigate }) => {
         <div className="absolute bottom-24 left-[5%] w-[60px] h-[60px] rounded-[14px] border-[3px] opacity-[0.05] pointer-events-none rotate-45" style={{ borderColor: palette.accent }} />
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-24 gap-6 w-full text-left">
-          <RevealText delay={0.1}><h2 className="t-display">{SITE_SETTINGS?.homePage?.selectedWorkTitle || "Selected"} <AnimatedItalic className="text-white/50">{SITE_SETTINGS?.homePage?.selectedWorkTitleItalic || "Work."}</AnimatedItalic></h2></RevealText>
+          <HomeHorizontalReveal delay={0.1}><h2 className="t-display">{SITE_SETTINGS?.homePage?.selectedWorkTitle || "Selected"} <AnimatedItalic className="text-white/50">{SITE_SETTINGS?.homePage?.selectedWorkTitleItalic || "Work."}</AnimatedItalic></h2></HomeHorizontalReveal>
           <PremiumButton variant="ghost" onClick={() => navigate('work')} className="!px-0 !py-0 group" style={{ color: palette.primary }}>{SITE_SETTINGS?.homePage?.selectedWorkCta || "View Archive"} <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" /></PremiumButton>
         </div>
-        <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 w-full">
-          {CASE_STUDIES.slice(0, 4).map((cs, i) => {
+        <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 w-full">
+          {[
+            {name:'Snow Leopard Trust',match:/snow[\s-]*leopard/i},
+            {name:'Arise Ventures',match:/arise/i},
+            {name:'Fermentech Labs',match:/fermentech/i},
+            {name:'Hale',match:/\bhale\b/i},
+            {name:'Samskara',match:/samsk[aā]ra|observer[\s-]*research|^orf$/i},
+            {name:'To be decided',match:null}
+          ].map(project => {
+            const cs = project.match && CASE_STUDIES.find(item => project.match.test(item.client || '') || project.match.test(item.id || ''));
+            return {...cs, id:cs?.id || null, client:project.name};
+          }).map((cs, i) => {
             const hexColor = palette[cs.type] || palette.primary;
             const visibleTags = getVisibleCaseStudyTags(cs);
             const thumbnailMediaProps = getCaseStudyThumbnailMediaProps(cs);
             return (
-              <StaggerItem key={i}>
-                <div data-pbh-copy-ignore onClick={(e) => {
-                  if (window.innerWidth < 1024) {
-                    if (activeMobileCard !== cs.id) {
-                      e.preventDefault();
-                      setActiveMobileCard(cs.id);
-                    } else {
-                      navigate('work/' + cs.id);
-                    }
-                  } else {
-                    navigate('work/' + cs.id);
-                  }
-                }} className="group relative border border-white/10 rounded-[24px] overflow-hidden cursor-pointer w-full aspect-[4/3] bg-[#0a0a0a] shadow-2xl transition-all duration-700 hover:border-white/30 hover:translate-y-[-4px]">
+              <HomeHorizontalItem key={i}>
+                <div data-pbh-copy-ignore onClick={() => {if(cs.id) navigate('work/' + cs.id);}} className="group relative border border-white/10 rounded-[24px] overflow-hidden cursor-pointer w-full aspect-[4/3] bg-[#0a0a0a] shadow-2xl transition-all duration-700 hover:border-white/30 hover:translate-y-[-4px]">
 
                   {/* Background Image */}
                   <div className="absolute inset-0 z-0">
-                    {(cs.bannerVideo || cs.fullStory?.heroVideo || cs.bannerImage || cs.fullStory?.heroImg || cs.imageUrl) ? (
-                      <CaseStudyMedia
-                        src={cs.bannerVideo || cs.fullStory?.heroVideo || cs.bannerImage || cs.fullStory?.heroImg || cs.imageUrl}
-                        alt={cs.client}
-                        className={thumbnailMediaProps.className}
-                        style={thumbnailMediaProps.style}
-                      />
-                    ) : (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="font-primary italic text-white/10 t-display">{cs.client ? cs.client.split(' ')[0] : 'Work'}</span>
-                      </div>
-                    )}
+                    <img src={selectedWorkArtwork[i]} alt={cs.client} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
                   </div>
 
                   {/* Hover panel — clipping wrapper ensures nothing exceeds the card */}
-                  <div className={`absolute inset-0 z-10 overflow-hidden pointer-events-none ${activeMobileCard === cs.id ? 'pointer-events-auto' : ''} lg:group-hover:pointer-events-auto`}>
+                  <div className={`absolute inset-0 z-10 overflow-hidden pointer-events-none ${activeMobileCard === i ? 'pointer-events-auto' : ''} lg:group-hover:pointer-events-auto`}>
                     <div className={`absolute inset-x-0 bottom-0 transition-transform duration-500 ease-[0.16,1,0.3,1] ${activeMobileCard === cs.id ? 'translate-y-0' : 'translate-y-full'} lg:translate-y-full lg:group-hover:translate-y-0`}>
                       <div className="bg-gradient-to-t from-black/90 via-black/70 to-transparent backdrop-blur-xl px-4 py-4 lg:px-5 lg:py-4 text-left">
                         <h3 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{cs.client}</h3>
@@ -4775,62 +4817,59 @@ const HomePage = ({ navigate }) => {
                             ))}
                           </div>
                         )}
-                        <span onClick={(e) => {
+                        {cs.id && <span onClick={(e) => {
                           if (window.innerWidth < 1024) {
                             e.stopPropagation();
-                            navigate('work/' + cs.id);
+                            if(cs.id) navigate('work/' + cs.id);
                           }
                         }} className="inline-block px-4 py-1.5 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)] cursor-pointer">
                           View Case Study
-                        </span>
+                        </span>}
                       </div>
                     </div>
                   </div>
 
                 </div>
-              </StaggerItem>
+              </HomeHorizontalItem>
             )
           })}
         </StaggerGroup>
       </section>
 
-      <section ref={meshGlowRef3} className="py-32 px-[3%] relative w-full text-left overflow-hidden" style={{ background: `linear-gradient(to bottom, #100e46, ${palette.bgDeep})` }}>
-        {/* Ambient Mesh Glow (Light Purple) */}
+      <section ref={meshGlowRef1} className="py-24 px-[3%] relative w-full text-left overflow-hidden" style={{ background: `linear-gradient(to bottom, #100e46, ${SURFACE.purpleDeep})` }}>
+        {/* Ambient Mesh Glow (Primary Purple) */}
         <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none z-0">
-          {isMeshGlow3InView && <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }} className="absolute top-[20%] left-[30%] w-[40vw] h-[40vh] rounded-full blur-[140px] opacity-20 mix-blend-screen" style={{ backgroundColor: palette.secondary, willChange: 'transform' }} />}
+          {isMeshGlow1InView && <motion.div animate={{ x: ['-5%', '5%', '-5%'], y: ['-5%', '5%', '-5%'] }} transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }} className="absolute top-[-20%] left-[-10%] w-[50vw] h-[50vh] rounded-full blur-[140px] opacity-40 mix-blend-screen" style={{ backgroundColor: palette.primary }} />}
         </div>
         <div className="relative z-10 w-full">
-          <RevealText><h2 className="t-display mb-20">{SITE_SETTINGS?.homePage?.howItWorksTitle || "How It"} <AnimatedItalic>{SITE_SETTINGS?.homePage?.howItWorksTitleItalic || "Works."}</AnimatedItalic></h2></RevealText>
-          <InteractiveHowItWorks />
+        <div className="geo-diamond hidden md:block" style={{ top: '12%', right: '8%' }} />
+        <HomeHorizontalReveal><h2 className="t-display mb-16">{SITE_SETTINGS?.homePage?.problemTitle || "Scaling a breakthrough"} <br /><AnimatedItalic className="text-white/50">{SITE_SETTINGS?.homePage?.problemTitleItalic || "requires deep alignment."}</AnimatedItalic></h2></HomeHorizontalReveal>
+        <HomeHorizontalReveal><p className="t-body text-white/50 max-w-3xl mb-16">{SITE_SETTINGS?.homePage?.problemBody || "Low engagement, inconsistent visuals, and scattered teams aren't just creative issues they are strategic bottlenecks. We align your brand thinking with execution to drive sustainable, long-term growth."}</p></HomeHorizontalReveal>
+        <StaggerGroup className="grid grid-cols-2 md:grid-cols-5 gap-4 w-full">
+          {PROBLEM_DATA.map((prob, i) => (
+            <HomeHorizontalItem key={i}><ProblemHoverCard title={prob.title} icon={prob.icon} type={prob.type} /></HomeHorizontalItem>
+          ))}
+        </StaggerGroup>
         </div>
       </section>
 
       <PremiumLogoMarquee navigate={navigate} caseStudies={CASE_STUDIES} clientLogos={finalSettings.clientLogos} hiddenLogos={finalSettings.hiddenPartnerLogos} />
 
-      {/* Global Mission */}
-      <section className="py-32 px-[3%] text-center relative overflow-hidden w-full" style={{ backgroundColor: palette.bgDeep }}>
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] opacity-[0.05] blur-[100px] pointer-events-none rounded-full" style={{ backgroundColor: palette.blue }} />
-        <FadeUp>
-          <Globe className="w-12 h-12 mx-auto mb-8 opacity-40" style={{ color: palette.blue }} />
-          <h2 className="t-display mb-8 max-w-4xl mx-auto">{SITE_SETTINGS?.aboutPage?.globalTitle || "Elevating Indian Innovation to the Global Stage."}</h2>
-          <p className="t-body text-white/50 max-w-2xl mx-auto">{SITE_SETTINGS?.aboutPage?.globalText || "Championing the rise of breakthrough ideas, fostering a future where creativity and ingenuity fuel human progress on a worldwide scale."}</p>
-        </FadeUp>
-      </section>
+      
 
-      {/* Latest Thinking (Journal) */}
       <section className="py-32 px-[3%] relative w-full text-left" style={{ background: `linear-gradient(to bottom, ${palette.bgDeep}, ${palette.panel})` }}>
         {/* Decorative geometric accent — intentional, reduced */}
         <div className="absolute top-12 left-[6%] w-[70px] h-[70px] rounded-full border-[3px] opacity-[0.05] pointer-events-none" style={{ borderColor: palette.accent }} />
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-16 gap-6 w-full text-left">
-          <RevealText delay={0.1}><h2 className="t-display">{SITE_SETTINGS?.homePage?.journalTitle || "From the"} <AnimatedItalic className="text-white/50">{SITE_SETTINGS?.homePage?.journalTitleItalic || "House."}</AnimatedItalic></h2></RevealText>
+          <HomeHorizontalReveal delay={0.1}><h2 className="t-display">{SITE_SETTINGS?.homePage?.journalTitle || "From the"} <AnimatedItalic className="text-white/50">{SITE_SETTINGS?.homePage?.journalTitleItalic || "House."}</AnimatedItalic></h2></HomeHorizontalReveal>
           <span onClick={() => navigate('journal')} className="t-label text-white/40 hover:text-white cursor-pointer transition-colors flex items-center gap-2 group">{SITE_SETTINGS?.homePage?.journalCta || "View Journal"} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></span>
         </div>
         <StaggerGroup className="grid md:grid-cols-3 gap-6 w-full">
           {JOURNAL_ARTICLES.slice(0, 3).map((article, i) => {
             const articleColor = palette[article.type] || palette.primary;
             return (
-            <StaggerItem key={i}>
+            <HomeHorizontalItem key={i}>
               <div onClick={() => navigate('article/' + article.id)} className="relative rounded-[24px] p-8 h-full flex flex-col hover:-translate-y-2 transition-all duration-300 cursor-pointer group w-full border" style={{ backgroundColor: palette.secondary, borderColor: hexToRgba(palette.bgDeep, 0.1) }}>
                 <div className="relative z-10 flex flex-col h-full">
                   <span className="t-label mb-6 px-3 py-1 rounded-full w-fit" style={{ color: palette.bgDeep, border: `1px solid ${hexToRgba(palette.bgDeep, 0.2)}`, backgroundColor: hexToRgba(palette.bgDeep, 0.05) }}>{article.tag}</span>
@@ -4843,30 +4882,41 @@ const HomePage = ({ navigate }) => {
                   </div>
                 </div>
               </div>
-            </StaggerItem>
+            </HomeHorizontalItem>
             )
           })}
         </StaggerGroup>
       </section>
 
-      <section className="py-12 px-[3%] w-full text-center flex items-center justify-center overflow-hidden relative" style={{ background: `linear-gradient(to right, ${palette.primary}, ${SURFACE.purple})` }}>
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10 mix-blend-overlay pointer-events-none" />
-        <div className="relative z-10 w-full overflow-hidden flex whitespace-nowrap">
-          <motion.div animate={{ x: ["0%", "-50%"] }} transition={{ repeat: Infinity, ease: "linear", duration: 20 }} className="flex gap-16 opacity-90" style={{ color: palette.bgDeep }}>
-            <span className="t-display uppercase">{SITE_SETTINGS?.marqueeText || "3 Ecosystems. 1 Connected System. Infinite Breakthroughs."}</span>
-            <span className="t-display uppercase">{SITE_SETTINGS?.marqueeText || "3 Ecosystems. 1 Connected System. Infinite Breakthroughs."}</span>
-          </motion.div>
+      <section className="py-32 px-[3%] relative w-full text-left" style={{backgroundColor:palette.bgDeep}}>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-16 gap-6 w-full text-left">
+          <HomeHorizontalReveal><h2 className="t-display">{SITE_SETTINGS?.storyPage?.pageLabel || "Our Story"}</h2></HomeHorizontalReveal>
+          <PremiumButton variant="ghost" onClick={() => navigate('story')} className="!px-0 !py-0 group" style={{color:palette.primary}}>Our Story <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" /></PremiumButton>
         </div>
+        <div className="pbh-story-bento grid grid-rows-2 gap-2 sm:gap-4 md:gap-6 w-full" style={{gridTemplateColumns:'minmax(0,1fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,1fr)',gridTemplateRows:'repeat(2, minmax(0, 1fr))',aspectRatio:'7 / 4'}}>
+          {visibleStoryGallery.map((item,index) => <div key={item.src} className={['col-start-1 row-start-1','col-start-2 col-span-2 row-start-1','col-start-4 row-start-1','col-start-2 row-start-2','col-start-3 row-start-2','col-start-4 row-start-2','col-start-1 row-start-2'][index] + ' min-w-0 min-h-0 h-full'}>
+            <div className="group relative w-full h-full rounded-[24px] overflow-visible border border-white/10 transition-transform duration-300 ease-out hover:scale-[1.03] hover:z-20 motion-reduce:transform-none" style={{backgroundColor:palette.panel}}>
+              <button type="button" className="block w-full h-full cursor-zoom-in rounded-[24px] overflow-hidden" onClick={() => setStoryGalleryIndex(index)} aria-label={"View " + item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" className={'block w-full h-full rounded-[24px] ' + (index === 1 ? 'object-cover object-center' : 'object-cover object-center')} /></button>
+            </div>
+          </div>)}
+        </div>
+        {storyGalleryIndex !== null && visibleStoryGallery[storyGalleryIndex] && (
+          <div role="dialog" aria-modal="true" aria-label="Our Story image gallery" className="fixed inset-0 z-[1000] bg-black/90 flex items-center justify-center p-6" onClick={() => setStoryGalleryIndex(null)} onKeyDown={e => {if(e.key === 'Escape') setStoryGalleryIndex(null);}}>
+            <button autoFocus type="button" className="absolute top-6 right-6 t-body text-white" onClick={() => setStoryGalleryIndex(null)}>Close ×</button>
+            <img src={visibleStoryGallery[storyGalleryIndex].src} alt={visibleStoryGallery[storyGalleryIndex].alt} className="max-w-full max-h-[85vh] object-contain" onClick={e => e.stopPropagation()} />
+          </div>
+        )}
+
       </section>
 
       <section className="py-32 md:py-48 px-[3%] relative w-full flex flex-col items-center justify-center text-center overflow-hidden" style={{ backgroundColor: palette.bgDeep }}>
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-[100%] blur-[200px] opacity-[0.22] pointer-events-none" style={{ backgroundColor: SURFACE.lavender }} />
         <div className="absolute top-[-10%] left-[-5%] w-[420px] h-[420px] rounded-full blur-[160px] opacity-[0.08] pointer-events-none" style={{ backgroundColor: '#ffffff' }} />
-        <FadeUp className="relative z-10 w-full flex flex-col items-center">
+        <HomeHorizontalReveal className="relative z-10 w-full flex flex-col items-center">
           <h2 className="t-label mb-6" style={{ color: '#ffcd00' }}>{SITE_SETTINGS?.homePage?.finalCtaEyebrow || "Start with clarity."}</h2>
           <h1 className="t-display mb-12">{SITE_SETTINGS?.homePage?.finalCtaTitle || "Build your brand scope"} <br /><AnimatedItalic className="text-white/60">{SITE_SETTINGS?.homePage?.finalCtaTitleItalic || "before the first call."}</AnimatedItalic></h1>
           <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-6 t-body font-medium w-full sm:w-auto">{BRAND_DISCOVERY_CTA}</PremiumButton>
-        </FadeUp>
+        </HomeHorizontalReveal>
       </section>
     </motion.div>
   );
@@ -4937,37 +4987,32 @@ const BrandBoulevardMarquee = React.memo(({ images, client, bgHex }) => {
   );
 });
 
+const PageLoading = () => (
+  <div className="min-h-screen flex items-center justify-center" style={{ background: palette.bgDeep }} role="status" aria-label="Loading page">
+    <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+  </div>
+);
+
+const NotFoundPage = ({ navigate }) => (
+  <div className="min-h-screen pt-40 pb-32 px-[3%] text-white" style={{ backgroundColor: palette.bgDeep }}>
+    <h1 className="t-display font-light mb-6">Page not found.</h1>
+    <p className="t-body text-white/60 mb-10">This page may have moved or is no longer available.</p>
+    <a href="/" onClick={followLink(() => navigate('home'))} className="t-body text-white underline">Back to Home</a>
+  </div>
+);
+
 const WorkDetailPage = ({ navigate, projectId }) => {
   const { CASE_STUDIES, CASE_STUDIES_LOADING, FAQS } = useContext(GlobalContext);
-
-  const caseStudies = CASE_STUDIES;
-  let projectIndex = caseStudies.findIndex(p => p.id === projectId);
-  
-  if (projectIndex === -1 && projectId) {
-    const searchStr = projectId.replace(/-/g, ' ').toLowerCase();
-    projectIndex = caseStudies.findIndex(p => (p.client || '').toLowerCase().includes(searchStr));
-  }
-
-  // If the project wasn't found and Sanity data is still loading, show a
-  // loading spinner instead of falling back to index 0 (which would flash
-  // the wrong case study name/content).
-  if (projectIndex === -1 && CASE_STUDIES_LOADING) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: palette.bgDeep }}>
-        <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-white animate-spin" />
-      </div>
-    );
-  }
-  
-  const safeProjectIndex = projectIndex !== -1 ? projectIndex : 0;
-  const project = caseStudies[safeProjectIndex];
-  const nextProject = caseStudies[(safeProjectIndex + 1) % caseStudies.length];
-  const prevProject = caseStudies[(safeProjectIndex - 1 + caseStudies.length) % caseStudies.length];
-  const hexColor = palette[project.type] || palette.primary;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [projectId]);
+
+  const caseStudies = CASE_STUDIES;
+  const projectIndex = caseStudies.findIndex(project => project.id === projectId);
+  if (projectIndex === -1) return CASE_STUDIES_LOADING ? <PageLoading /> : <NotFoundPage navigate={navigate} />;
+  const project = caseStudies[projectIndex];
+  const hexColor = palette[project.type] || palette.primary;
 
   const clientName = (project.client || project.title || projectId || '').toLowerCase();
   const projectString = JSON.stringify(project).toLowerCase();
@@ -4989,7 +5034,7 @@ const AboutPage = ({ navigate }) => {
   return (
     <div className="min-h-screen text-[#F4F4F5] pt-24 pb-32 px-[3%] w-full" style={{ backgroundColor: palette.bgDeep }}>
       <div className="w-full text-left">
-        <button onClick={() => navigate('home')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</button>
+        <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</a>
 
         {/* Section 1: Hero */}
         <FadeUp>
@@ -5502,6 +5547,7 @@ const StoryDynamicHighlights = ({ items, title }) => {
 };
 
 const StoryNameMedia = ({ media }) => {
+  const { media: allowExternalMedia } = useConsent();
   const [activeIndex, setActiveIndex] = useState(0);
 
   const items = Array.isArray(media) ? media : (media ? [media] : []);
@@ -5529,8 +5575,8 @@ const StoryNameMedia = ({ media }) => {
 
   const currentMedia = items[activeIndex];
   const mediaType = currentMedia?.mediaType;
-  const imageUrl = currentMedia?.imageUrl;
-  const videoUrl = currentMedia?.videoUrl;
+  const imageUrl = (!isExternalMedia(currentMedia?.imageUrl) || allowExternalMedia) ? currentMedia?.imageUrl : undefined;
+  const videoUrl = (!isExternalMedia(currentMedia?.videoUrl) || allowExternalMedia) ? currentMedia?.videoUrl : undefined;
   const alt = currentMedia?.alt || 'Purple and Blue visual';
 
   return (
@@ -5597,7 +5643,7 @@ const OurStoryPage = ({ navigate }) => {
   return (
     <div className="min-h-screen text-[#F4F4F5] pt-24 pb-32 px-[3%] w-full" style={{ backgroundColor: palette.bgDeep }}>
       <div className="w-full text-left">
-        <button onClick={() => navigate('home')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</button>
+        <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</a>
 
         {/* Section 1: Hero */}
         <FadeUp className="flex flex-col items-center text-center">
@@ -5816,7 +5862,7 @@ const TeamPage = ({ navigate }) => {
         </div>
       )}
       <div className="w-full text-left">
-        <button onClick={() => navigate('home')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</button>
+        <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</a>
 
         {/* Hero */}
         <FadeUp className="flex flex-col items-center text-center w-full">
@@ -6024,7 +6070,7 @@ const MethodPage = ({ navigate }) => {
   return (
     <div className="min-h-screen text-[#F4F4F5] pt-24 pb-32 px-[3%] w-full" style={{ backgroundColor: palette.bgDeep }}>
       <div className="w-full text-left">
-        <button onClick={() => navigate('home')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</button>
+        <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</a>
 
         {/* Section 1: Hero */}
         <FadeUp>
@@ -6116,7 +6162,7 @@ const ServicesPage = ({ navigate }) => {
   return (
     <div className="min-h-screen text-[#F4F4F5] pt-24 pb-32 px-[3%] w-full" style={{ backgroundColor: palette.bgDeep }}>
       <div className="w-full text-left">
-        <button onClick={() => navigate('home')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</button>
+        <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</a>
         <RevealText><h1 className="t-display font-light mb-6 tracking-tight max-w-4xl whitespace-pre-wrap">{renderWithItalics(SITE_SETTINGS?.servicesHeader || "Three strategic routes.\n*One connected brand system.*")}</h1></RevealText>
         <FadeUp><p className="t-body text-white/50 mb-24 max-w-3xl">{SITE_SETTINGS?.servicesSubtext || "PBH services are not isolated offerings. They are designed as connected routes that help brands move from clarity to communication to execution."}</p></FadeUp>
 
@@ -6214,7 +6260,7 @@ const ServiceDetailPage = ({ navigate, routeId }) => {
   return (
     <div className="min-h-screen text-[#F4F4F5] pt-24 pb-32 px-[3%] w-full" style={{ backgroundColor: palette.bgDeep }}>
       <div className="w-full text-left">
-        <button onClick={() => navigate('services')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Back to Services</button>
+        <a href={navigationHref('services')} onClick={followLink(() => navigate('services'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Back to Services</a>
         <div className="mb-16 grid gap-12 min-[1500px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] min-[1500px]:items-center">
           {serviceArtwork && (
             <div className="pointer-events-none relative block min-h-[300px] md:min-h-[450px] min-[1500px]:min-h-[620px] select-none">
@@ -6276,9 +6322,10 @@ const ServiceDetailPage = ({ navigate, routeId }) => {
 };
 
 const JournalArticleMedia = ({ article, className = '', iconClassName = 'w-24 h-24 text-white/5', imageClassName = 'absolute inset-0 h-full w-full object-cover' }) => {
+  const { media: allowExternalMedia } = useConsent();
   const media = article?.heroMedia;
-  const isVideo = media?.mediaType === 'video' && media?.videoUrl;
-  const imageUrl = media?.imageUrl;
+  const isVideo = media?.mediaType === 'video' && media?.videoUrl && (!isExternalMedia(media.videoUrl) || allowExternalMedia);
+  const imageUrl = (!isExternalMedia(media?.imageUrl) || allowExternalMedia) ? media?.imageUrl : undefined;
   const alt = media?.alt || article?.title || 'Journal article media';
 
   return (
@@ -6409,7 +6456,7 @@ const WorkCaseStudyCard = ({ cs, thumbnailMediaProps, navigate, i }) => {
   return (
     <StaggerItem className="w-full">
       <div ref={ref} data-pbh-copy-ignore onClick={(e) => {
-        navigate('work/' + cs.id);
+        if (!e.target.closest('button, a')) navigate('work/' + cs.id);
       }} className="group relative border border-white/10 rounded-[24px] overflow-hidden cursor-pointer w-full aspect-[4/3] bg-[#0a0a0a] shadow-2xl transition-all duration-700 hover:border-white/30">
 
         {/* Background Image */}
@@ -6432,7 +6479,7 @@ const WorkCaseStudyCard = ({ cs, thumbnailMediaProps, navigate, i }) => {
         <div className="absolute inset-0 z-10 overflow-hidden pointer-events-auto lg:pointer-events-none lg:group-hover:pointer-events-auto">
           <div className={`absolute inset-x-0 bottom-0 transition-transform duration-500 ease-[0.16,1,0.3,1] ${isMobileHovered ? 'translate-y-0' : 'translate-y-full'} lg:translate-y-full lg:group-hover:translate-y-0`}>
             <div className="bg-gradient-to-t from-black/90 via-black/70 to-transparent backdrop-blur-xl px-5 py-4 text-left">
-              <h3 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{cs.client}</h3>
+              <h3 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md"><a href={navigationHref('work/' + cs.id)} onClick={followLink(e => { e.stopPropagation(); navigate('work/' + cs.id); })}>{cs.client}</a></h3>
               {(cs.preview || cs.challenge) && (
                 <p className="t-body font-secondary text-white/60 mb-2 line-clamp-1">{cs.preview || cs.challenge}</p>
               )}
@@ -6445,14 +6492,9 @@ const WorkCaseStudyCard = ({ cs, thumbnailMediaProps, navigate, i }) => {
                   ))}
                 </div>
               )}
-              <span onClick={(e) => {
-                if (window.innerWidth < 1024) {
-                  e.stopPropagation();
-                  navigate('work/' + cs.id);
-                }
-              }} className="inline-block px-4 py-1.5 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)] cursor-pointer">
+              <a href={navigationHref('work/' + cs.id)} onClick={followLink(e => { e.stopPropagation(); navigate('work/' + cs.id); })} className="inline-block px-4 py-1.5 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)] cursor-pointer">
                 View Case Study
-              </span>
+              </a>
             </div>
           </div>
         </div>
@@ -6479,7 +6521,7 @@ const WorkPage = ({ navigate }) => {
   return (
     <div className="min-h-screen text-[#F4F4F5] pt-24 pb-32 px-[3%] w-full" style={{ backgroundColor: palette.bgDeep }}>
       <div className="w-full text-left">
-        <button onClick={() => navigate('home')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</button>
+        <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</a>
         <RevealText><h1 className="t-display mb-6 whitespace-pre-wrap">{renderWithItalics(SITE_SETTINGS?.workPageHeader || "Our Work.")}</h1></RevealText>
         <FadeUp><p className="t-body text-white/60 mb-16 max-w-3xl">{SITE_SETTINGS?.workPageSubtext || "Case studies and full visual archive proving our thinking across strategy, identity, and campaigns."}</p></FadeUp>
 
@@ -6530,7 +6572,7 @@ const WorkPage = ({ navigate }) => {
             <div className="featured-card-text w-full lg:flex-1 lg:min-w-0 border-t lg:border-t-0 lg:border-l border-white/5">
               <div className="featured-card-text-inner p-8 lg:p-10 flex flex-col justify-center gap-5">
                 <span className="font-secondary t-body tracking-wide uppercase block" style={{ color: palette.primary }}>Featured Case Study{featuredCaseStudy.sector ? ` • ${featuredCaseStudy.sector}` : ''}</span>
-                <h3 className="t-display" style={featuredTitleStyle}>{featuredCaseStudy.client}</h3>
+                <h3 className="t-display" style={featuredTitleStyle}><a href={navigationHref('work/' + featuredCaseStudy.id)} onClick={followLink(e => { e.stopPropagation(); navigate('work/' + featuredCaseStudy.id); })}>{featuredCaseStudy.client}</a></h3>
                 {featuredSummary && (
                   <p className="featured-card-summary t-body text-white/60 max-w-lg leading-relaxed">{featuredSummary}</p>
                 )}
@@ -6662,14 +6704,14 @@ const JournalPage = ({ navigate }) => {
   return (
     <div className="min-h-screen text-[#F4F4F5] pt-24 pb-32 px-[3%] w-full" style={{ backgroundColor: palette.bgDeep }}>
       <div className="w-full text-left">
-        <button onClick={() => navigate('home')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</button>
+        <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</a>
         <RevealText><h1 className="t-display font-light mb-6 tracking-tight whitespace-pre-wrap">{renderWithItalics(SITE_SETTINGS?.journalPage?.header || "The Journal.")}</h1></RevealText>
         <FadeUp><p className="t-body text-white/50 mb-16 max-w-2xl">{SITE_SETTINGS?.journalPage?.subtext || "Essays, frameworks, and perspectives on building brands that matter."}</p></FadeUp>
 
         {/* Featured Articles */}
         <FadeUp delay={0.1} className="mb-24 w-full flex flex-col gap-12">
           {featuredArticlesSource.map((featuredArticle, idx) => (
-            <div key={featuredArticle.id || idx} onClick={() => navigate('article/' + featuredArticle.id)} className="group relative border border-white/10 rounded-[32px] overflow-hidden flex flex-col md:flex-row h-auto md:h-[500px] cursor-pointer w-full" style={{ backgroundColor: palette.panel }}>
+            <a key={featuredArticle.id || idx} href={navigationHref('article/' + featuredArticle.id)} onClick={followLink(() => navigate('article/' + featuredArticle.id))} className="group relative border border-white/10 rounded-[32px] overflow-hidden flex flex-col md:flex-row h-auto md:h-[500px] cursor-pointer w-full" style={{ backgroundColor: palette.panel }}>
               <div className="md:w-1/2 p-8 md:p-16 flex flex-col justify-center border-b md:border-b-0 md:border-r border-white/10 w-full">
                 <span className="t-label tracking-widest block mb-6" style={{ color: palette.primary }}>Featured • {featuredArticle.tag}</span>
                 <h3 className="t-body font-primary font-medium mb-8 group-hover:text-white/80 transition-colors leading-tight max-w-2xl">{featuredArticle.title}</h3>
@@ -6680,7 +6722,7 @@ const JournalPage = ({ navigate }) => {
                 </div>
               </div>
               <JournalArticleMedia article={featuredArticle} className="md:w-1/2 h-[300px] md:h-full w-full" iconClassName="w-32 h-32 text-white/10 transition-transform duration-700 group-hover:rotate-12" />
-            </div>
+            </a>
           ))}
         </FadeUp>
 
@@ -6689,7 +6731,7 @@ const JournalPage = ({ navigate }) => {
         <StaggerGroup className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 w-full mb-32">
           {filteredArticles.length > 0 ? filteredArticles.map((article, i) => (
             <StaggerItem key={i}>
-              <div onClick={() => navigate('article/' + article.id)} className="border border-white/20 rounded-[24px] p-8 min-h-[320px] md:h-[380px] flex flex-col hover:-translate-y-2 transition-transform cursor-pointer group shadow-xl w-full overflow-hidden" style={{ backgroundColor: '#d4cefc' }}>
+              <a href={navigationHref('article/' + article.id)} onClick={followLink(() => navigate('article/' + article.id))} className="border border-white/20 rounded-[24px] p-8 min-h-[320px] md:h-[380px] flex flex-col hover:-translate-y-2 transition-transform cursor-pointer group shadow-xl w-full overflow-hidden" style={{ backgroundColor: '#d4cefc' }}>
                 <div className="t-label mb-6" style={{ color: '#000000' }}>{article.tag}</div>
                 <h4 className="t-body font-primary font-medium text-[#010d54] mb-5 pb-1 group-hover:text-[#6865fa] transition-colors leading-relaxed line-clamp-2">{article.title}</h4>
                 <p className="t-body text-[#010d54]/65 line-clamp-3 mb-7 pb-1">{article.excerpt}</p>
@@ -6699,7 +6741,7 @@ const JournalPage = ({ navigate }) => {
                     <ArrowRight className="w-3 h-3 group-hover:text-[#6865fa]" />
                   </div>
                 </div>
-              </div>
+              </a>
             </StaggerItem>
           )) : (
             <div className="col-span-full py-12 text-center text-white/40 font-secondary">
@@ -7003,7 +7045,7 @@ const ArticlePage = ({ navigate, articleId }) => {
       <div className="pointer-events-none fixed inset-0 z-0 opacity-[0.03] mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }} />
 
       <div className="relative z-10 w-full pt-24 pb-32 px-6 md:px-12 xl:px-16 text-left max-w-[120rem] mx-auto">
-        <button onClick={() => navigate('journal')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-16 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.journalPage?.articlePage?.backToLabel || "Back to Journal"}</button>
+        <a href={navigationHref('journal')} onClick={followLink(() => navigate('journal'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-16 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.journalPage?.articlePage?.backToLabel || "Back to Journal"}</a>
 
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -7351,7 +7393,7 @@ const ContactPage = ({ navigate }) => {
   return (
     <div className="min-h-screen text-[#F4F4F5] pt-24 pb-32 px-[3%] w-full" style={{ backgroundColor: palette.bgDeep }}>
       <div className="w-full text-left">
-        <button onClick={() => navigate('home')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</button>
+        <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group"><ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {SITE_SETTINGS?.backToHomeLabel || "Back to Home"}</a>
 
         {/* Section 1: Hero */}
         <FadeUp>
@@ -7624,34 +7666,34 @@ const Footer = ({ navigate }) => {
           <div className="flex flex-col items-start font-secondary md:col-span-1">
             <h4 className="text-white/80 font-medium mb-6 t-body">{SITE_SETTINGS?.navigation?.footerStudioLabel || 'Studio'}</h4>
             <div className="flex flex-col space-y-4 text-white/40 t-body font-light">
-              <button onClick={() => navigate('home')} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navHome || 'Home'}</button>
-              <button onClick={() => navigate('about')} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navAbout || 'About Us'}</button>
-              <button onClick={() => navigate('method')} className="hover:text-white transition-colors text-left">The PBH Method</button>
-              <button onClick={() => navigate('story')} className="hover:text-white transition-colors text-left">Our Story</button>
-              <button onClick={() => navigate('team')} className="hover:text-white transition-colors text-left">The Team</button>
-              <button onClick={() => navigate('journal')} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navJournal || 'The Journal'}</button>
+              <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navHome || 'Home'}</a>
+              <a href={navigationHref('about')} onClick={followLink(() => navigate('about'))} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navAbout || 'About Us'}</a>
+              <a href={navigationHref('method')} onClick={followLink(() => navigate('method'))} className="hover:text-white transition-colors text-left">The PBH Method</a>
+              <a href={navigationHref('story')} onClick={followLink(() => navigate('story'))} className="hover:text-white transition-colors text-left">Our Story</a>
+              <a href={navigationHref('team')} onClick={followLink(() => navigate('team'))} className="hover:text-white transition-colors text-left">The Team</a>
+              <a href={navigationHref('journal')} onClick={followLink(() => navigate('journal'))} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navJournal || 'The Journal'}</a>
             </div>
           </div>
           <div className="flex flex-col items-start font-secondary md:col-span-1">
             <h4 className="text-white/80 font-medium mb-6 t-body">{SITE_SETTINGS?.navigation?.footerServicesLabel || 'Services'}</h4>
             <div className="flex flex-col space-y-4 text-white/40 t-body font-light">
-              <button onClick={() => navigate('services')} className="hover:text-white transition-colors text-left">Overview</button>
-              <button onClick={() => navigate('service-detail/bb')} className="hover:text-white transition-colors text-left">Brand Boulevard</button>
-              <button onClick={() => navigate('service-detail/sas')} className="hover:text-white transition-colors text-left">SciArt Saga</button>
-              <button onClick={() => navigate('service-detail/stc')} className="hover:text-white transition-colors text-left">Storytelling Corner</button>
+              <a href={navigationHref('services')} onClick={followLink(() => navigate('services'))} className="hover:text-white transition-colors text-left">Overview</a>
+              <a href={navigationHref('service-detail/bb')} onClick={followLink(() => navigate('service-detail/bb'))} className="hover:text-white transition-colors text-left">Brand Boulevard</a>
+              <a href={navigationHref('service-detail/sas')} onClick={followLink(() => navigate('service-detail/sas'))} className="hover:text-white transition-colors text-left">SciArt Saga</a>
+              <a href={navigationHref('service-detail/stc')} onClick={followLink(() => navigate('service-detail/stc'))} className="hover:text-white transition-colors text-left">Storytelling Corner</a>
             </div>
           </div>
           <div className="flex flex-col items-start font-secondary md:col-span-1">
             <h4 className="text-white/80 font-medium mb-6 t-body">{SITE_SETTINGS?.navigation?.footerConnectLabel || 'Connect'}</h4>
             <div className="flex flex-col space-y-4 text-white/40 t-body font-light">
-              <button onClick={() => navigate('contact')} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navContact || 'Contact Us'}</button>
-              <button onClick={() => navigate('build-my-brand-blueprint')} className="hover:text-white transition-colors text-left whitespace-nowrap">{BRAND_BLUEPRINT_CTA}</button>
+              <a href={navigationHref('contact')} onClick={followLink(() => navigate('contact'))} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navContact || 'Contact Us'}</a>
+              <a href={navigationHref('build-my-brand-blueprint')} onClick={followLink(() => navigate('build-my-brand-blueprint'))} className="hover:text-white transition-colors text-left whitespace-nowrap">{BRAND_BLUEPRINT_CTA}</a>
             </div>
           </div>
         </div>
         <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 t-body sm:t-body font-medium text-white/30 uppercase tracking-widest gap-4 font-secondary w-full">
           <p>{SITE_SETTINGS?.footerCopyright || `© ${new Date().getFullYear()} PurpleBlue House. All rights reserved.`}</p>
-          <div className="flex gap-6"><span className="cursor-pointer hover:text-white">{SITE_SETTINGS?.navigation?.footerPrivacyPolicy || 'Privacy Policy'}</span><span className="cursor-pointer hover:text-white" onClick={() => navigate('terms')}>{SITE_SETTINGS?.navigation?.footerTerms || 'Terms'}</span></div>
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-3"><a href="/privacy-policy" onClick={e => { e.preventDefault(); navigate('privacy-policy'); }} className="hover:text-white">Privacy Policy</a><a href="/cookie-policy" onClick={e => { e.preventDefault(); navigate('cookie-policy'); }} className="hover:text-white">Cookie Policy</a><button type="button" className="hover:text-white uppercase" onClick={openCookieSettings}>Cookie Settings</button><a href="/terms" className="hover:text-white" onClick={e => { e.preventDefault(); navigate('terms'); }}>{SITE_SETTINGS?.navigation?.footerTerms || 'Terms'}</a></div>
         </div>
       </div>
     </footer>
@@ -7797,24 +7839,12 @@ const renderHeroHeading = (sanityText, defaultText, animatedRenderer, plainRende
 // Removed FloatingBackButton component
 
 export default function App() {
-  const [routeState, setRouteState] = useState(() => {
-    const path = window.location.pathname.replace(/^\/|\/$/g, '');
-    if (!path) return { page: 'home', data: null };
-    
-    if (path.startsWith('article/')) return { page: 'article-detail', data: path.split('/')[1] };
-    if (path.startsWith('work/') && path !== 'work') return { page: 'work-detail', data: path.split('/')[1] };
-    if (path.startsWith('service-detail/')) return { page: 'service-detail', data: path.split('/')[1] };
-    
-    const validPages = ['home', 'about', 'method', 'story', 'team', 'services', 'work', 'journal', 'contact', 'terms', 'build-my-brand-blueprint', 'assessment', 'admin'];
-    if (validPages.includes(path)) return { page: path, data: null };
-    
-    return { page: 'home', data: null };
-  });
+  const [routeState, setRouteState] = useState(() => resolveRoute(window.location.pathname));
   const [activeServiceModal, setActiveServiceModal] = useState(null);
 
-  const { data: sanityJournal } = useSanity(GET_JOURNAL_ARTICLES);
+  const { data: sanityJournal, loading: journalLoading } = useSanity(GET_JOURNAL_ARTICLES);
   const finalJournal = useMemo(() => {
-    return sanityJournal?.length > 0 ? sortByRef(sanityJournal, JOURNAL_ARTICLES) : JOURNAL_ARTICLES;
+    return sanityJournal?.length > 0 ? sortByRef(sanityJournal, JOURNAL_ARTICLES) : [];
   }, [sanityJournal]);
 
   const { data: sanityProblems } = useSanity(GET_PROBLEM_DATA);
@@ -7832,7 +7862,7 @@ export default function App() {
     }) : PROBLEM_DATA
   ), [sanityProblems]);
 
-  const { data: sanitySettings } = useSanity(GET_SITE_SETTINGS);
+  const { data: sanitySettings, loading: settingsLoading } = useSanity(GET_SITE_SETTINGS);
   const finalSettings = useMemo(() => (
     sanitySettings || {
       homeHeroTitle: "Breakthroughs happen when strategy and execution move as one.",
@@ -7861,7 +7891,7 @@ export default function App() {
     return Array.from(byId.values());
   };
 
-  const { data: sanityRoutes } = useSanity(GET_ROUTES_INFO);
+  const { data: sanityRoutes, loading: routesLoading } = useSanity(GET_ROUTES_INFO);
   const finalRoutes = useMemo(() => (
     sanityRoutes?.length > 0 ? (() => {
       const sortedAcc = {};
@@ -7948,11 +7978,12 @@ export default function App() {
 
   const { data: sanityCaseStudies, loading: caseStudiesLoading } = useSanity(CASE_STUDIES_QUERY);
   const finalCaseStudies = useMemo(() => {
-    const finalCaseStudiesSource = sanityCaseStudies?.length > 0 ? sanityCaseStudies : CASE_STUDIES;
+    const finalCaseStudiesSource = Array.isArray(sanityCaseStudies) ? sanityCaseStudies : [];
     return finalCaseStudiesSource
       .filter(cs => cs && cs.client && String(cs.client).trim().length > 0)
       .map(cs => {
-        const id = normalizeCaseStudyUrlId(cs, CASE_STUDIES);
+        const sourceId = normalizeCaseStudyUrlId(cs, CASE_STUDIES);
+        const id = sourceId === 'Arise Ventures' ? 'arise-ventures' : sourceId;
         const fallbackCaseStudy = CASE_STUDIES.find((item) => (
           item.id === id ||
           String(item.client || '').trim().toLowerCase() === String(cs.client || '').trim().toLowerCase()
@@ -8026,227 +8057,93 @@ export default function App() {
     SCOPE_BUILDER_CONTENT: finalScopeBuilder
   }), [finalJournal, finalProblems, finalSettings, finalRoutes, finalDeliverables, finalQuiz, finalCaseStudies, caseStudiesLoading, finalTeamMembers, finalCoreValues, finalTimeline, finalFramework, finalFaqs, finalScopeBuilder]);
 
+  const contentLoading = caseStudiesLoading || journalLoading || settingsLoading || routesLoading;
+  const activeRoute = useMemo(() => {
+    if (contentLoading && ['work-detail', 'article-detail', 'service-detail'].includes(routeState.page)) return { page: 'loading', data: routeState.data };
+    if (contentLoading) return routeState;
+    const { page, data } = routeState;
+    const valid = page === 'work-detail' ? finalCaseStudies.some(item => item.id === data)
+      : page === 'article-detail' ? finalJournal.some(item => item.id === data)
+      : page === 'service-detail' ? Object.values(finalRoutes).some(item => item.id.toLowerCase() === String(data).toLowerCase())
+      : true;
+    return valid ? routeState : { page: 'not-found', data: null };
+  }, [routeState, contentLoading, finalCaseStudies, finalJournal, finalRoutes]);
+
   const navigate = (path, data = null) => {
-    let urlPath = path;
-    if (path.startsWith('service-modal/')) {
+    if (path.startsWith('service-modal/') || path.startsWith('services/')) {
       setActiveServiceModal(path.split('/')[1]);
-      return; // Do not push state for modals
-    } else if (path.startsWith('service-detail/')) {
-      setRouteState({ page: 'service-detail', data: path.split('/')[1] });
-      setActiveServiceModal(null);
-    } else if (path.startsWith('services/') && path !== 'services') {
-      setActiveServiceModal(path.split('/')[1]);
-      return; // Do not push state for modals
-    } else if (path.startsWith('article/')) {
-      setRouteState({ page: 'article-detail', data: path.split('/')[1] });
-      setActiveServiceModal(null);
-    } else if (path.startsWith('work/') && path !== 'work') {
-      setRouteState({ page: 'work-detail', data: path.split('/')[1] });
-      setActiveServiceModal(null);
-    } else {
-      setRouteState({ page: path, data });
-      setActiveServiceModal(null);
-      if (path === 'home') urlPath = '/';
+      return;
     }
-    
-    // Update the browser URL without refreshing so the links are shareable
-    if (urlPath !== '/') {
-      window.history.pushState({}, '', `/${urlPath}`);
-    } else {
-      window.history.pushState({}, '', '/');
-    }
+    const destination = path.startsWith('/') ? path : navigationHref(path, data);
+    const href = resolveContentHref(destination, { caseStudies: finalCaseStudies, journalArticles: finalJournal }) || destination;
+    document.documentElement.dataset.pbhReady = 'false';
+    window.history.pushState({}, '', href);
+    setRouteState(resolveRoute(new URL(href, window.location.origin).pathname));
+    setActiveServiceModal(null);
   };
 
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname.replace(/^\/|\/$/g, '');
-      setActiveServiceModal(null); // Ensure modals close on back navigation
-      
-      if (!path) {
-        setRouteState({ page: 'home', data: null });
-        return;
-      }
-      
-      if (path.startsWith('article/')) {
-        setRouteState({ page: 'article-detail', data: path.split('/')[1] });
-        return;
-      }
-      if (path.startsWith('work/') && path !== 'work') {
-        setRouteState({ page: 'work-detail', data: path.split('/')[1] });
-        return;
-      }
-      if (path.startsWith('service-detail/')) {
-        setRouteState({ page: 'service-detail', data: path.split('/')[1] });
-        return;
-      }
-      
-      const validPages = ['home', 'about', 'method', 'story', 'team', 'services', 'work', 'journal', 'contact', 'terms', 'build-my-brand-blueprint', 'assessment', 'admin'];
-      if (validPages.includes(path)) {
-        setRouteState({ page: path, data: null });
-        return;
-      }
-      
-      setRouteState({ page: 'home', data: null });
+      document.documentElement.dataset.pbhReady = 'false';
+      setActiveServiceModal(null);
+      setRouteState(resolveRoute(window.location.pathname));
     };
-
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-
-    let title = "PurpleBlue House | Breakthrough Brand Communication";
-    let description = "We co-create breakthrough brands backed by strategic logic and SciArt execution.";
-
-    switch (routeState.page) {
-      case 'about':
-        title = "About Us | PurpleBlue House";
-        description = "Discover our SciArt philosophy, vision, and mission to elevate innovation globally.";
-        break;
-      case 'method':
-        title = "The PBH Method | PurpleBlue House";
-        description = "Explore our 4-step strategic framework: Discovery, Diagnosis, Route Mapping, and Scope Building.";
-        break;
-      case 'story':
-        title = "Our Story | PurpleBlue House";
-        description = "The journey of PurpleBlue House: Where science meets art to build unbreakable breakthrough brands.";
-        break;
-      case 'team':
-        title = "The Team | PurpleBlue House";
-        description = "Meet the innovators, strategists, and artists behind PurpleBlue House.";
-        break;
-      case 'services':
-        title = "Consulting Ecosystems | PurpleBlue House";
-        description = "Three strategic routes. One connected brand system. Discover Brand Boulevard, SciArt Saga, and Storytelling Corner.";
-        break;
-      case 'work':
-        title = "Selected Work | PurpleBlue House";
-        description = "Case studies and full visual archive proving our thinking across strategy, identity, and campaigns.";
-        break;
-      case 'work-detail': {
-        const cStudy = finalCaseStudies.find(c => c.id === routeState.data);
-        title = cStudy?.seoTitle || (cStudy?.client ? `${cStudy.client} | PurpleBlue House Work` : "Case Study | PurpleBlue House");
-        description = cStudy?.metaDescription || description;
-        break;
-      }
-      case 'journal':
-        title = "The Journal | PurpleBlue House";
-        description = "Essays, frameworks, and perspectives on building breakthrough brands that matter.";
-        break;
-      case 'article-detail': {
-        const article = finalJournal.find(a => a.id === routeState.data);
-        title = article?.seoTitle || (article?.title ? `${article.title} | PurpleBlue House Journal` : "Journal Article | PurpleBlue House");
-        description = article?.metaDescription || description;
-        break;
-      }
-      case 'contact':
-        title = "Contact Us | PurpleBlue House";
-        description = "Start with a conversation. Or start with clarity. Reach out to the PurpleBlue House team.";
-        break;
-      case 'build-my-brand-blueprint':
-      case 'assessment':
-        title = "Build Your Brand Scope | PurpleBlue House";
-        description = "Map your brand gaps and build a strategic scope before the first call.";
-        break;
-      case 'admin':
-        title = "Lead Intelligence | PBH Admin";
-        break;
-      default:
-        break;
-    }
-
-    document.title = title;
-
-    // Update Meta Description
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.name = "description";
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.content = description;
-
-    // Inject JSON-LD Schema for SEO/AIO/GEO
-    let existingSchema = document.getElementById('pbh-schema-markup');
-    if (existingSchema) existingSchema.remove();
-
-    if (routeState.page === 'work-detail' || routeState.page === 'article-detail') {
-      const dataObj = routeState.page === 'work-detail'
-        ? finalCaseStudies.find(c => c.id === routeState.data)
-        : finalJournal.find(a => a.id === routeState.data);
-
-      if (dataObj) {
-        const faqs = dataObj.pageFaqs || []; // Fallback to empty if not set, preventing generic FAQ pollution
-        const schemaObj = {
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": routeState.page === 'work-detail' ? "ItemPage" : "Article",
-              "headline": dataObj.seoTitle || dataObj.title || dataObj.client,
-              "description": dataObj.metaDescription || description,
-              "keywords": dataObj.focusKeyword || ""
-            }
-          ]
-        };
-
-        // If page-specific FAQs exist, inject FAQ schema
-        if (faqs.length > 0) {
-          schemaObj["@graph"].push({
-            "@type": "FAQPage",
-            "mainEntity": faqs.map(faq => ({
-              "@type": "Question",
-              "name": faq.question,
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": faq.answer
-              }
-            }))
-          });
-        }
-
-        const script = document.createElement('script');
-        script.id = 'pbh-schema-markup';
-        script.type = 'application/ld+json';
-        script.text = JSON.stringify(schemaObj);
-        document.head.appendChild(script);
-      }
-    }
-
-  }, [routeState.page, routeState.data, finalCaseStudies, finalJournal]);
+    applyPageSeo(getPageSeo({
+      ...activeRoute,
+      pathname: window.location.pathname,
+      caseStudies: finalCaseStudies,
+      journalArticles: finalJournal,
+      routesInfo: finalRoutes,
+      settings: finalSettings,
+      draftPolicies: !import.meta.env.VITE_POLICY_EFFECTIVE_DATE,
+    }));
+    document.documentElement.dataset.pbhReady = contentLoading ? 'false' : 'true';
+    return () => { document.documentElement.dataset.pbhReady = 'false'; };
+  }, [activeRoute.page, activeRoute.data, contentLoading, finalCaseStudies, finalJournal, finalRoutes, finalSettings]);
 
   return (
     <GlobalContext.Provider value={globalData}>
       <div className="min-h-screen text-[#F4F4F5] w-full selection:text-white font-secondary" style={{ backgroundColor: palette.bgDeep, scrollBehavior: 'smooth', '--tw-selection-color': palette.primary + '4D' }}>
+        <CookieBanner />
         <GlobalFilmGrain />
         <BrandAura />
         <CustomCursor />
-        {routeState.page !== 'admin' && <Header navigate={navigate} current={routeState.page} />}
+        {activeRoute.page !== 'admin' && <Header navigate={navigate} current={activeRoute.page} />}
         {/* Removed FloatingBackButton */}
 
         <div id="site-blur-layer" className="transition-[filter,transform,opacity] duration-300 ease-out">
           <main className="w-full min-h-screen flex flex-col">
             <AnimatePresence mode="wait">
-              {routeState.page === 'home' && <HomePage key="home" navigate={navigate} />}
-              {routeState.page === 'about' && <AboutPage key="about" navigate={navigate} />}
-              {routeState.page === 'method' && <MethodPage key="method" navigate={navigate} />}
-              {routeState.page === 'story' && <OurStoryPage key="story" navigate={navigate} />}
-              {routeState.page === 'team' && <TeamPage key="team" navigate={navigate} />}
-              {routeState.page === 'services' && <ServicesPage key="services" navigate={navigate} />}
-              {routeState.page === 'service-detail' && <ServiceDetailPage key={`service-detail-${routeState.data}`} navigate={navigate} routeId={routeState.data} />}
-              {routeState.page === 'work' && <WorkPage key="work" navigate={navigate} />}
-              {routeState.page === 'work-detail' && <WorkDetailPage key={`work-detail-${routeState.data}`} navigate={navigate} projectId={routeState.data} />}
-              {routeState.page === 'journal' && <JournalPage key="journal" navigate={navigate} />}
-              {routeState.page === 'article-detail' && <ArticlePage key={`article-detail-${routeState.data}`} navigate={navigate} articleId={routeState.data} />}
-              {routeState.page === 'contact' && <ContactPage key="contact" navigate={navigate} />}
-              {routeState.page === 'terms' && <TermsPage key="terms" navigate={navigate} />}
-              {(routeState.page === 'build-my-brand-blueprint' || routeState.page === 'assessment') && <StrategicEngine key="engine" navigate={navigate} />}
+              {activeRoute.page === 'loading' && <PageLoading key="loading" />}
+              {activeRoute.page === 'not-found' && <NotFoundPage key="not-found" navigate={navigate} />}
+              {activeRoute.page === 'home' && <HomePage key="home" navigate={navigate} />}
+              {activeRoute.page === 'about' && <AboutPage key="about" navigate={navigate} />}
+              {activeRoute.page === 'method' && <MethodPage key="method" navigate={navigate} />}
+              {activeRoute.page === 'story' && <OurStoryPage key="story" navigate={navigate} />}
+              {activeRoute.page === 'team' && <TeamPage key="team" navigate={navigate} />}
+              {activeRoute.page === 'services' && <ServicesPage key="services" navigate={navigate} />}
+              {activeRoute.page === 'service-detail' && <ServiceDetailPage key={`service-detail-${activeRoute.data}`} navigate={navigate} routeId={activeRoute.data} />}
+              {activeRoute.page === 'work' && <WorkPage key="work" navigate={navigate} />}
+              {activeRoute.page === 'work-detail' && <WorkDetailPage key={`work-detail-${activeRoute.data}`} navigate={navigate} projectId={activeRoute.data} />}
+              {activeRoute.page === 'journal' && <JournalPage key="journal" navigate={navigate} />}
+              {activeRoute.page === 'article-detail' && <ArticlePage key={`article-detail-${activeRoute.data}`} navigate={navigate} articleId={activeRoute.data} />}
+              {activeRoute.page === 'contact' && <ContactPage key="contact" navigate={navigate} />}
+              {activeRoute.page === 'terms' && <TermsPage key="terms" navigate={navigate} />}
+              {activeRoute.page === 'privacy-policy' && <LegalPolicyPage key="privacy-policy" type="privacy" />}
+              {activeRoute.page === 'cookie-policy' && <LegalPolicyPage key="cookie-policy" type="cookie" />}
+              {(activeRoute.page === 'build-my-brand-blueprint' || activeRoute.page === 'assessment') && <StrategicEngine key="engine" navigate={navigate} />}
 
-              {routeState.page === 'admin' && <AdminDashboard key="admin" navigate={navigate} />}
+              {activeRoute.page === 'admin' && <AdminDashboard key="admin" navigate={navigate} />}
             </AnimatePresence>
           </main>
 
-          {routeState.page !== 'admin' && routeState.page !== 'assessment' && <Footer navigate={navigate} />}
+          {activeRoute.page !== 'admin' && activeRoute.page !== 'assessment' && <Footer navigate={navigate} />}
         </div>
 
         <AnimatePresence>

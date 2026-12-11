@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform, useInView, AnimatePresence, useSpring,
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import CaseStudyVideoHero, { hasVideoHeroSource } from './CaseStudyVideoHero';
 import { getSafeEmbedUrl } from '../../lib/videoUtils';
+import { useConsent, openCookieSettings } from '../../lib/cookieConsent';
 import { themeFromBannerPalette } from '../../lib/bannerTheme';
 import CaseStudyMedia, { normalizeMediaItems, getMediaUrl, isVideoMedia, isGifMedia } from './CaseStudyMedia';
 import { buildSectionSlots } from './pageSections';
@@ -640,6 +641,7 @@ const VideoLinkTile = ({ link, index }) => {
   const tileRef = useRef(null);
   const [tileWidth, setTileWidth] = useState(0);
   const isInstagram = /instagram\.com/i.test(link);
+  const { media: allowExternalMedia } = useConsent();
 
   useEffect(() => {
     const node = tileRef.current;
@@ -653,7 +655,17 @@ const VideoLinkTile = ({ link, index }) => {
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [allowExternalMedia]);
+
+  // YouTube, Vimeo and Instagram set their own cookies, so their players load
+  // only after the visitor allows external media in Cookie Settings.
+  if (!allowExternalMedia) {
+    return (
+      <div ref={tileRef} className="relative w-full overflow-hidden bg-[#252333] flex items-center justify-center p-4" style={{ aspectRatio: isInstagram ? '9 / 16' : '16 / 9' }}>
+        <button type="button" onClick={openCookieSettings} className="rounded-lg border border-white/40 px-4 py-2 text-white text-sm text-center">Enable external media in Cookie Settings</button>
+      </div>
+    );
+  }
 
   if (!isInstagram) {
     return (

@@ -1,6 +1,7 @@
 export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, coalesce(workPageOrder, order, 999999), _createdAt) {
   _id,
   _createdAt,
+  _updatedAt,
   featured,
   "cmsId": _id,
   id,
@@ -185,6 +186,7 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
 }`;
 
 export const GET_JOURNAL_ARTICLES = `*[_type == "journalArticle" ] | order(date desc) {
+  _updatedAt,
   id,
   tag,
   title,
@@ -261,7 +263,7 @@ export const GET_SITE_SETTINGS = `*[_type == "siteSettings" ][0] {
   csAboutTheBrand, csTheProblem, csCreativeSolution, csEcosystemHighlights,
   assessmentPage, forms, navigation,
   hiddenPartnerLogos,
-  "clientLogos": clientLogos[defined(image.asset) && hidden != true] {
+  "clientLogos": clientLogos[defined(image.asset) && (hidden != true || previewOnly == true)] {
     name,
     "src": image.asset->url,
     "assetRef": image.asset._ref,
