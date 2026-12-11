@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { isWixImage, wixImageUrl } from '../../lib/wixImage';
 import { motion } from 'framer-motion';
 import { useConsent, openCookieSettings, isExternalMedia } from '../../lib/cookieConsent';
 import { useAutoPlayInView } from '../../lib/useAutoPlayInView';
@@ -85,6 +86,7 @@ const canResizeUrl = (url, isGif) => {
 };
 
 const withImageWidth = (url, width) => {
+  if (isWixImage(url)) return wixImageUrl(url, width);
   try {
     const nextUrl = new URL(url);
     nextUrl.searchParams.set('w', String(width));
@@ -225,7 +227,7 @@ const CaseStudyMedia = ({
     : className;
 
   const imageProps = {
-    src: url,
+    src: isWixImage(url) && !gif ? wixImageUrl(url, 1600) : url,
     alt: alt ?? getMediaAlt(media, ''),
     className: finalClassName,
     loading: 'eager',

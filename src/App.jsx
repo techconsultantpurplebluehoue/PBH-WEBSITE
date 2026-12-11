@@ -4,6 +4,7 @@ import { PortableText } from '@portabletext/react';
 import { useSanity } from './lib/useSanity';
 import { resolveRoute } from './lib/seoRoutes';
 import { navigationHref, followLink } from './lib/navigation';
+import { wixImageUrl } from './lib/wixImage';
 import { getPageSeo, applyPageSeo, resolveContentHref } from './lib/seo';
 import { useEditableUiCopy } from './lib/useEditableUiCopy';
 import { CASE_STUDIES_QUERY, GET_JOURNAL_ARTICLES, GET_PROBLEM_DATA, GET_QUIZ_QUESTIONS, GET_ROUTES_INFO, GET_DELIVERABLES, GET_SITE_SETTINGS, GET_TEAM_MEMBERS, GET_CORE_VALUES, GET_TIMELINE, GET_FRAMEWORK, GET_FAQS, GET_SCOPE_BUILDER_CONTENT } from './lib/sanityQueries';
@@ -4593,7 +4594,7 @@ const HomePage = ({ navigate }) => {
         className={'pbh-hero-tile group text-left cursor-pointer ' + extraClass}
         style={{backgroundColor:palette.panel}}>
         <div className="absolute inset-0 pointer-events-none">
-          <img src={project.artwork || project.fallback} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
+          <img src={wixImageUrl(project.artwork || project.fallback, 1600)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
           <CaseStudyMedia key={typeof media === 'string' ? media : project.name} src={media} alt={project.name} className={'absolute inset-0 '+thumbnail.className.replace('object-contain','object-cover').replace(/group-hover:scale-\S+/g,'')} style={project.artwork ? {objectPosition:'center'} : thumbnail.style} sizes="(min-width: 1024px) 45vw, 100vw" priority={index === 0} onError={(event) => { event.currentTarget.style.visibility='hidden'; }} />
         </div>
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-4 py-4 lg:px-5 bg-gradient-to-t from-black/90 via-black/70 to-transparent">
@@ -4797,7 +4798,7 @@ const HomePage = ({ navigate }) => {
 
                   {/* Background Image */}
                   <div className="absolute inset-0 z-0">
-                    <img src={selectedWorkArtwork[i]} alt={cs.client} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                    <img src={wixImageUrl(selectedWorkArtwork[i], 1200)} alt={cs.client} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
                   </div>
 
                   {/* Hover panel — clipping wrapper ensures nothing exceeds the card */}
@@ -4896,14 +4897,14 @@ const HomePage = ({ navigate }) => {
         <div className="pbh-story-bento grid grid-rows-2 gap-2 sm:gap-4 md:gap-6 w-full" style={{gridTemplateColumns:'minmax(0,1fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,1fr)',gridTemplateRows:'repeat(2, minmax(0, 1fr))',aspectRatio:'7 / 4'}}>
           {visibleStoryGallery.map((item,index) => <div key={item.src} className={['col-start-1 row-start-1','col-start-2 col-span-2 row-start-1','col-start-4 row-start-1','col-start-2 row-start-2','col-start-3 row-start-2','col-start-4 row-start-2','col-start-1 row-start-2'][index] + ' min-w-0 min-h-0 h-full'}>
             <div className="group relative w-full h-full rounded-[24px] overflow-visible border border-white/10 transition-transform duration-300 ease-out hover:scale-[1.03] hover:z-20 motion-reduce:transform-none" style={{backgroundColor:palette.panel}}>
-              <button type="button" className="block w-full h-full cursor-zoom-in rounded-[24px] overflow-hidden" onClick={() => setStoryGalleryIndex(index)} aria-label={"View " + item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" className={'block w-full h-full rounded-[24px] ' + (index === 1 ? 'object-cover object-center' : 'object-cover object-center')} /></button>
+              <button type="button" className="block w-full h-full cursor-zoom-in rounded-[24px] overflow-hidden" onClick={() => setStoryGalleryIndex(index)} aria-label={"View " + item.alt}><img src={wixImageUrl(item.src, 1400)} alt={item.alt} loading="lazy" decoding="async" className={'block w-full h-full rounded-[24px] ' + (index === 1 ? 'object-cover object-center' : 'object-cover object-center')} /></button>
             </div>
           </div>)}
         </div>
         {storyGalleryIndex !== null && visibleStoryGallery[storyGalleryIndex] && (
           <div role="dialog" aria-modal="true" aria-label="Our Story image gallery" className="fixed inset-0 z-[1000] bg-black/90 flex items-center justify-center p-6" onClick={() => setStoryGalleryIndex(null)} onKeyDown={e => {if(e.key === 'Escape') setStoryGalleryIndex(null);}}>
             <button autoFocus type="button" className="absolute top-6 right-6 t-body text-white" onClick={() => setStoryGalleryIndex(null)}>Close ×</button>
-            <img src={visibleStoryGallery[storyGalleryIndex].src} alt={visibleStoryGallery[storyGalleryIndex].alt} className="max-w-full max-h-[85vh] object-contain" onClick={e => e.stopPropagation()} />
+            <img src={wixImageUrl(visibleStoryGallery[storyGalleryIndex].src, 2400)} alt={visibleStoryGallery[storyGalleryIndex].alt} className="max-w-full max-h-[85vh] object-contain" onClick={e => e.stopPropagation()} />
           </div>
         )}
 

@@ -42,7 +42,11 @@ const bootstrapSource = `window.__PBH_SANITY__=${safeJson(bootstrap)};\n`;
 const digest = createHash('sha256').update(bootstrapSource).digest('hex').slice(0, 16);
 const bootstrapPath = `/assets/content-${digest}.js`;
 await writeFile(path.join(output, bootstrapPath), bootstrapSource);
-const seededTemplate = template.replace('</head>', `<script src="${bootstrapPath}"></script>\n</head>`);
+// The content file downloads alongside the page instead of holding it up. A
+// deferred script placed before the app's module script still runs first.
+const appModuleTag = template.match(/<script type="module"[^>]*><\/script>/)?.[0];
+if (!appModuleTag) fail('Could not find the app script tag in index.html.');
+const seededTemplate = template.replace(appModuleTag, `<script defer src="${bootstrapPath}"></script>\n    ${appModuleTag}`);
 const clientOnlyPaths = new Set(['/build-my-brand-blueprint']);
 const captureRoutes = [...routes.filter(route => !clientOnlyPaths.has(route.path)), { path: '/404', indexable: false }];
 const knownPaths = new Set(captureRoutes.map(route => route.path));
