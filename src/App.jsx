@@ -4588,16 +4588,23 @@ const HomePage = ({ navigate }) => {
     const cs = CASE_STUDIES.find(item => project.match.test(item.client || '') || project.match.test(item.id || ''));
     const media = project.artwork || cs?.bannerVideo || cs?.fullStory?.heroVideo || cs?.bannerImage || cs?.fullStory?.heroImg || cs?.imageUrl || project.fallback;
     const thumbnail = getCaseStudyThumbnailMediaProps(cs || {client:project.name});
+    const mobileArtwork = [
+      'https://static.wixstatic.com/media/548938_3704c503dd35417a9f1c861992c05f31~mv2.png',
+      'https://static.wixstatic.com/media/548938_d0d17652b1214b7eab4eaff6f3a05f5e~mv2.png',
+      'https://static.wixstatic.com/media/548938_546e8c2543764b4d9c256d6b6d3c8da7~mv2.png',
+      'https://static.wixstatic.com/media/548938_7a06cdefab184a35ad20bd524df21966~mv2.png',
+    ][index];
     return (
       <button key={project.name} type="button" data-pbh-copy-ignore onClick={() => {if(cs?.id) navigate('work/' + cs.id);}}
         aria-label={cs?.id ? 'View case study: ' + project.name : project.name}
         className={'pbh-hero-tile group text-left cursor-pointer ' + extraClass}
         style={{backgroundColor:palette.panel}}>
-        <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 pointer-events-none hidden md:block">
           <img src={wixImageUrl(project.artwork || project.fallback, 1600)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
           <CaseStudyMedia key={typeof media === 'string' ? media : project.name} src={media} alt={project.name} className={'absolute inset-0 '+thumbnail.className.replace('object-contain','object-cover').replace(/group-hover:scale-\S+/g,'')} style={project.artwork ? {objectPosition:'center'} : thumbnail.style} sizes="(min-width: 1024px) 45vw, 100vw" priority={index === 0} onError={(event) => { event.currentTarget.style.visibility='hidden'; }} />
         </div>
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-4 py-4 lg:px-5 bg-gradient-to-t from-black/90 via-black/70 to-transparent">
+        <img src={wixImageUrl(mobileArtwork, 1000)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover md:hidden" decoding="async" onError={event => { event.currentTarget.onerror = null; if (event.currentTarget.src !== (project.artwork || project.fallback)) event.currentTarget.src = project.artwork || project.fallback; }} />
+        <div className="absolute inset-x-0 bottom-0 hidden md:flex items-end justify-between gap-2 px-4 py-4 lg:px-5 bg-gradient-to-t from-black/90 via-black/70 to-transparent">
           <h2 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{project.name}</h2>
           {cs?.id && <ArrowUpRight aria-hidden="true" className="w-5 h-5 shrink-0 text-white" />}
         </div>
@@ -4664,11 +4671,18 @@ const HomePage = ({ navigate }) => {
           }
           .pbh-hero-work-stack > .pbh-hero-tile:first-child { flex:3 1 0; min-height:0; }
           .pbh-hero-work-stack > .pbh-hero-tile:last-child { flex:1 1 0; min-height:0; }
-          @media (max-width:600px) {
+          @media (max-width:767px) {
             .pbh-hero-section { min-height:0; padding-left:16px; padding-right:16px; padding-bottom:16px; }
-            .pbh-hero-bento { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:minmax(180px,auto) 190px 150px 112px 56px; gap:8px; margin:0; }
+            .pbh-hero-bento { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:calc((100vw - 32px) * 540 / 1074) calc((100vw - 32px) * 570 / 1074) calc((100vw - 32px) * 450 / 1074) calc((100vw - 32px) * 336 / 1074) calc((100vw - 32px) * 168 / 1074); gap:clamp(4px,1.5vw,8px); margin:0; }
             .pbh-hero-bento .pbh-hero-row, .pbh-hero-bento .pbh-hero-stack { display:contents; }
-            .pbh-hero-bento .pbh-hero-tile { min-height:0; min-width:0; }
+            .pbh-hero-bento .pbh-hero-tile { min-height:0; min-width:0; border-radius:clamp(12px,3.5vw,24px); }
+            .pbh-hero-lead { padding:clamp(12px,4vw,24px); }
+            .pbh-hero-lead h1 { font-size:clamp(21px,6.4vw,42px); line-height:1.06; }
+            .pbh-hero-lead > div { margin-bottom:8px; padding:4px 8px; }
+            .pbh-hero-bento .t-label { font-size:clamp(9px,2.5vw,12px); letter-spacing:.08em; }
+            .pbh-hero-bento .t-body { font-size:clamp(12px,3.5vw,18px); line-height:1.2; }
+            .pbh-hero-bento .pbh-hero-stack .pbh-hero-tile { padding:8px; }
+            .pbh-hero-bento .pbh-hero-stack .t-display { font-size:clamp(22px,7vw,36px); }
             .pbh-hero-row-top > .pbh-hero-lead { grid-area:1 / 1 / 2 / 11; }
             .pbh-hero-row-top > .pbh-hero-feature { grid-area:2 / 1 / 3 / 7; }
             .pbh-hero-row-bottom > .pbh-hero-project-wide { grid-area:2 / 7 / 3 / 11; }
