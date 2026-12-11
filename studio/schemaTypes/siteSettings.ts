@@ -734,14 +734,6 @@ export default defineType({
               type: 'boolean',
               initialValue: false,
             }),
-            defineField({
-              name: 'previewOnly',
-              title: 'Show on the new-design preview only',
-              description:
-                'For logos waiting for the new website design. With this and "Hide this logo" both on, the logo shows on the preview site but not on the live site. When the new design goes live, switch both off.',
-              type: 'boolean',
-              initialValue: false,
-            }),
             // Measured empty space around an original logo. Filled in when the logos were
             // moved into Sanity; the website ignores it once the picture is replaced.
             defineField({
@@ -763,12 +755,10 @@ export default defineType({
             defineField({ name: 'centerCrop', title: 'Center Crop', type: 'boolean', hidden: true }),
           ],
           preview: {
-            select: {title: 'name', media: 'image', size: 'size', hidden: 'hidden', previewOnly: 'previewOnly'},
-            prepare: ({title, media, size, hidden, previewOnly}: any) => ({
+            select: {title: 'name', media: 'image', size: 'size', hidden: 'hidden'},
+            prepare: ({title, media, size, hidden}: any) => ({
               title: title || 'Partner logo',
-              subtitle: hidden && previewOnly
-                ? 'New-design preview only (not on the live site yet)'
-                : hidden ? 'Hidden from the website' : `Size: ${size || 'medium'}`,
+              subtitle: hidden ? 'Hidden from the website' : `Size: ${size || 'medium'}`,
               media,
             }),
           },
