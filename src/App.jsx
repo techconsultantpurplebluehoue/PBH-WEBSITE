@@ -4541,7 +4541,6 @@ const HomeHorizontalItem = ({children,className=""}) => <motion.div variants={{h
 
 const HomePage = ({ navigate }) => {
   const { SITE_SETTINGS, ROUTES_INFO, PROBLEM_DATA, CASE_STUDIES, JOURNAL_ARTICLES, TEAM_MEMBERS } = useContext(GlobalContext);
-  const [activeMobileCard, setActiveMobileCard] = useState(null);
   const finalSettings = SITE_SETTINGS || {};
   // PERF: the three decorative ambient mesh-glow blobs below (blurred +
   // mix-blend-screen + infinite loop) are expensive to keep compositing while
@@ -4575,19 +4574,21 @@ const HomePage = ({ navigate }) => {
     {src:'/og-image.jpg',alt:'PurpleBlue House brand artwork'},
     {src:'/creators-connect-bookmark-1450x4330.webp',alt:'PurpleBlue House event brand collateral'}
   ];
-  const visibleStoryGallery = ["https://static.wixstatic.com/media/548938_43a2fabb0c2d43c08906aa7fd2034465~mv2.jpg","https://static.wixstatic.com/media/548938_87d00552db614dd090b34759460a1356~mv2.jpg","https://static.wixstatic.com/media/548938_9dba690af6684e309b14694bb9ce1cfd~mv2.jpg","https://static.wixstatic.com/media/548938_f5533488358f420b994ac552edcaabc3~mv2.jpg","https://static.wixstatic.com/media/548938_93412e4a0ee4480eab962cc27442a824~mv2.jpg","https://static.wixstatic.com/media/548938_4691f5fa23924db9903f88f2d61aa4f4~mv2.jpg","https://static.wixstatic.com/media/548938_aeca1dbd9ed64288ad41715b79e43061~mv2.avif"].map((src,index)=>({src,alt:'PurpleBlue House story image '+(index+1)}));
-  const selectedWorkArtwork = ["https://static.wixstatic.com/media/548938_1bd2320527bf459ebdd3bafc559670e4~mv2.png","https://static.wixstatic.com/media/548938_8844b9a8872f4b94bb091c5142bb969f~mv2.png","https://static.wixstatic.com/media/548938_006930a320084281959ef2ebed7d96b8~mv2.png","https://static.wixstatic.com/media/548938_abc7be6a630548299d12a032d5488bc7~mv2.png","https://static.wixstatic.com/media/548938_f66e2cd495084ede94a60f4866e2fcc3~mv2.png","https://static.wixstatic.com/media/548938_d4ef3898e05f4447886ff56f54119cb3~mv2.png"];
+  const visibleStoryGallery = ["https://static.wixstatic.com/media/548938_43a2fabb0c2d43c08906aa7fd2034465~mv2.jpg","https://static.wixstatic.com/media/548938_87d00552db614dd090b34759460a1356~mv2.jpg","https://static.wixstatic.com/media/548938_9dba690af6684e309b14694bb9ce1cfd~mv2.jpg","https://static.wixstatic.com/media/548938_339118d40f7c40cc90b3d409f22919dc~mv2.jpg","https://static.wixstatic.com/media/548938_93412e4a0ee4480eab962cc27442a824~mv2.jpg","https://static.wixstatic.com/media/548938_4691f5fa23924db9903f88f2d61aa4f4~mv2.jpg","https://static.wixstatic.com/media/548938_aeca1dbd9ed64288ad41715b79e43061~mv2.avif"].map((src,index)=>({src,alt:'PurpleBlue House story image '+(index+1)}));
+  const selectedWorkArtwork = ["https://static.wixstatic.com/media/548938_1bd2320527bf459ebdd3bafc559670e4~mv2.png","https://static.wixstatic.com/media/548938_8844b9a8872f4b94bb091c5142bb969f~mv2.png","https://static.wixstatic.com/media/548938_006930a320084281959ef2ebed7d96b8~mv2.png","https://static.wixstatic.com/media/548938_abc7be6a630548299d12a032d5488bc7~mv2.png","https://static.wixstatic.com/media/548938_f66e2cd495084ede94a60f4866e2fcc3~mv2.png","https://static.wixstatic.com/media/548938_56e270fead2c4aaf87b3d987daeb10ef~mv2.png"];
   const heroProjects = [
-    { name:'The Purple Stori Ice Creams', match:/purple[\s-]*stori/i, fallback:'https://static.wixstatic.com/media/32f09f_075a9f91e6064746bf9f928ac934a255~mv2.png?q=80&w=1600', artwork:'https://static.wixstatic.com/media/548938_03a1f01a7e004beda8be4d836739d187~mv2.png' },
-    { name:'Earthy Souls', match:/earthy[\s-]*souls/i, fallback:'https://cdn.sanity.io/images/5nzj8z3i/production/9a5a42fdcc91c97e0550125a6f4dd266511e1cc8-1661x938.heif?fm=webp&w=1600', artwork:'https://static.wixstatic.com/media/548938_fe91f69475104818a1756e75edcb88c7~mv2.png' },
-    { name:'Firefox Bicycles', match:/firefox/i, fallback:new URL('./assets/firefox/ecosystem.png',import.meta.url).href, artwork:'https://static.wixstatic.com/media/548938_c5aed805f8264dd19f173415003cd053~mv2.png' },
-    { name:'Creators Connect', match:/creators[\s-]*connect/i, fallback:'/creators-connect-stage-enhanced-4240x2384.jpg', artwork:'https://static.wixstatic.com/media/548938_a155abe426b540e987ba337831d5d43b~mv2.png' }
+    { name:'The Purple Stori Ice Creams', id:'the-purple-stori-ice-creams', fallback:'https://static.wixstatic.com/media/32f09f_075a9f91e6064746bf9f928ac934a255~mv2.png?q=80&w=1600', artwork:'https://static.wixstatic.com/media/548938_03a1f01a7e004beda8be4d836739d187~mv2.png' },
+    { name:'Earthy Souls', id:'earthy-souls', fallback:'https://cdn.sanity.io/images/5nzj8z3i/production/9a5a42fdcc91c97e0550125a6f4dd266511e1cc8-1661x938.heif?fm=webp&w=1600', artwork:'https://static.wixstatic.com/media/548938_fe91f69475104818a1756e75edcb88c7~mv2.png' },
+    { name:'Firefox and LilFox', id:'firefox-and-lilfox', fallback:new URL('./assets/firefox/ecosystem.png',import.meta.url).href, artwork:'https://static.wixstatic.com/media/548938_c5aed805f8264dd19f173415003cd053~mv2.png' },
+    { name:'Creators Connect', id:'creators-connect', fallback:'/creators-connect-stage-enhanced-4240x2384.jpg', artwork:'https://static.wixstatic.com/media/548938_a155abe426b540e987ba337831d5d43b~mv2.png' }
   ];
   const renderBentoProject = (index, extraClass = '') => {
     const project = heroProjects[index];
-    const cs = CASE_STUDIES.find(item => project.match.test(item.client || '') || project.match.test(item.id || ''));
+    const cs = CASE_STUDIES.find(item => item.id === project.id);
+    const projectTitle = cs?.client || project.name;
+    const projectPath = 'work/' + (cs?.id || project.id);
     const media = project.artwork || cs?.bannerVideo || cs?.fullStory?.heroVideo || cs?.bannerImage || cs?.fullStory?.heroImg || cs?.imageUrl || project.fallback;
-    const thumbnail = getCaseStudyThumbnailMediaProps(cs || {client:project.name});
+    const thumbnail = getCaseStudyThumbnailMediaProps(cs || {client:projectTitle});
     const mobileArtwork = [
       'https://static.wixstatic.com/media/548938_3704c503dd35417a9f1c861992c05f31~mv2.png',
       'https://static.wixstatic.com/media/548938_d0d17652b1214b7eab4eaff6f3a05f5e~mv2.png',
@@ -4595,20 +4596,20 @@ const HomePage = ({ navigate }) => {
       'https://static.wixstatic.com/media/548938_7a06cdefab184a35ad20bd524df21966~mv2.png',
     ][index];
     return (
-      <button key={project.name} type="button" data-pbh-copy-ignore onClick={() => {if(cs?.id) navigate('work/' + cs.id);}}
-        aria-label={cs?.id ? 'View case study: ' + project.name : project.name}
+      <a key={project.id} href={navigationHref(projectPath)} data-pbh-copy-ignore onClick={followLink(() => navigate(projectPath))}
+        aria-label={'View case study: ' + projectTitle}
         className={'pbh-hero-tile group text-left cursor-pointer ' + extraClass}
         style={{backgroundColor:palette.panel}}>
         <div className="absolute inset-0 pointer-events-none hidden md:block">
           <img src={wixImageUrl(project.artwork || project.fallback, 1600)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
-          <CaseStudyMedia key={typeof media === 'string' ? media : project.name} src={media} alt={project.name} className={'absolute inset-0 '+thumbnail.className.replace('object-contain','object-cover').replace(/group-hover:scale-\S+/g,'')} style={project.artwork ? {objectPosition:'center'} : thumbnail.style} sizes="(min-width: 1024px) 45vw, 100vw" priority={index === 0} onError={(event) => { event.currentTarget.style.visibility='hidden'; }} />
+          <CaseStudyMedia key={typeof media === 'string' ? media : project.name} src={media} alt={projectTitle} className={'absolute inset-0 '+thumbnail.className.replace('object-contain','object-cover').replace(/group-hover:scale-\S+/g,'')} style={project.artwork ? {objectPosition:'center'} : thumbnail.style} sizes="(min-width: 1024px) 45vw, 100vw" priority={index === 0} onError={(event) => { event.currentTarget.style.visibility='hidden'; }} />
         </div>
         <img src={wixImageUrl(mobileArtwork, 1000)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover md:hidden" decoding="async" onError={event => { event.currentTarget.onerror = null; if (event.currentTarget.src !== (project.artwork || project.fallback)) event.currentTarget.src = project.artwork || project.fallback; }} />
         <div className="absolute inset-x-0 bottom-0 hidden md:flex items-end justify-between gap-2 px-4 py-4 lg:px-5 bg-gradient-to-t from-black/90 via-black/70 to-transparent">
-          <h2 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{project.name}</h2>
-          {cs?.id && <ArrowUpRight aria-hidden="true" className="w-5 h-5 shrink-0 text-white" />}
+          <h2 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{projectTitle}</h2>
+          <ArrowUpRight aria-hidden="true" className="w-5 h-5 shrink-0 text-white" />
         </div>
-      </button>
+      </a>
     );
   };
 
@@ -4717,10 +4718,10 @@ const HomePage = ({ navigate }) => {
             </div>
             <div className="pbh-hero-stack">
               <div className="pbh-hero-row">
-                <div className="pbh-hero-tile p-4 flex flex-col justify-center" style={{background:`linear-gradient(135deg, ${palette.bgDeep}, ${palette.primary})`}}>
+                <a href={navigationHref('services')} onClick={followLink(() => navigate('services'))} className="pbh-hero-tile p-4 flex flex-col justify-center cursor-pointer" style={{background:`linear-gradient(135deg, ${palette.bgDeep}, ${palette.primary})`}}>
                   <span className="t-display font-primary text-white">{String(Object.keys(ROUTES_INFO || {}).length).padStart(2,'0')}</span>
                   <span className="t-label text-white/70">Brand routes</span>
-                </div>
+                </a>
                 <div className="pbh-hero-tile p-4 flex flex-col items-center justify-center gap-3" style={{backgroundColor:palette.secondary}}>
                   <div aria-hidden="true" className="relative flex items-center justify-center w-full h-12"><span className="w-12 h-12 rounded-full" style={{backgroundColor:palette.primary}}/><span className="w-12 h-12 rounded-full -ml-4" style={{backgroundColor:palette.bgDeep}}/></div>
                   <span className="t-body font-primary font-semibold" style={{color:palette.bgDeep}}>Sci + Art</span>
@@ -4793,22 +4794,21 @@ const HomePage = ({ navigate }) => {
         </div>
         <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 w-full">
           {[
-            {name:'Snow Leopard Trust',match:/snow[\s-]*leopard/i},
-            {name:'Arise Ventures',match:/arise/i},
-            {name:'Fermentech Labs',match:/fermentech/i},
-            {name:'Hale',match:/\bhale\b/i},
-            {name:'Samskara',match:/samsk[aā]ra|observer[\s-]*research|^orf$/i},
-            {name:'To be decided',match:null}
-          ].map(project => {
-            const cs = project.match && CASE_STUDIES.find(item => project.match.test(item.client || '') || project.match.test(item.id || ''));
-            return {...cs, id:cs?.id || null, client:project.name};
-          }).map((cs, i) => {
-            const hexColor = palette[cs.type] || palette.primary;
+            {client:'Snow Leopard Trust',id:'snow-leopard-trust'},
+            {client:'Arise Ventures',id:'arise-ventures'},
+            {client:'Fermentech Labs',id:'fermentech-labs'},
+            {client:'HALE',id:'hale'},
+            {client:'Observer Research Foundation',id:'observer-research-foundation'},
+            {client:'IIT Delhi (CEPoRA)',id:'iit-delhi-cepora'}
+          ].map((project, i) => {
+            // Use the exact same CMS record as the Work archive. The verified
+            // title and route are only fallbacks while the archive is loading.
+            const cs = CASE_STUDIES.find(item => item.id === project.id) || project;
             const visibleTags = getVisibleCaseStudyTags(cs);
-            const thumbnailMediaProps = getCaseStudyThumbnailMediaProps(cs);
+            const projectPath = 'work/' + cs.id;
             return (
-              <HomeHorizontalItem key={i}>
-                <div data-pbh-copy-ignore onClick={() => {if(cs.id) navigate('work/' + cs.id);}} className="group relative border border-white/10 rounded-[24px] overflow-hidden cursor-pointer w-full aspect-[4/3] bg-[#0a0a0a] shadow-2xl transition-all duration-700 hover:border-white/30 hover:translate-y-[-4px]">
+              <HomeHorizontalItem key={project.id}>
+                <a href={navigationHref(projectPath)} onClick={followLink(() => navigate(projectPath))} data-pbh-copy-ignore aria-label={'View case study: ' + cs.client} className="group block relative border border-white/10 rounded-[24px] overflow-hidden cursor-pointer w-full aspect-[4/3] bg-[#0a0a0a] shadow-2xl transition-all duration-700 hover:border-white/30 hover:translate-y-[-4px] focus-visible:ring-2 focus-visible:ring-[#ffcd00]">
 
                   {/* Background Image */}
                   <div className="absolute inset-0 z-0">
@@ -4816,8 +4816,8 @@ const HomePage = ({ navigate }) => {
                   </div>
 
                   {/* Hover panel — clipping wrapper ensures nothing exceeds the card */}
-                  <div className={`absolute inset-0 z-10 overflow-hidden pointer-events-none ${activeMobileCard === i ? 'pointer-events-auto' : ''} lg:group-hover:pointer-events-auto`}>
-                    <div className={`absolute inset-x-0 bottom-0 transition-transform duration-500 ease-[0.16,1,0.3,1] ${activeMobileCard === cs.id ? 'translate-y-0' : 'translate-y-full'} lg:translate-y-full lg:group-hover:translate-y-0`}>
+                  <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none">
+                    <div className="absolute inset-x-0 bottom-0 transition-transform duration-500 ease-[0.16,1,0.3,1] translate-y-full lg:group-hover:translate-y-0 group-focus-visible:translate-y-0">
                       <div className="bg-gradient-to-t from-black/90 via-black/70 to-transparent backdrop-blur-xl px-4 py-4 lg:px-5 lg:py-4 text-left">
                         <h3 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{cs.client}</h3>
                         {(cs.preview || cs.challenge) && (
@@ -4832,19 +4832,14 @@ const HomePage = ({ navigate }) => {
                             ))}
                           </div>
                         )}
-                        {cs.id && <span onClick={(e) => {
-                          if (window.innerWidth < 1024) {
-                            e.stopPropagation();
-                            if(cs.id) navigate('work/' + cs.id);
-                          }
-                        }} className="inline-block px-4 py-1.5 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)] cursor-pointer">
+                        <span className="inline-block px-4 py-1.5 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)] cursor-pointer">
                           View Case Study
-                        </span>}
+                        </span>
                       </div>
                     </div>
                   </div>
 
-                </div>
+                </a>
               </HomeHorizontalItem>
             )
           })}
