@@ -4815,16 +4815,16 @@ const HomePage = ({ navigate }) => {
                     <img src={wixImageUrl(selectedWorkArtwork[i], 1200)} alt={cs.client} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
                   </div>
 
-                  {/* Hover panel — clipping wrapper ensures nothing exceeds the card */}
+                  {/* Mobile: always-visible title only; desktop: existing hover and keyboard-focus panel. */}
                   <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none">
-                    <div className="absolute inset-x-0 bottom-0 transition-transform duration-500 ease-[0.16,1,0.3,1] translate-y-full lg:group-hover:translate-y-0 group-focus-visible:translate-y-0">
+                    <div className="absolute inset-x-0 bottom-0 transition-transform duration-500 ease-[0.16,1,0.3,1] translate-y-0 md:translate-y-full lg:group-hover:translate-y-0 group-focus-visible:translate-y-0">
                       <div className="bg-gradient-to-t from-black/90 via-black/70 to-transparent backdrop-blur-xl px-4 py-4 lg:px-5 lg:py-4 text-left">
                         <h3 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{cs.client}</h3>
                         {(cs.preview || cs.challenge) && (
-                          <p className="t-body font-secondary text-white/60 mb-2 line-clamp-1">{cs.preview || cs.challenge}</p>
+                          <p className="t-body font-secondary text-white/60 mb-2 hidden md:line-clamp-1">{cs.preview || cs.challenge}</p>
                         )}
                         {visibleTags.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 mb-3">
+                          <div className="hidden md:flex flex-wrap gap-1.5 mb-3">
                             {visibleTags.slice(0, 2).map(t => (
                               <span key={t} className="px-2.5 py-0.5 rounded-full border border-white/25 bg-white/10 text-white/75 t-label font-secondary tracking-wide uppercase backdrop-blur-sm">
                                 {t}
@@ -4832,7 +4832,7 @@ const HomePage = ({ navigate }) => {
                             ))}
                           </div>
                         )}
-                        <span className="inline-block px-4 py-1.5 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)] cursor-pointer">
+                        <span className="hidden md:inline-block px-4 py-1.5 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)] cursor-pointer">
                           View Case Study
                         </span>
                       </div>
