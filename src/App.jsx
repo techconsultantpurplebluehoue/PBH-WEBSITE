@@ -4941,7 +4941,7 @@ const HomePage = ({ navigate }) => {
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-[100%] blur-[200px] opacity-[0.22] pointer-events-none" style={{ backgroundColor: SURFACE.lavender }} />
         <div className="absolute top-[-10%] left-[-5%] w-[420px] h-[420px] rounded-full blur-[160px] opacity-[0.08] pointer-events-none" style={{ backgroundColor: '#ffffff' }} />
         <HomeHorizontalReveal className="relative z-10 w-full flex flex-col items-center">
-          <h2 className="t-label mb-6" style={{ color: '#ffcd00' }}>{SITE_SETTINGS?.homePage?.finalCtaEyebrow || "Start with clarity."}</h2>
+          <h2 className="t-label mb-6" style={{ color: '#ffffff' }}>{SITE_SETTINGS?.homePage?.finalCtaEyebrow || "Start with clarity."}</h2>
           <h1 className="t-display mb-12">{SITE_SETTINGS?.homePage?.finalCtaTitle || "Build your brand scope"} <br /><AnimatedItalic className="text-white/60">{SITE_SETTINGS?.homePage?.finalCtaTitleItalic || "before the first call."}</AnimatedItalic></h1>
           <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-6 t-body font-medium w-full sm:w-auto">{BRAND_DISCOVERY_CTA}</PremiumButton>
         </HomeHorizontalReveal>
