@@ -4903,6 +4903,24 @@ const HomePage = ({ navigate }) => {
           <HomeHorizontalReveal><h2 className="t-display">{SITE_SETTINGS?.storyPage?.pageLabel || "Our Story"}</h2></HomeHorizontalReveal>
           <PremiumButton variant="ghost" onClick={() => navigate('story')} className="!px-0 !py-0 group" style={{color:palette.primary}}>Our Story <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" /></PremiumButton>
         </div>
+        <style>{`
+          @media (max-width:767px) {
+            .pbh-story-bento {
+              grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+              grid-template-rows:repeat(5,auto) !important;
+              grid-template-areas:"story2 story2" "story1 story3" "story4 story4" "story5 story6" "story7 story7";
+              aspect-ratio:auto !important;
+            }
+            .pbh-story-bento > div { height:auto; aspect-ratio:4 / 3; align-self:start; }
+            .pbh-story-bento > :nth-child(1) { grid-area:story1; }
+            .pbh-story-bento > :nth-child(2) { grid-area:story2; aspect-ratio:16 / 9; }
+            .pbh-story-bento > :nth-child(3) { grid-area:story3; }
+            .pbh-story-bento > :nth-child(4) { grid-area:story4; aspect-ratio:16 / 9; }
+            .pbh-story-bento > :nth-child(5) { grid-area:story5; }
+            .pbh-story-bento > :nth-child(6) { grid-area:story6; }
+            .pbh-story-bento > :nth-child(7) { grid-area:story7; aspect-ratio:16 / 9; }
+          }
+        `}</style>
         <div className="pbh-story-bento grid grid-rows-2 gap-2 sm:gap-4 md:gap-6 w-full" style={{gridTemplateColumns:'minmax(0,1fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,1fr)',gridTemplateRows:'repeat(2, minmax(0, 1fr))',aspectRatio:'7 / 4'}}>
           {visibleStoryGallery.map((item,index) => <div key={item.src} className={['col-start-1 row-start-1','col-start-2 col-span-2 row-start-1','col-start-4 row-start-1','col-start-2 row-start-2','col-start-3 row-start-2','col-start-4 row-start-2','col-start-1 row-start-2'][index] + ' min-w-0 min-h-0 h-full'}>
             <div className="group relative w-full h-full rounded-[24px] overflow-visible border border-white/10 transition-transform duration-300 ease-out hover:scale-[1.03] hover:z-20 motion-reduce:transform-none" style={{backgroundColor:palette.panel}}>
