@@ -414,6 +414,8 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hidd
   const x = useMotionValue(0);
   const setWidth = useRef(0);
   const firstSet = useRef(null);
+  const trackRef = useRef(null);
+  const mobileMarquee = useRef(false);
   // PERF: track whether the marquee is in the viewport so we can pause the
   // useAnimationFrame loop when it is scrolled out of view.
   const isVisible = useRef(false);
@@ -440,7 +442,17 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hidd
   const speedCurrent = useRef(1);
 
   useEffect(() => {
-    const measure = () => { if (firstSet.current) setWidth.current = firstSet.current.offsetWidth; };
+    const mobileQuery = window.matchMedia('(max-width: 767px)');
+    mobileMarquee.current = mobileQuery.matches;
+    const measure = () => {
+      mobileMarquee.current = mobileQuery.matches;
+      if (firstSet.current) {
+        setWidth.current = firstSet.current.offsetWidth;
+        if (setWidth.current > 0 && trackRef.current) {
+          trackRef.current.style.setProperty('--pbh-mobile-marquee-duration', `${setWidth.current / BASE_SPEED}s`);
+        }
+      }
+    };
     measure();
     const ro = new ResizeObserver(measure);
     if (firstSet.current) ro.observe(firstSet.current);
@@ -461,7 +473,8 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hidd
   }, []);
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    // Mobile uses a native CSS transform loop, independent of the RAF/visibility gate.
+    if (reduce || mobileMarquee.current) return;
     // PERF: skip RAF work when off-screen
     if (!isVisible.current) return;
     const w = setWidth.current;
@@ -537,7 +550,7 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hidd
           <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-16 md:w-40" style={{ background: 'linear-gradient(to left, #d4cefc, rgba(212,206,252,0))' }} />
 
           {/* Track — two identical sets translated by a single motion value */}
-          <motion.div className="absolute top-0 left-0 h-full flex w-max items-center will-change-transform" style={{ x }}>
+          <motion.div ref={trackRef} className="pbh-partner-marquee-track absolute top-0 left-0 h-full flex w-max items-center will-change-transform" style={{ x }}>
             <div ref={firstSet} className="flex items-center gap-16 md:gap-28 shrink-0 pl-16 md:pl-28">
               {logos.map((logo, i) => <Logo key={`a-${i}`} logo={logo} i={i} reduce={reduce} navigate={navigate} />)}
             </div>
@@ -613,6 +626,17 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hidd
         }
         .pbh-slot:hover .pbh-glow { opacity: 1; transform: translate(-50%,-50%) scale(1); }
 
+        /* Two identical logo sets: the second replaces the first at -50%.
+           Native mobile animation avoids a stalled JS frame loop on touch browsers. */
+        @keyframes pbh-mobile-partner-marquee {
+          from { transform: translate3d(0, 0, 0); }
+          to { transform: translate3d(-50%, 0, 0); }
+        }
+        @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+          .pbh-partner-marquee-track {
+            animation: pbh-mobile-partner-marquee var(--pbh-mobile-marquee-duration, 40s) linear infinite;
+          }
+        }
         @media (prefers-reduced-motion: reduce) {
           .pbh-logo, .pbh-hover, .pbh-glow { transition: none; }
         }
