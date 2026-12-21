@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { SettingsGroupInput } from '../components/SettingsGroupInput'
+import { siteTextFields } from './siteTextFields'
 
 const DEFAULT_STORY_CHAPTERS = [
   {
@@ -90,9 +91,15 @@ export default defineType({
     { name: 'assessment', title: 'Blueprint / Assessment' },
     { name: 'navigation', title: 'Menu & Misc' },
     { name: 'forms', title: 'Forms & Pop-ups' },
+    { name: 'buttons', title: 'Buttons used on many pages' },
+    { name: 'cookies', title: 'Cookie banner' },
+    { name: 'legal', title: 'Privacy, Cookie & Terms pages' },
     { name: 'copy', title: 'Global UI Copy' },
   ],
   fields: [
+    // ── TEXT SECTIONS (menu, footer, contact, labels…) built from src/lib/siteTextRegistry.js ──
+    ...siteTextFields,
+
     // ── HOME PAGE: TOP BOXES (hero bento) ──
     defineField({
       name: 'homeHero',
@@ -250,7 +257,7 @@ export default defineType({
         defineField({ name: 'philosophyText', title: 'Philosophy Text', type: 'text' }),
         defineField({ name: 'globalTitle', title: 'Global Section Title', type: 'text' }),
         defineField({ name: 'globalText', title: 'Global Section Text', type: 'text' }),
-        defineField({ name: 'ctaButton', title: 'CTA Button Text', type: 'string' }),
+        defineField({ name: 'ctaButton', hidden: true, /* not shown; the About page button uses buttonsText.discovery */ title: 'CTA Button Text', type: 'string' }),
       ],
     }),
 
@@ -428,6 +435,8 @@ export default defineType({
       fields: [
         defineField({ name: 'pageLabel', title: 'Page Label', type: 'string' }),
         defineField({ name: 'heroTitle', title: 'Hero Title', type: 'text' }),
+        defineField({ name: 'traditionalTitle', title: 'Comparison: left heading', description: 'Today: The Traditional Model', type: 'string' }),
+        defineField({ name: 'pbhMethodTitle', title: 'Comparison: right heading', description: 'Today: The PBH Method', type: 'string' }),
         defineField({
           name: 'traditionalModel',
           title: 'Traditional Model Bullet Points',
@@ -457,7 +466,7 @@ export default defineType({
           ],
         }),
         defineField({ name: 'finalCTA', title: 'Final CTA Text', type: 'string' }),
-        defineField({ name: 'ctaButton', title: 'CTA Button Text', type: 'string' }),
+        defineField({ name: 'ctaButton', hidden: true, /* not shown; button uses buttonsText.blueprint */ title: 'CTA Button Text', type: 'string' }),
       ],
     }),
 
@@ -540,6 +549,7 @@ export default defineType({
     defineField({ name: 'workPageHeader', title: 'Work Page Header', type: 'string', group: 'work' }),
     defineField({ name: 'workPageSubtext', title: 'Work Page Subtext', type: 'text', group: 'work' }),
     defineField({ name: 'allProjectsButton', title: 'All Projects Button', type: 'string', group: 'work' }),
+    defineField({ name: 'readFullCaseStudyLabel', title: 'Featured case study: link text', description: 'Today: Read Full Case Study', type: 'string', group: 'work' }),
 
     // ── FOOTER & CONTACT ──
     defineField({ name: 'footerTagline', title: 'Footer Tagline', type: 'text', group: 'footer' }),
@@ -728,16 +738,16 @@ export default defineType({
         defineField({ name: 'navWork', title: 'Work Label', type: 'string' }),
         defineField({ name: 'navJournal', title: 'Journal Label', type: 'string' }),
         defineField({ name: 'navContact', title: 'Contact Label', type: 'string' }),
-        defineField({ name: 'navCtaDesktop', title: 'Desktop CTA Label', type: 'string' }),
-        defineField({ name: 'navCtaMobile', title: 'Mobile CTA Label', type: 'string' }),
-        defineField({ name: 'error404Title', title: '404 Title', type: 'string' }),
-        defineField({ name: 'error404Text', title: '404 Text', type: 'text' }),
-        defineField({ name: 'error404Btn', title: '404 Button', type: 'string' }),
+        defineField({ name: 'navCtaDesktop', title: 'Menu button (desktop, top right)', description: 'Today: Build My Brand Blueprint ✨', type: 'string' }),
+        defineField({ name: 'navCtaMobile', title: 'Menu button (phones, top right)', description: 'Today: Begin Brand Discovery', type: 'string' }),
+        defineField({ name: 'error404Title', title: '"Page not found" page: heading', description: 'Today: Page not found.', type: 'string' }),
+        defineField({ name: 'error404Text', title: '"Page not found" page: text', description: 'Today: This page may have moved or is no longer available.', type: 'text' }),
+        defineField({ name: 'error404Btn', title: '"Page not found" page: link', description: 'Today: Back to Home', type: 'string' }),
         defineField({ name: 'footerStudioLabel', title: 'Footer Studio Label', type: 'string' }),
         defineField({ name: 'footerServicesLabel', title: 'Footer Services Label', type: 'string' }),
         defineField({ name: 'footerConnectLabel', title: 'Footer Connect Label', type: 'string' }),
-        defineField({ name: 'footerPrivacyPolicy', title: 'Footer Privacy Policy Label', type: 'string' }),
-        defineField({ name: 'footerTerms', title: 'Footer Terms Label', type: 'string' }),
+        defineField({ name: 'footerPrivacyPolicy', hidden: true, /* moved to footerText.privacy; still used as fallback */ title: 'Footer Privacy Policy Label', type: 'string' }),
+        defineField({ name: 'footerTerms', hidden: true, /* no Terms link in the footer */ title: 'Footer Terms Label', type: 'string' }),
       ],
     }),
 

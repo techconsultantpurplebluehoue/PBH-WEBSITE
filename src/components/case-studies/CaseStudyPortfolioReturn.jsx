@@ -2,6 +2,7 @@ import { useContext, useState, useEffect } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { GlobalContext } from '../../App';
+import { useSiteText } from '../../lib/siteText';
 
 const hexToRgba = (hex, opacity) => {
   if (!hex) return `rgba(104, 101, 250, ${opacity})`;
@@ -25,6 +26,7 @@ const getBrandColor = (cs, fallback) => {
 
 const CaseStudyPortfolioReturn = ({ navigate, label, SITE_SETTINGS, project, brandColor }) => {
   const globalData = useContext(GlobalContext);
+  const tx = useSiteText();
   const allCaseStudies = globalData?.CASE_STUDIES || [];
 
   const [isMobile, setIsMobile] = useState(false);
@@ -82,7 +84,7 @@ const CaseStudyPortfolioReturn = ({ navigate, label, SITE_SETTINGS, project, bra
             onClick={() => navigate('work/' + prevProject.id)}
             whileHover={{ x: -8 }}
             className="group flex items-center gap-6 px-8 md:px-14 lg:px-20 py-8 text-left transition-all duration-500 hover:bg-white/[0.08]"
-            aria-label={`Previous: ${prevProject.client}`}
+            aria-label={`${tx('caseStudyText', 'previous')}: ${prevProject.client}`}
           >
             <motion.span
               whileHover={{ scale: 1.15 }}
@@ -107,7 +109,7 @@ const CaseStudyPortfolioReturn = ({ navigate, label, SITE_SETTINGS, project, bra
             </motion.span>
             <span className="flex min-w-0 flex-col gap-2">
               <span className="t-label transition-colors duration-300 font-bold" style={{ color: prevColor }}>
-                Previous
+                {tx('caseStudyText', 'previous')}
               </span>
               <span className="t-body font-bold text-white transition-colors duration-300 group-hover:text-white drop-shadow-md truncate">
                 {prevProject.client}
@@ -123,7 +125,7 @@ const CaseStudyPortfolioReturn = ({ navigate, label, SITE_SETTINGS, project, bra
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.97 }}
           className="group flex flex-col items-center justify-center gap-6 px-14 py-10 transition-all duration-500 hover:bg-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] backdrop-blur-sm rounded-3xl mx-4 md:mx-0 shadow-[0_0_40px_rgba(0,0,0,0.2)]"
-          aria-label="All Case Studies"
+          aria-label={tx('caseStudyText', 'allCaseStudies')}
         >
           {/* Animated 3×3 grid */}
           <span className="grid grid-cols-3 gap-[8px] transition-transform duration-500">
@@ -150,7 +152,7 @@ const CaseStudyPortfolioReturn = ({ navigate, label, SITE_SETTINGS, project, bra
             ))}
           </span>
           <span className="t-label font-bold transition-colors duration-300 group-hover:text-white drop-shadow-md" style={{ color: centerColor }}>
-            {SITE_SETTINGS?.csAllProjects || 'All Case Studies'}
+            {SITE_SETTINGS?.csAllProjects || tx('caseStudyText', 'allCaseStudies')}
           </span>
         </motion.button>
 
@@ -161,11 +163,11 @@ const CaseStudyPortfolioReturn = ({ navigate, label, SITE_SETTINGS, project, bra
             onClick={() => navigate('work/' + nextProject.id)}
             whileHover={{ x: 8 }}
             className="group flex items-center gap-6 px-8 md:px-14 lg:px-20 py-8 text-right justify-end transition-all duration-500 hover:bg-white/[0.08]"
-            aria-label={`Next: ${nextProject.client}`}
+            aria-label={`${tx('caseStudyText', 'next')}: ${nextProject.client}`}
           >
             <span className="flex min-w-0 flex-col items-end gap-2">
               <span className="t-label transition-colors duration-300 font-bold" style={{ color: nextColor }}>
-                Next
+                {tx('caseStudyText', 'next')}
               </span>
               <span className="t-body font-bold text-white transition-colors duration-300 group-hover:text-white drop-shadow-md truncate">
                 {nextProject.client}

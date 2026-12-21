@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useSiteText } from '../../lib/siteText';
 
 /**
  * CaseStudyTeamCredits
@@ -106,6 +107,7 @@ const getLuminance = (hex) => {
 };
 
 const CaseStudyTeamCredits = ({ project, bgDeep = 'transparent', brandColor, pageBg, headingColorOverride }) => {
+  const tx = useSiteText();
   const clientStr = (project?.client || project?.title || '').toLowerCase();
   const calculatedBrand = getBrandColor(project, '#22d3ee');
   const finalBrandColor = (clientStr.includes('creators connect') ? '#d4cefc' : (brandColor || calculatedBrand));
@@ -120,9 +122,10 @@ const CaseStudyTeamCredits = ({ project, bgDeep = 'transparent', brandColor, pag
   const isLightBg = getLuminance(actualBg) > 0.12;
 
   // Forcibly override the casual CMS title to a more professional one
-  const rawHeading = credits?.heading || 'Project Architects';
+  const defaultHeading = tx('caseStudyText', 'creditsHeading');
+  const rawHeading = credits?.heading || defaultHeading;
   const heading = rawHeading.toLowerCase().includes('minds behind the magic') 
-    ? 'Project Architects' 
+    ? defaultHeading 
     : rawHeading;
     
   const subtext = credits?.subtext;
@@ -202,7 +205,7 @@ const CaseStudyTeamCredits = ({ project, bgDeep = 'transparent', brandColor, pag
                 className="t-body font-bold uppercase tracking-[0.4em]"
                 style={{ color: tagColor || 'var(--brand-color)' }}
               >
-                Credits & Architecture
+                {tx('caseStudyText', 'creditsKicker')}
               </span>
             </div>
             <h2 className={`t-display font-primary font-bold tracking-tighter leading-[0.9] pb-[0.15em] -mb-[0.15em] ${

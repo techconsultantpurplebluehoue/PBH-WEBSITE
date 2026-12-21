@@ -40,14 +40,16 @@ import TermsPage from './components/TermsPage';
 import { CookieBanner, LegalPolicyPage } from './components/CookiePolicy';
 import { useConsent, openCookieSettings, readDiscoveryState, saveDiscoveryState, isExternalMedia } from './lib/cookieConsent';
 import TurnstileWidget from './components/TurnstileWidget';
+import { t as st, lines, setSiteTextSource, SiteTextContext } from './lib/siteText';
 
 const serviceArtworkByRoute = {
   BB: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(brandBoulevardArtworkSvg)}`,
   SAS: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sciArtArtworkSvg)}`,
   STC: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(storytellingArtworkSvg)}`
 };
-const BRAND_BLUEPRINT_CTA = 'Build My Brand Blueprint ✨';
-const BRAND_DISCOVERY_CTA = 'Begin Brand Discovery';
+// Editable in Sanity: Site Settings → Global UI Copy → Buttons used on many pages.
+const BLUEPRINT_CTA = () => st('buttonsText', 'blueprint');
+const DISCOVERY_CTA = () => st('buttonsText', 'discovery');
 
 export const GlobalContext = createContext(null);
 
@@ -1478,43 +1480,8 @@ const BrandHealthRadar = ({ clusters }) => {
 };
 
 
-const SECTORS = [
-  '3D Printing',
-  'Advanced Manufacturing',
-  'Agri-tech',
-  'Architecture & Urban Design',
-  'Artificial Intelligence',
-  'Aviation & Aerospace',
-  'Ayurveda, Yoga & Wellness',
-  'Biotechnology',
-  'Chemical Industries',
-  'Cognitive Science & Neuroscience',
-  'Consumer Products',
-  'Defence',
-  'Education & Research Institutions',
-  'Emerging Technology',
-  'Environmental Science',
-  'EV & Clean Transport',
-  'Fashion & Textile',
-  'Financial Services',
-  'Food & Nutrition',
-  'Geology & Earth Sciences',
-  'Health & Medical',
-  'Information Technology',
-  'Media, Events & Knowledge Platforms',
-  'Mother & Baby Care',
-  'Nanotechnology',
-  'Personal Care & Beauty',
-  'Pharmaceutical',
-  'Public Policy & Think Tanks',
-  'Renewable Energy',
-  'Spiritual Tech / Faith Tech',
-  'Sports & Fitness',
-  'Sustainability & Conservation',
-  'Universities & Centres of Excellence',
-  'Vertical / Urban Farming',
-  'Other'
-];
+// Sanity: Blueprint tool: labels → Sector list (one per line). Built-in list below is the fallback.
+const SECTOR_LIST = () => lines(st('blueprintText', 'sectors'));
 
 // --- STRATEGIC ENGINE (SCOPE BUILDER) ---
 const StrategicEngine = ({ navigate }) => {
@@ -3138,9 +3105,9 @@ const StrategicEngine = ({ navigate }) => {
                 <div>
                   <div className="text-[13px] font-medium uppercase tracking-widest mb-2 font-primary flex items-center gap-2 text-white">
                     <Activity className="w-4 h-4" style={{ color: palette.green }} />
-                    System Health
+                    {st('blueprintText', 'systemHealth')}
                   </div>
-                  <div className="text-[13px] font-bold text-white/90 tracking-widest font-secondary drop-shadow-md">STRATEGIC COMPLETENESS</div>
+                  <div className="text-[13px] font-bold text-white/90 tracking-widest font-secondary drop-shadow-md">{st('blueprintText', 'strategicCompleteness')}</div>
                 </div>
                 
                 <div className="relative w-28 h-28 flex items-center justify-center">
@@ -3232,7 +3199,7 @@ const StrategicEngine = ({ navigate }) => {
                     />
                   </div>
                   <div className="max-h-[260px] overflow-y-auto custom-scrollbar p-2 space-y-1">
-                    {SECTORS.filter(s => s.toLowerCase().includes(sectorSearch.toLowerCase())).map((s, idx) => (
+                    {SECTOR_LIST().filter(s => s.toLowerCase().includes(sectorSearch.toLowerCase())).map((s, idx) => (
                       <button
                         key={idx}
                         onClick={() => {
@@ -3246,8 +3213,8 @@ const StrategicEngine = ({ navigate }) => {
                         {leadForm.industry === s && <Check className="w-4 h-4 text-white" />}
                       </button>
                     ))}
-                    {SECTORS.filter(s => s.toLowerCase().includes(sectorSearch.toLowerCase())).length === 0 && (
-                      <p className="text-white/30 t-body font-light text-center py-4 font-secondary">No sectors found</p>
+                    {SECTOR_LIST().filter(s => s.toLowerCase().includes(sectorSearch.toLowerCase())).length === 0 && (
+                      <p className="text-white/30 t-body font-light text-center py-4 font-secondary">{st('blueprintText', 'noSectors')}</p>
                     )}
                   </div>
                 </div>
@@ -3388,7 +3355,7 @@ const StrategicEngine = ({ navigate }) => {
         </StaggerGroup>
         <div className="flex gap-6 items-center">
           <PremiumButton onClick={() => setStep(N_QUIZ + 2)}>{finalSettings.assessmentPage?.selectDeliverablesBtn || 'Select Deliverables'}</PremiumButton>
-          <button onClick={() => setStep(N_QUIZ)} className="text-white/40 hover:text-white t-body transition-colors font-secondary">Back</button>
+          <button onClick={() => setStep(N_QUIZ)} className="text-white/40 hover:text-white t-body transition-colors font-secondary">{st('blueprintText', 'back')}</button>
         </div>
       </FadeUp>
     </div>,
@@ -3409,7 +3376,7 @@ const StrategicEngine = ({ navigate }) => {
               <div className="mb-8 bg-cyan-900/10 border border-cyan-500/20 text-cyan-100 p-4 md:px-5 md:py-4 rounded-[10px] flex items-start gap-3 t-body">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-shrink-0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 <span className="opacity-80 leading-relaxed">
-                  <strong className="text-cyan-300 font-medium">Scope Advisory:</strong> A 3-month engagement is best suited for a focused intervention (typically 5-8 foundational items), but your blueprint currently contains {selectedDeliverables.length} deliverables. You can uncheck items below to keep this scope lean, or consider a 6-month engagement for a fuller PBH process.
+                  <strong className="text-cyan-300 font-medium">{st('blueprintText', 'advisoryLabel')}</strong> {st('blueprintText', 'advisoryText').replace('{count}', selectedDeliverables.length)}
                 </span>
               </div>
             );
@@ -3512,7 +3479,7 @@ const StrategicEngine = ({ navigate }) => {
         </div>
         <div className="pt-8 border-t border-white/10 mt-auto flex gap-6 items-center">
           <PremiumButton disabled={selectedDeliverables.length === 0} onClick={() => setStep(N_QUIZ + 3)}>{finalSettings.assessmentPage?.nextProjectContextBtn || 'Next: Project Context'}</PremiumButton>
-          <button onClick={() => setStep(N_QUIZ + 1)} className="text-white/40 hover:text-white t-body transition-colors font-secondary">Back</button>
+          <button onClick={() => setStep(N_QUIZ + 1)} className="text-white/40 hover:text-white t-body transition-colors font-secondary">{st('blueprintText', 'back')}</button>
         </div>
       </FadeUp>
     </div>,
@@ -3526,16 +3493,16 @@ const StrategicEngine = ({ navigate }) => {
           <div className="w-full">
             <label className="block t-body font-medium text-white/50 uppercase tracking-widest mb-3 font-primary">{finalSettings.assessmentPage?.commencementLabel || 'what is your expected commencement date?'}</label>
             <select value={context.commencement} onChange={e => setContext({ ...context, commencement: e.target.value })} className="w-full bg-white/[0.02] border border-white/10 rounded-[12px] px-5 py-4 t-body font-light text-white focus:outline-none appearance-none font-secondary" style={{ '--tw-ring-color': palette.blue }}>
-              <option value="Immediately" style={{ backgroundColor: palette.bgDeep }}>{sb.contextScreen?.commencementOption1 || 'Immediately'}</option>
-              <option value="In 1-2 Months" style={{ backgroundColor: palette.bgDeep }}>{sb.contextScreen?.commencementOption2 || 'In 1-2 Months'}</option>
-              <option value="In 3-6 Months" style={{ backgroundColor: palette.bgDeep }}>{sb.contextScreen?.commencementOption3 || 'In 3-6 Months'}</option>
-              <option value="Still Exploring" style={{ backgroundColor: palette.bgDeep }}>{sb.contextScreen?.commencementOption4 || 'Still Exploring'}</option>
+              <option value="Immediately" style={{ backgroundColor: palette.bgDeep }}>{sb.contextScreen?.commencementOption1 || st('blueprintText', 'start1')}</option>
+              <option value="In 1-2 Months" style={{ backgroundColor: palette.bgDeep }}>{sb.contextScreen?.commencementOption2 || st('blueprintText', 'start2')}</option>
+              <option value="In 3-6 Months" style={{ backgroundColor: palette.bgDeep }}>{sb.contextScreen?.commencementOption3 || st('blueprintText', 'start3')}</option>
+              <option value="Still Exploring" style={{ backgroundColor: palette.bgDeep }}>{sb.contextScreen?.commencementOption4 || st('blueprintText', 'start4')}</option>
             </select>
           </div>
         </div>
         <div className="flex gap-6 items-center">
           <PremiumButton disabled={!context.commencement} onClick={() => setStep(N_QUIZ + 4)}>{finalSettings.assessmentPage?.finalizeBlueprintBtn || 'Finalize Blueprint'}</PremiumButton>
-          <button onClick={() => setStep(N_QUIZ + 2)} className="text-white/40 hover:text-white t-body transition-colors font-secondary">Back</button>
+          <button onClick={() => setStep(N_QUIZ + 2)} className="text-white/40 hover:text-white t-body transition-colors font-secondary">{st('blueprintText', 'back')}</button>
         </div>
       </FadeUp>
     </div>,
@@ -3623,7 +3590,7 @@ const StrategicEngine = ({ navigate }) => {
             <PremiumButton type="submit" disabled={isSubmitting} className="w-full sm:w-auto px-10">
               {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {finalSettings.assessmentPage?.processingText || 'Processing...'}</> : (finalSettings.assessmentPage?.generateReportBtn || 'Generate Report & Send Brief')}
             </PremiumButton>
-            <button type="button" onClick={() => setStep(N_QUIZ + 3)} disabled={isSubmitting} className="text-white/40 hover:text-white t-body transition-colors disabled:opacity-50">Back</button>
+            <button type="button" onClick={() => setStep(N_QUIZ + 3)} disabled={isSubmitting} className="text-white/40 hover:text-white t-body transition-colors disabled:opacity-50">{st('blueprintText', 'back')}</button>
           </div>
         </form>
       </FadeUp>
@@ -3640,7 +3607,7 @@ const StrategicEngine = ({ navigate }) => {
               <p className="t-body text-white/50">Prepared for {leadForm.name || 'Client'}</p>
             </div>
             <div className="md:text-right">
-              <div className="t-body text-white/30 uppercase tracking-widest mb-1 font-primary">Date Generated</div>
+              <div className="t-body text-white/30 uppercase tracking-widest mb-1 font-primary">{st('blueprintText', 'dateGenerated')}</div>
               <div className="t-body font-medium text-white/70 font-secondary">{new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
             </div>
           </div>
@@ -3741,7 +3708,7 @@ const StrategicEngine = ({ navigate }) => {
               ))}
             </div>
             <div className="mt-8">
-              <PremiumButton onClick={() => setReadMorePopup(null)} className="w-full">Close</PremiumButton>
+              <PremiumButton onClick={() => setReadMorePopup(null)} className="w-full">{st('blueprintText', 'close')}</PremiumButton>
             </div>
           </motion.div>
         </div>
@@ -3752,8 +3719,8 @@ const StrategicEngine = ({ navigate }) => {
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-[#0C185C] border border-white/10 p-8 rounded-[24px] max-w-lg w-full shadow-2xl">
             {dependencyModal.type === 'add' ? (
               <>
-                <h3 className="t-display font-light mb-4 text-white">Missing Prerequisites</h3>
-                <p className="t-body text-white/60 mb-6">This deliverable requires {dependencyModal.related.length} other foundation(s) to be executed properly:</p>
+                <h3 className="t-display font-light mb-4 text-white">{st('blueprintText', 'missingTitle')}</h3>
+                <p className="t-body text-white/60 mb-6">{st('blueprintText', 'missingText').replace('{count}', dependencyModal.related.length)}</p>
                 <ul className="mb-8 space-y-2 max-h-40 overflow-y-auto custom-scrollbar font-secondary border border-white/5 bg-white/[0.02] p-4 rounded-lg">
                   {dependencyModal.related.map(id => {
                     const name = delivIdToName[normalizeDeliverableId(id)] || 'Required foundation';
@@ -4025,9 +3992,9 @@ const Header = ({ navigate, current }) => {
     <div className="flex gap-12 text-left w-full">
       <div className="w-1/3 pr-12 border-r border-white/5 flex flex-col items-start">
         <div className="w-12 h-12 rounded-[12px] flex items-center justify-center mb-6 border" style={{ backgroundColor: palette.primary, borderColor: hexToRgba(palette.primary, 0.2), color: palette.bgDeep }}><Layers className="w-6 h-6" /></div>
-        <h3 className="t-display font-light mb-4 text-white">Consulting Ecosystems</h3>
-        <p className="t-body text-white/50 mb-8">We deliver across three distinct pillars depending on your growth stage and communication gaps.</p>
-        <button onClick={() => { navigate('services'); setActiveMenu(null); }} className="t-body text-white/70 hover:text-white flex items-center gap-2 group mt-auto font-medium font-secondary">View All Services <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></button>
+        <h3 className="t-display font-light mb-4 text-white">{st('menuText', 'servicesTitle')}</h3>
+        <p className="t-body text-white/50 mb-8">{st('menuText', 'servicesText')}</p>
+        <button onClick={() => { navigate('services'); setActiveMenu(null); }} className="t-body text-white/70 hover:text-white flex items-center gap-2 group mt-auto font-medium font-secondary">{st('menuText', 'servicesLink')} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></button>
       </div>
       <div className="w-2/3 grid grid-cols-3 gap-6">
         {Object.values(ROUTES_INFO).map(route => {
@@ -4115,7 +4082,7 @@ const Header = ({ navigate, current }) => {
                       </div>
                     )}
                     <span className="inline-block px-3 py-1 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)]">
-                      View Case Study
+                      {st('buttonsText', 'viewCaseStudy')}
                     </span>
                   </div>
                 </div>
@@ -4153,9 +4120,9 @@ const Header = ({ navigate, current }) => {
     <div className="flex gap-12 text-left w-full">
       <div className="w-1/3 pr-12 border-r border-white/5 flex flex-col items-start">
         <div className="w-12 h-12 rounded-[12px] flex items-center justify-center mb-6 border" style={{ backgroundColor: palette.blue, borderColor: hexToRgba(palette.blue, 0.2), color: palette.bgDeep }}><Briefcase className="w-6 h-6" /></div>
-        <h3 className="t-display font-light mb-4 text-white">Selected Work</h3>
-        <p className="t-body text-white/60 mb-8 max-w-xl">Case studies and full visual archive proving our thinking across strategy, identity, and campaigns.</p>
-        <button onClick={() => { navigate('work'); setActiveMenu(null); }} className="t-body text-white/70 hover:text-white flex items-center gap-2 group mt-auto font-medium font-secondary">View Full Archive <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></button>
+        <h3 className="t-display font-light mb-4 text-white">{st('menuText', 'workTitle')}</h3>
+        <p className="t-body text-white/60 mb-8 max-w-xl">{st('menuText', 'workText')}</p>
+        <button onClick={() => { navigate('work'); setActiveMenu(null); }} className="t-body text-white/70 hover:text-white flex items-center gap-2 group mt-auto font-medium font-secondary">{st('menuText', 'workLink')} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></button>
       </div>
       <div className="w-2/3">
         <WorkMegaMenuCarousel 
@@ -4170,25 +4137,25 @@ const Header = ({ navigate, current }) => {
     <div className="flex gap-12 text-left w-full">
       <div className="w-1/3 pr-12 border-r border-white/5 flex flex-col items-start">
         <div className="w-12 h-12 rounded-[12px] flex items-center justify-center mb-6 border" style={{ backgroundColor: palette.primary, borderColor: hexToRgba(palette.primary, 0.2), color: palette.bgDeep }}><Dna className="w-6 h-6" /></div>
-        <h3 className="t-display font-light mb-4 text-white">Who We Are</h3>
-        <p className="t-body text-white/50 mb-8">A Brand Communication Studio which co-creates brands backed by cutting-edge innovation; with a SciArt-Driven Approach.</p>
+        <h3 className="t-display font-light mb-4 text-white">{st('menuText', 'aboutTitle')}</h3>
+        <p className="t-body text-white/50 mb-8">{st('menuText', 'aboutText')}</p>
       </div>
       <div className="w-2/3 grid grid-cols-2 gap-6 w-full">
         <MenuHoverCard color={palette.primary} onClick={() => { navigate('about'); setActiveMenu(null); }}>
-          <h4 className="t-body font-primary font-medium text-white mb-2">About PBH</h4>
-          <p className="t-body text-white/40">Our Vision, Mission, and Core Values.</p>
+          <h4 className="t-body font-primary font-medium text-white mb-2">{st('menuText', 'aboutCard1Title')}</h4>
+          <p className="t-body text-white/40">{st('menuText', 'aboutCard1Text')}</p>
         </MenuHoverCard>
         <MenuHoverCard color={palette.blue} onClick={() => { navigate('method'); setActiveMenu(null); }}>
-          <h4 className="t-body font-primary font-medium text-white mb-2">The PBH Method</h4>
-          <p className="t-body text-white/40">Our step-by-step strategic process.</p>
+          <h4 className="t-body font-primary font-medium text-white mb-2">{st('menuText', 'aboutCard2Title')}</h4>
+          <p className="t-body text-white/40">{st('menuText', 'aboutCard2Text')}</p>
         </MenuHoverCard>
         <MenuHoverCard color={palette.accent} onClick={() => { navigate('story'); setActiveMenu(null); }}>
-          <h4 className="t-body font-primary font-medium text-white mb-2">Our Story</h4>
-          <p className="t-body text-white/40">How art and science collided.</p>
+          <h4 className="t-body font-primary font-medium text-white mb-2">{st('menuText', 'aboutCard3Title')}</h4>
+          <p className="t-body text-white/40">{st('menuText', 'aboutCard3Text')}</p>
         </MenuHoverCard>
         <MenuHoverCard color={palette.purple} onClick={() => { navigate('team'); setActiveMenu(null); }}>
-          <h4 className="t-body font-primary font-medium text-white mb-2">The Team</h4>
-          <p className="t-body text-white/40">The innovators behind the curtain.</p>
+          <h4 className="t-body font-primary font-medium text-white mb-2">{st('menuText', 'aboutCard4Title')}</h4>
+          <p className="t-body text-white/40">{st('menuText', 'aboutCard4Text')}</p>
         </MenuHoverCard>
       </div>
     </div>
@@ -4225,7 +4192,7 @@ const Header = ({ navigate, current }) => {
           
           <div className={`font-primary font-medium tracking-wide cursor-pointer flex items-center gap-3 hover:opacity-80 transition-all duration-300 text-white ${scrolled || activeMenu ? 't-body' : 't-body'}`} onClick={() => navigate('home')}>
             <img src="https://static.wixstatic.com/media/32f09f_d2e483f6417246ba946ed54bbb518bb8~mv2.png" alt="PurpleBlue House" className={`w-auto object-contain shrink-0 transition-all duration-300 ${scrolled || activeMenu ? 'h-6 xl:h-[22px]' : 'h-8 xl:h-[29px]'}`} />
-            <span className="leading-tight whitespace-nowrap">PurpleBlue House</span>
+            <span className="leading-tight whitespace-nowrap">{st('menuText', 'brandName')}</span>
           </div>
         </div>
 
@@ -4239,13 +4206,13 @@ const Header = ({ navigate, current }) => {
 
         <div className="hidden lg:flex items-center">
           <PremiumButton onClick={() => { navigate('build-my-brand-blueprint'); setActiveMenu(null); }} className="px-4 xl:px-6 py-2 xl:py-2.5 rounded-[9px] t-body shadow-lg text-sm xl:text-base whitespace-nowrap" style={{ backgroundColor: 'var(--dynamic-btn-bg, #6865fa)', boxShadow: 'none' }}>
-            {BRAND_BLUEPRINT_CTA}
+            {finalSettings.navigation?.navCtaDesktop || BLUEPRINT_CTA()}
           </PremiumButton>
         </div>
 
         <div className={`lg:hidden flex items-center transition-all duration-300 ${current === 'home' && !scrolledPastHero ? 'opacity-0 pointer-events-none -translate-y-2' : 'opacity-100 translate-y-0'}`}>
           <a href={navigationHref('build-my-brand-blueprint')} onClick={followLink(() => navigate('build-my-brand-blueprint'))} className="text-[10px] sm:text-xs font-medium text-white px-3 py-1.5 rounded-[6px] tracking-wide shadow-md font-primary leading-tight whitespace-normal text-center max-w-[100px] sm:max-w-none" style={{ backgroundColor: 'var(--dynamic-btn-bg, #6865fa)' }}>
-            Begin Brand<br className="sm:hidden" />Discovery
+            {finalSettings.navigation?.navCtaMobile || st('menuText', 'mobileCta')}
           </a>
         </div>
       </div>
@@ -4289,7 +4256,7 @@ const Header = ({ navigate, current }) => {
                           </button>
                         ))}
                         <button onClick={() => { navigate('services'); setMobileMenuOpen(false); }} className={`text-left t-body transition-colors flex items-center gap-2 mt-2 ${current === 'services' ? 'text-white' : 'text-white/70 hover:text-white'}`}>
-                          View All Services <ArrowRight className="w-4 h-4" />
+                          {st('menuText', 'servicesLink')} <ArrowRight className="w-4 h-4" />
                         </button>
                       </div>
                     </motion.div>
@@ -4307,10 +4274,10 @@ const Header = ({ navigate, current }) => {
                   {expandedMobile === 'about' && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                       <div className="flex flex-col gap-4 pb-6 pl-4 border-l border-white/10 ml-2 mt-2">
-                        <button onClick={() => { navigate('about'); setMobileMenuOpen(false); }} className={`text-left t-body transition-colors ${current === 'about' ? 'text-white' : 'text-white/50 hover:text-white'}`}>About PBH</button>
-                        <button onClick={() => { navigate('method'); setMobileMenuOpen(false); }} className={`text-left t-body transition-colors ${current === 'method' ? 'text-white' : 'text-white/50 hover:text-white'}`}>The PBH Method</button>
-                        <button onClick={() => { navigate('story'); setMobileMenuOpen(false); }} className={`text-left t-body transition-colors ${current === 'story' ? 'text-white' : 'text-white/50 hover:text-white'}`}>Our Story</button>
-                        <button onClick={() => { navigate('team'); setMobileMenuOpen(false); }} className={`text-left t-body transition-colors ${current === 'team' ? 'text-white' : 'text-white/50 hover:text-white'}`}>The Team</button>
+                        <button onClick={() => { navigate('about'); setMobileMenuOpen(false); }} className={`text-left t-body transition-colors ${current === 'about' ? 'text-white' : 'text-white/50 hover:text-white'}`}>{st('menuText', 'aboutCard1Title')}</button>
+                        <button onClick={() => { navigate('method'); setMobileMenuOpen(false); }} className={`text-left t-body transition-colors ${current === 'method' ? 'text-white' : 'text-white/50 hover:text-white'}`}>{st('menuText', 'aboutCard2Title')}</button>
+                        <button onClick={() => { navigate('story'); setMobileMenuOpen(false); }} className={`text-left t-body transition-colors ${current === 'story' ? 'text-white' : 'text-white/50 hover:text-white'}`}>{st('menuText', 'aboutCard3Title')}</button>
+                        <button onClick={() => { navigate('team'); setMobileMenuOpen(false); }} className={`text-left t-body transition-colors ${current === 'team' ? 'text-white' : 'text-white/50 hover:text-white'}`}>{st('menuText', 'aboutCard4Title')}</button>
                       </div>
                     </motion.div>
                   )}
@@ -4338,7 +4305,7 @@ const Header = ({ navigate, current }) => {
                 className="w-full py-4 rounded-[12px] t-body font-semibold text-white font-primary uppercase tracking-widest whitespace-nowrap"
                 style={{ backgroundColor: palette.primary }}
               >
-                {BRAND_BLUEPRINT_CTA}
+                {BLUEPRINT_CTA()}
               </button>
             </motion.div>
           </motion.div>
@@ -4957,7 +4924,7 @@ const HomePage = ({ navigate }) => {
         </div>
         {storyGalleryIndex !== null && storyPhotos[storyGalleryIndex] && (
           <div role="dialog" aria-modal="true" aria-label="Our Story image gallery" className="fixed inset-0 z-[1000] bg-black/90 flex items-center justify-center p-6" onClick={() => setStoryGalleryIndex(null)} onKeyDown={e => {if(e.key === 'Escape') setStoryGalleryIndex(null);}}>
-            <button autoFocus type="button" className="absolute top-6 right-6 t-body text-white" onClick={() => setStoryGalleryIndex(null)}>Close ×</button>
+            <button autoFocus type="button" className="absolute top-6 right-6 t-body text-white" onClick={() => setStoryGalleryIndex(null)}>{st('storyText', 'galleryClose')}</button>
             <img src={wixImageUrl(storyPhotos[storyGalleryIndex].src, 2400)} alt={storyPhotos[storyGalleryIndex].alt} className="max-w-full max-h-[85vh] object-contain" onClick={e => e.stopPropagation()} />
           </div>
         )}
@@ -4970,7 +4937,7 @@ const HomePage = ({ navigate }) => {
         <HomeHorizontalReveal className="relative z-10 w-full flex flex-col items-center">
           <h2 className="t-label mb-6" style={{ color: '#ffffff' }}>{SITE_SETTINGS?.homePage?.finalCtaEyebrow || "Start with clarity."}</h2>
           <h1 className="t-display mb-12">{SITE_SETTINGS?.homePage?.finalCtaTitle || "Build your brand scope"} <br /><AnimatedItalic className="text-white/60">{SITE_SETTINGS?.homePage?.finalCtaTitleItalic || "before the first call."}</AnimatedItalic></h1>
-          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-6 t-body font-medium w-full sm:w-auto">{SITE_SETTINGS?.homePage?.finalCtaButton || BRAND_DISCOVERY_CTA}</PremiumButton>
+          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-6 t-body font-medium w-full sm:w-auto">{SITE_SETTINGS?.homePage?.finalCtaButton || DISCOVERY_CTA()}</PremiumButton>
         </HomeHorizontalReveal>
       </section>
     </motion.div>
@@ -5048,13 +5015,16 @@ const PageLoading = () => (
   </div>
 );
 
-const NotFoundPage = ({ navigate }) => (
+const NotFoundPage = ({ navigate }) => {
+  const nav = useContext(GlobalContext)?.SITE_SETTINGS?.navigation || {};
+  return (
   <div className="min-h-screen pt-40 pb-32 px-[3%] text-white" style={{ backgroundColor: palette.bgDeep }}>
-    <h1 className="t-display font-light mb-6">Page not found.</h1>
-    <p className="t-body text-white/60 mb-10">This page may have moved or is no longer available.</p>
-    <a href="/" onClick={followLink(() => navigate('home'))} className="t-body text-white underline">Back to Home</a>
+    <h1 className="t-display font-light mb-6">{nav.error404Title || 'Page not found.'}</h1>
+    <p className="t-body text-white/60 mb-10">{nav.error404Text || 'This page may have moved or is no longer available.'}</p>
+    <a href="/" onClick={followLink(() => navigate('home'))} className="t-body text-white underline">{nav.error404Btn || 'Back to Home'}</a>
   </div>
-);
+  );
+};
 
 const WorkDetailPage = ({ navigate, projectId }) => {
   const { CASE_STUDIES, CASE_STUDIES_LOADING, FAQS } = useContext(GlobalContext);
@@ -5159,7 +5129,7 @@ const AboutPage = ({ navigate }) => {
 
         {/* Section 7: Final CTA */}
         <FadeUp className="text-center pt-16 border-t border-white/10 w-full">
-          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-5 t-body">{BRAND_DISCOVERY_CTA}</PremiumButton>
+          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-5 t-body">{DISCOVERY_CTA()}</PremiumButton>
         </FadeUp>
       </div>
     </div>
@@ -5996,7 +5966,7 @@ const TeamPage = ({ navigate }) => {
                               }}
                               className="group/readmore mt-2 inline-flex w-fit items-center gap-3 rounded-full border border-cyan-300/25 bg-cyan-300/[0.08] px-5 py-2.5 font-secondary text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.24em] text-cyan-200 shadow-[0_0_28px_rgba(34,211,238,0.12)] transition-all duration-300 hover:border-cyan-200/60 hover:bg-cyan-300/[0.14] hover:text-white self-start"
                             >
-                              <span>READ MORE</span>
+                              <span>{st('teamText', 'readMore')}</span>
                               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/readmore:translate-x-1" />
                             </button>
                           </StaggerItem>
@@ -6166,7 +6136,7 @@ const MethodPage = ({ navigate }) => {
                   <p className="t-body text-white/50 max-w-2xl">{s.description}</p>
                 </div>
                 <div className="md:col-span-5 md:pl-12 md:border-l border-white/5 mt-6 md:mt-0">
-                  <h4 className="t-body font-medium text-white/30 uppercase tracking-widest mb-6 font-primary">Key Outputs</h4>
+                  <h4 className="t-body font-medium text-white/30 uppercase tracking-widest mb-6 font-primary">{st('methodText', 'keyOutputs')}</h4>
                   <ul className="space-y-3 font-secondary">
                     {s.outputs?.map((out, j) => <li key={j} className="flex items-center gap-3 text-white/70 font-light t-body bg-white/[0.02] border border-white/5 px-4 py-3 rounded-[8px]"><Check className="w-4 h-4 shrink-0" style={{ color: palette.accent }} /> {out}</li>)}
                   </ul>
@@ -6187,12 +6157,18 @@ const MethodPage = ({ navigate }) => {
         {/* Section 5: Timeline Overview */}
         <FadeUp><h3 className="t-display font-light mb-12 text-center">{SITE_SETTINGS?.timelineHeader || "Typical Engagement Timeline"}</h3></FadeUp>
         <StaggerGroup className="grid md:grid-cols-4 gap-4 mb-32 w-full">
-          {[
-            { phase: "Weeks 1-2", focus: "Discovery & Alignment", color: palette.primary },
-            { phase: "Weeks 3-4", focus: "Strategy & Narrative", color: palette.blue },
-            { phase: "Weeks 5-7", focus: "Design & Systems", color: palette.purple },
-            { phase: "Week 8+", focus: "Handoff & Execution", color: palette.accent }
-          ].map((t, idx) => (
+          {(() => {
+            // Sanity: Method page → Timeline phases. Empty = the four built-in phases.
+            const phaseColors = [palette.primary, palette.blue, palette.purple, palette.accent];
+            const defaults = [
+              { phase: "Weeks 1-2", focus: "Discovery & Alignment" },
+              { phase: "Weeks 3-4", focus: "Strategy & Narrative" },
+              { phase: "Weeks 5-7", focus: "Design & Systems" },
+              { phase: "Week 8+", focus: "Handoff & Execution" }
+            ];
+            const cms = (SITE_SETTINGS?.methodPage?.timelinePhases || []).filter(p => p?.phase || p?.focus);
+            return (cms.length ? cms : defaults).map((p, i) => ({ phase: p.phase || '', focus: p.focus || '', color: phaseColors[i % phaseColors.length] }));
+          })().map((t, idx) => (
             <StaggerItem key={idx}>
               <div className="p-6 border border-white/5 rounded-[16px] text-center h-full w-full" style={{ backgroundColor: palette.bgDeep }}>
                 <div className="t-body uppercase tracking-widest mb-3 font-primary font-medium" style={{ color: t.color }}>{t.phase}</div>
@@ -6205,7 +6181,7 @@ const MethodPage = ({ navigate }) => {
         {/* Section 6: Final CTA */}
         <FadeUp className="pt-16 border-t border-white/10 text-center w-full">
           <h2 className="t-display font-light mb-8">{SITE_SETTINGS?.methodPage?.finalCTA || "Experience the method yourself."}</h2>
-          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')}>{BRAND_BLUEPRINT_CTA}</PremiumButton>
+          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')}>{BLUEPRINT_CTA()}</PremiumButton>
         </FadeUp>
       </div>
     </div>
@@ -6240,7 +6216,7 @@ const ServicesPage = ({ navigate }) => {
 
                     <div className="lg:w-7/12 flex flex-col gap-10 font-secondary">
                       <div>
-                        <h4 className="t-body font-medium uppercase tracking-widest mb-6 font-primary flex items-center gap-3" style={{ color: hexToRgba(palette.bgDeep, 0.6) }}><Layers className="w-4 h-4" /> Core Line Items</h4>
+                        <h4 className="t-body font-medium uppercase tracking-widest mb-6 font-primary flex items-center gap-3" style={{ color: hexToRgba(palette.bgDeep, 0.6) }}><Layers className="w-4 h-4" /> {st('servicesText', 'coreLineItems')}</h4>
                         <ul className="grid sm:grid-cols-2 gap-4">
                           {route.lineItems.map(li => (
                             <li key={li.id} className="t-body font-medium flex items-start gap-3 border p-5 rounded-[16px] shadow-sm" style={{ backgroundColor: hexToRgba(palette.bgDeep, 0.02), borderColor: hexToRgba(palette.bgDeep, 0.05), color: palette.bgDeep }}>
@@ -6252,7 +6228,7 @@ const ServicesPage = ({ navigate }) => {
                       </div>
 
                       <div className="border rounded-[24px] p-8 flex flex-col h-full relative overflow-hidden mt-auto shadow-inner" style={{ backgroundColor: hexToRgba(palette.bgDeep, 0.03), borderColor: hexToRgba(palette.bgDeep, 0.05) }}>
-                        <h4 className="t-body font-medium uppercase tracking-widest mb-4 font-primary flex items-center gap-3 relative z-10" style={{ color: hexToRgba(palette.bgDeep, 0.6) }}><Target className="w-4 h-4" /> Best For</h4>
+                        <h4 className="t-body font-medium uppercase tracking-widest mb-4 font-primary flex items-center gap-3 relative z-10" style={{ color: hexToRgba(palette.bgDeep, 0.6) }}><Target className="w-4 h-4" /> {st('servicesText', 'bestFor')}</h4>
                         <p className="t-body relative z-10" style={{ color: hexToRgba(palette.bgDeep, 0.8) }}>{route.bestFor}</p>
                       </div>
                     </div>
@@ -6265,35 +6241,37 @@ const ServicesPage = ({ navigate }) => {
 
         {/* FAQ for Services */}
         <div className="w-full border-t border-white/10 pt-16 mb-24">
-          <FadeUp><h3 className="t-display font-light mb-8 text-center">{SITE_SETTINGS?.serviceFaqs?.title || "Service FAQs"}</h3></FadeUp>
+          <FadeUp><h3 className="t-display font-light mb-8 text-center">{st('servicesText', 'faqTitle')}</h3></FadeUp>
           <div className="w-full max-w-4xl mx-auto px-4">
-            <details className="group border-b border-white/10 py-6 relative z-10 pointer-events-auto">
+            {(() => {
+              // Sanity: Services → "Service FAQs". Every question added there is shown, in order.
+              const defaults = [
+                { question: "Can we choose just one deliverable?", answer: "We strongly recommend going through our assessment first. If a single deliverable solves the root problem, yes. If not, we will recommend a connected system." },
+                { question: "How do we know which route is right for us?", answer: 'You don\'t need to guess. Use our "Build My Brand Blueprint" tool, and our strategic engine will diagnose your gaps and assign the perfect route automatically.' }
+              ];
+              const cms = Array.isArray(SITE_SETTINGS?.serviceFaqs) ? SITE_SETTINGS.serviceFaqs : [];
+              const count = Math.max(cms.length, defaults.length);
+              return Array.from({ length: count }, (_, i) => ({ question: cms[i]?.question || defaults[i]?.question, answer: cms[i]?.answer || defaults[i]?.answer }))
+                .filter(f => f.question)
+                .map((faq, i) => (
+            <details key={i} className="group border-b border-white/10 py-6 relative z-10 pointer-events-auto">
               <summary className="font-secondary text-[20px] md:text-[24px] font-light text-white cursor-pointer list-none flex justify-between items-center pr-4">
-                {SITE_SETTINGS?.serviceFaqs?.[0]?.question || "Can we choose just one deliverable?"}
+                {faq.question}
                 <span className="transition-transform duration-300 group-open:rotate-180 text-white/50">
                   <ChevronDown className="w-5 h-5 text-white/40 flex-shrink-0" />
                 </span>
               </summary>
               <div className="pt-6 t-body text-white/60 max-w-3xl pr-12">
-                <p>{SITE_SETTINGS?.serviceFaqs?.[0]?.answer || "We strongly recommend going through our assessment first. If a single deliverable solves the root problem, yes. If not, we will recommend a connected system."}</p>
+                <p>{faq.answer}</p>
               </div>
             </details>
-            <details className="group border-b border-white/10 py-6 relative z-10 pointer-events-auto">
-              <summary className="font-secondary text-[20px] md:text-[24px] font-light text-white cursor-pointer list-none flex justify-between items-center pr-4">
-                {SITE_SETTINGS?.serviceFaqs?.[1]?.question || "How do we know which route is right for us?"}
-                <span className="transition-transform duration-300 group-open:rotate-180 text-white/50">
-                  <ChevronDown className="w-5 h-5 text-white/40 flex-shrink-0" />
-                </span>
-              </summary>
-              <div className="pt-6 t-body text-white/60 max-w-3xl pr-12">
-                <p>{SITE_SETTINGS?.serviceFaqs?.[1]?.answer || 'You don\'t need to guess. Use our "Build My Brand Blueprint" tool, and our strategic engine will diagnose your gaps and assign the perfect route automatically.'}</p>
-              </div>
-            </details>
+                ));
+            })()}
           </div>
         </div>
 
         <FadeUp className="text-center w-full">
-          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-5 t-body">{BRAND_BLUEPRINT_CTA}</PremiumButton>
+          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-5 t-body">{BLUEPRINT_CTA()}</PremiumButton>
         </FadeUp>
       </div>
     </div>
@@ -6344,13 +6322,13 @@ const ServiceDetailPage = ({ navigate, routeId }) => {
 
             <FadeUp className="bg-white/[0.03] border border-white/10 rounded-[24px] p-8 max-w-4xl relative overflow-hidden shadow-inner">
               <div className="absolute top-0 right-0 w-64 h-64 blur-[80px] opacity-10 pointer-events-none" style={{ backgroundColor: rColor }} />
-              <h4 className="t-body font-medium text-white/40 uppercase tracking-widest mb-4 font-primary flex items-center gap-3 relative z-10"><Target className="w-5 h-5" /> Best For</h4>
+              <h4 className="t-body font-medium text-white/40 uppercase tracking-widest mb-4 font-primary flex items-center gap-3 relative z-10"><Target className="w-5 h-5" /> {st('servicesText', 'bestFor')}</h4>
               <p className="t-body text-white/90 relative z-10">{route.bestFor}</p>
             </FadeUp>
           </div>
         </div>
 
-        <FadeUp><h3 className="t-display font-light mb-10 border-b border-white/10 pb-6 text-white">What's Included</h3></FadeUp>
+        <FadeUp><h3 className="t-display font-light mb-10 border-b border-white/10 pb-6 text-white">{st('servicesText', 'whatsIncluded')}</h3></FadeUp>
         <StaggerGroup className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20 w-full">
           {route.lineItems.map((li, i) => (
             <StaggerItem key={li.id}>
@@ -6368,8 +6346,8 @@ const ServiceDetailPage = ({ navigate, routeId }) => {
 
         <FadeUp className="border border-white/10 rounded-[24px] p-6 pb-8 sm:p-10 md:p-12 text-center w-full relative overflow-hidden" >
           <div className="absolute top-0 right-0 w-64 h-64 blur-[100px] opacity-20 pointer-events-none" style={{ backgroundColor: rColor }} />
-          <h2 className="t-display font-light mb-6 relative z-10 text-white">Find the right scope for your breakthrough.</h2>
-          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="relative z-10">{BRAND_BLUEPRINT_CTA}</PremiumButton>
+          <h2 className="t-display font-light mb-6 relative z-10 text-white">{st('servicesText', 'findScope')}</h2>
+          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="relative z-10">{BLUEPRINT_CTA()}</PremiumButton>
         </FadeUp>
       </div>
     </div>
@@ -6455,11 +6433,11 @@ const ServiceModal = ({ navigate, routeId, onClose }) => {
 
           <div className="bg-white/[0.03] border border-white/10 rounded-[24px] p-8 mb-16 max-w-4xl relative overflow-hidden shadow-inner">
             <div className="absolute top-0 right-0 w-64 h-64 blur-[80px] opacity-10 pointer-events-none" style={{ backgroundColor: rColor }} />
-            <h4 className="t-body font-medium text-white/40 uppercase tracking-widest mb-4 font-primary flex items-center gap-3 relative z-10"><Target className="w-5 h-5" /> Best For</h4>
+            <h4 className="t-body font-medium text-white/40 uppercase tracking-widest mb-4 font-primary flex items-center gap-3 relative z-10"><Target className="w-5 h-5" /> {st('servicesText', 'bestFor')}</h4>
             <p className="t-body text-white/90 relative z-10">{route.bestFor}</p>
           </div>
 
-          <h3 className="t-display font-light mb-10 border-b border-white/10 pb-6 text-white">What's Included</h3>
+          <h3 className="t-display font-light mb-10 border-b border-white/10 pb-6 text-white">{st('servicesText', 'whatsIncluded')}</h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20 w-full">
             {route.lineItems.map((li, i) => (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.1 }} key={li.id} className="border border-white/5 rounded-[24px] p-8 h-full w-full bg-white/[0.02] hover:bg-white/[0.04] transition-colors shadow-lg">
@@ -6475,8 +6453,8 @@ const ServiceModal = ({ navigate, routeId, onClose }) => {
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="border border-white/10 rounded-[24px] p-6 pb-8 sm:p-10 md:p-12 text-center w-full relative overflow-hidden" >
             <div className="absolute top-0 right-0 w-64 h-64 blur-[100px] opacity-20 pointer-events-none" style={{ backgroundColor: rColor }} />
-            <h2 className="t-display font-light mb-6 relative z-10 text-white">Find the right scope for your breakthrough.</h2>
-            <PremiumButton onClick={() => { onClose(); navigate('build-my-brand-blueprint'); }} className="relative z-10">{BRAND_BLUEPRINT_CTA}</PremiumButton>
+            <h2 className="t-display font-light mb-6 relative z-10 text-white">{st('servicesText', 'findScope')}</h2>
+            <PremiumButton onClick={() => { onClose(); navigate('build-my-brand-blueprint'); }} className="relative z-10">{BLUEPRINT_CTA()}</PremiumButton>
           </motion.div>
         </div>
       </motion.div>
@@ -6548,7 +6526,7 @@ const WorkCaseStudyCard = ({ cs, thumbnailMediaProps, navigate, i }) => {
                 </div>
               )}
               <a href={navigationHref('work/' + cs.id)} onClick={followLink(e => { e.stopPropagation(); navigate('work/' + cs.id); })} className="inline-block px-4 py-1.5 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)] cursor-pointer">
-                View Case Study
+                {st('buttonsText', 'viewCaseStudy')}
               </a>
             </div>
           </div>
@@ -6626,7 +6604,7 @@ const WorkPage = ({ navigate }) => {
             </div>
             <div className="featured-card-text w-full lg:flex-1 lg:min-w-0 border-t lg:border-t-0 lg:border-l border-white/5">
               <div className="featured-card-text-inner p-8 lg:p-10 flex flex-col justify-center gap-5">
-                <span className="font-secondary t-body tracking-wide uppercase block" style={{ color: palette.primary }}>Featured Case Study{featuredCaseStudy.sector ? ` • ${featuredCaseStudy.sector}` : ''}</span>
+                <span className="font-secondary t-body tracking-wide uppercase block" style={{ color: palette.primary }}>{st('workText', 'featuredLabel')}{featuredCaseStudy.sector ? ` • ${featuredCaseStudy.sector}` : ''}</span>
                 <h3 className="t-display" style={featuredTitleStyle}><a href={navigationHref('work/' + featuredCaseStudy.id)} onClick={followLink(e => { e.stopPropagation(); navigate('work/' + featuredCaseStudy.id); })}>{featuredCaseStudy.client}</a></h3>
                 {featuredSummary && (
                   <p className="featured-card-summary t-body text-white/60 max-w-lg leading-relaxed">{featuredSummary}</p>
@@ -6646,8 +6624,8 @@ const WorkPage = ({ navigate }) => {
           {WORK_PAGE_FILTERS.map((filter) => {
             const isActive = activeWorkFilter === filter.id;
             const label = filter.id === 'all'
-              ? SITE_SETTINGS?.allProjectsButton || filter.label
-              : filter.label;
+              ? SITE_SETTINGS?.allProjectsButton || st('workText', 'filterAll')
+              : st('workText', { 'brand-boulevard': 'filterBB', 'sci-art-saga': 'filterSAS', 'storytelling-corner': 'filterSTC' }[filter.id]) || filter.label;
 
             return (
               <button
@@ -6674,15 +6652,15 @@ const WorkPage = ({ navigate }) => {
         </StaggerGroup>
         ) : (
           <FadeUp className="mb-32 rounded-[24px] border border-white/10 bg-white/[0.03] px-8 py-16 text-center">
-            <p className="t-body text-white/60">No case studies are assigned to this route yet.</p>
+            <p className="t-body text-white/60">{st('workText', 'emptyState')}</p>
           </FadeUp>
         )}
 
         <FadeUp className="border border-white/10 rounded-[32px] p-8 md:p-16 text-center bg-[#010825] relative overflow-hidden w-full">
           <div className="absolute top-0 right-0 w-64 h-64 blur-[100px] opacity-20" style={{ backgroundColor: palette.blue }} />
-          <h3 className="t-display font-light mb-6 text-white">Ready to start your project?</h3>
-          <p className="t-body text-white/50 mb-10 max-w-xl mx-auto">Skip the generic agency pitch. Map your brand needs instantly using our Scope Builder.</p>
-          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-10 py-4">{BRAND_BLUEPRINT_CTA}</PremiumButton>
+          <h3 className="t-display font-light mb-6 text-white">{st('workText', 'ctaTitle')}</h3>
+          <p className="t-body text-white/50 mb-10 max-w-xl mx-auto">{st('workText', 'ctaText')}</p>
+          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-10 py-4">{BLUEPRINT_CTA()}</PremiumButton>
         </FadeUp>
       </>
         )}
@@ -6768,7 +6746,7 @@ const JournalPage = ({ navigate }) => {
           {featuredArticlesSource.map((featuredArticle, idx) => (
             <a key={featuredArticle.id || idx} href={navigationHref('article/' + featuredArticle.id)} onClick={followLink(() => navigate('article/' + featuredArticle.id))} className="group relative border border-white/10 rounded-[32px] overflow-hidden flex flex-col md:flex-row h-auto md:h-[500px] cursor-pointer w-full" style={{ backgroundColor: palette.panel }}>
               <div className="md:w-1/2 p-8 md:p-16 flex flex-col justify-center border-b md:border-b-0 md:border-r border-white/10 w-full">
-                <span className="t-label tracking-widest block mb-6" style={{ color: palette.primary }}>Featured • {featuredArticle.tag}</span>
+                <span className="t-label tracking-widest block mb-6" style={{ color: palette.primary }}>{st('journalText', 'featured')} • {featuredArticle.tag}</span>
                 <h3 className="t-body font-primary font-medium mb-8 group-hover:text-white/80 transition-colors leading-tight max-w-2xl">{featuredArticle.title}</h3>
                 <p className="t-body text-white/50 mb-9 pb-1 line-clamp-3 max-w-xl">{featuredArticle.excerpt}</p>
                 <div className="mt-auto flex items-center justify-between font-secondary t-body border-t border-white/5 pt-6 text-white/40">
@@ -6838,11 +6816,11 @@ const JournalPage = ({ navigate }) => {
                 className="shrink-0 sm:px-8 w-full sm:w-auto" 
                 disabled={status === 'loading' || status === 'success'}
               >
-                {status === 'loading' ? 'Subscribing...' : status === 'success' ? 'Subscribed!' : (SITE_SETTINGS?.journalPage?.newsletter?.buttonText || "Subscribe")}
+                {status === 'loading' ? st('journalText', 'subscribing') : status === 'success' ? st('journalText', 'subscribed') : (SITE_SETTINGS?.journalPage?.newsletter?.buttonText || "Subscribe")}
               </PremiumButton>
             </form>
             {status === 'error' && <p className="text-red-400 t-label mt-4 font-secondary">{errorMsg}</p>}
-            {status === 'success' && <p className="text-green-400 t-label mt-4 font-secondary">Thank you for subscribing!</p>}
+            {status === 'success' && <p className="text-green-400 t-label mt-4 font-secondary">{st('journalText', 'thanks')}</p>}
           </div>
         </FadeUp>
       </div>
@@ -6908,7 +6886,7 @@ const ArticleTableOfContents = ({ chapters, activeChapter, artColor }) => {
   if (!chapters || chapters.length === 0) return null;
   return (
     <div className="sticky top-32 hidden lg:flex flex-col gap-6 w-[220px] shrink-0 opacity-90 h-fit max-h-[80vh] overflow-y-auto overflow-x-hidden pb-10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-      <div className="t-label text-white/30 mb-2 tracking-[0.4em] text-sm uppercase">Contents</div>
+      <div className="t-label text-white/30 mb-2 tracking-[0.4em] text-sm uppercase">{st('journalText', 'contents')}</div>
       {chapters.map((chap, i) => (
         <a 
           key={i} 
@@ -7183,8 +7161,8 @@ const ArticlePage = ({ navigate, articleId }) => {
                 transition={{ duration: 0.7 }}
                 className="w-full mb-32 pt-16 border-t border-white/[0.06]"
               >
-                <div className="t-label tracking-[0.4em] opacity-50 mb-12" style={{ color: artColor }}>FAQ</div>
-                <h2 className="t-display font-light mb-12 text-white">Frequently Asked Questions</h2>
+                <div className="t-label tracking-[0.4em] opacity-50 mb-12" style={{ color: artColor }}>{st('journalText', 'faqLabel')}</div>
+                <h2 className="t-display font-light mb-12 text-white">{st('journalText', 'faqTitle')}</h2>
                 <div className="space-y-4 max-w-[68ch]">
                   {article.pageFaqs.map((faq, i) => (
                     <details key={faq.id || i} className="group border-b border-white/10 py-6 relative z-10 pointer-events-auto">
@@ -7239,7 +7217,7 @@ const ArticlePage = ({ navigate, articleId }) => {
                     }} 
                     className="mx-auto"
                   >
-                    {article.title.toLowerCase().includes('personal branding and thought leadership') ? "View Case Study" : BRAND_DISCOVERY_CTA}
+                    {article.title.toLowerCase().includes('personal branding and thought leadership') ? "View Case Study" : DISCOVERY_CTA()}
                   </PremiumButton>
                 )}
               </motion.div>
@@ -7302,8 +7280,8 @@ const LeafletMap = () => {
         const markerHtml = `<div style="background-color:${palette.primary}; width:16px; height:16px; border-radius:50%; border:3px solid ${palette.bgDeep}; box-shadow: 0 0 15px ${palette.primary};"></div>`;
         const customIcon = window.L.divIcon({ className: 'custom-pin', html: markerHtml, iconSize: [16, 16], iconAnchor: [8, 8] });
 
-        const localMarker = window.L.marker([28.5494, 77.2517], { icon: customIcon }).bindPopup('<b>Global Address</b><br><span>Chiranjiv Tower, Nehru Place</span>');
-        const regMarker = window.L.marker([23.0366, 72.5122], { icon: customIcon }).bindPopup('<b>Registered Address</b><br><span>Pushp Van Apartment, Ahmedabad</span>');
+        const localMarker = window.L.marker([28.5494, 77.2517], { icon: customIcon }).bindPopup('<b>' + st('contactText', 'globalAddressLabel') + '</b><br><span>' + st('contactText', 'globalMapPin') + '</span>');
+        const regMarker = window.L.marker([23.0366, 72.5122], { icon: customIcon }).bindPopup('<b>' + st('contactText', 'registeredAddressLabel') + '</b><br><span>' + st('contactText', 'registeredMapPin') + '</span>');
 
         const group = window.L.featureGroup([localMarker, regMarker]).addTo(map);
         map.fitBounds(group.getBounds(), { padding: [50, 50], maxZoom: 6 });
@@ -7488,7 +7466,7 @@ const ContactPage = ({ navigate }) => {
               {status === 'error' && <div className="p-4 bg-red-500/10 border border-red-500/20 text-red-400 rounded-[12px] t-body">{finalSettings.forms?.errorMessage || "Failed to send message. Please try again."}</div>}
 
               <PremiumButton type="submit" disabled={isSubmitting} className="w-full">
-                {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending...</> : (finalSettings.forms?.submitButtonText || 'Send Message')}
+                {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {st('contactText', 'sending')}</> : (finalSettings.forms?.submitButtonText || 'Send Message')}
               </PremiumButton>
             </form>
           </div>
@@ -7498,7 +7476,7 @@ const ContactPage = ({ navigate }) => {
               <h3 className="t-display font-light mb-4 text-white font-primary">{finalSettings.forms?.scopeTitle || 'I need help defining the scope.'}</h3>
               <p className="t-body text-white/70 mb-8 max-w-sm">{finalSettings.forms?.scopeText || 'Use our strategic tool to map your exact deliverables before the first call.'}</p>
             </div>
-            <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="w-full font-secondary mt-auto">{BRAND_BLUEPRINT_CTA}</PremiumButton>
+            <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="w-full font-secondary mt-auto">{BLUEPRINT_CTA()}</PremiumButton>
           </div>
         </FadeUp>
 
@@ -7508,13 +7486,13 @@ const ContactPage = ({ navigate }) => {
             <h3 className="t-display font-light mb-8">{finalSettings.forms?.directContactSectionTitle || 'Direct Contact'}</h3>
             <div className="space-y-6 font-secondary">
               <div className="flex items-start gap-4 group">
-                <a href="mailto:namaste@purplebluehouse.com" className="mt-1 w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors cursor-pointer">
+                <a href={'mailto:' + st('footerText', 'email')} className="mt-1 w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors cursor-pointer">
                   <Mail className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
                 </a>
                 <div>
-                  <p className="t-body text-white/40 uppercase tracking-widest mb-1">Email</p>
-                  <a href="mailto:namaste@purplebluehouse.com" className="t-body text-white hover:text-white/80 transition-colors cursor-pointer break-all">
-                    namaste@purplebluehouse.com
+                  <p className="t-body text-white/40 uppercase tracking-widest mb-1">{st('contactText', 'emailLabel')}</p>
+                  <a href={'mailto:' + st('footerText', 'email')} className="t-body text-white hover:text-white/80 transition-colors cursor-pointer break-all">
+                    {st('footerText', 'email')}
                   </a>
                 </div>
               </div>
@@ -7523,7 +7501,7 @@ const ContactPage = ({ navigate }) => {
                   <Phone className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
                 </a>
                 <div>
-                  <p className="t-body text-white/40 uppercase tracking-widest mb-1">Phone</p>
+                  <p className="t-body text-white/40 uppercase tracking-widest mb-1">{st('contactText', 'phoneLabel')}</p>
                   <a href={`https://wa.me/${(SITE_SETTINGS?.contactPhone || '+91 75671 18899').replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="t-body text-white hover:text-white/80 transition-colors cursor-pointer">
                     {SITE_SETTINGS?.contactPhone || '+91 75671 18899'}
                   </a>
@@ -7532,14 +7510,14 @@ const ContactPage = ({ navigate }) => {
               <div className="flex items-start gap-4">
                 <div className="mt-1 w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0"><MapPin className="w-4 h-4 text-white/70" /></div>
                 <div>
-                  <p className="t-body text-white/40 uppercase tracking-widest mb-1">Global Address</p>
+                  <p className="t-body text-white/40 uppercase tracking-widest mb-1">{st('contactText', 'globalAddressLabel')}</p>
                   <p className="t-body text-white leading-relaxed whitespace-pre-wrap">{SITE_SETTINGS?.localAddress || 'Chiranjiv Tower, 43, Nehru Place, New Delhi, Delhi 110019'}</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
                 <div className="mt-1 w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0"><MapPin className="w-4 h-4 text-white/70" /></div>
                 <div>
-                  <p className="t-body text-white/40 uppercase tracking-widest mb-1">Registered Address</p>
+                  <p className="t-body text-white/40 uppercase tracking-widest mb-1">{st('contactText', 'registeredAddressLabel')}</p>
                   <p className="t-body text-white leading-relaxed whitespace-pre-wrap">{SITE_SETTINGS?.registeredAddress || 'B-302, Pushp Van Apartment, Off Judges Bungalow Road, Ahmedabad 380054 Gujarat'}</p>
                 </div>
               </div>
@@ -7552,12 +7530,12 @@ const ContactPage = ({ navigate }) => {
 
         {/* Section 5: What Happens Next */}
         <div className="mb-24 w-full">
-          <FadeUp><h3 className="t-display font-light mb-12 text-center">What happens next?</h3></FadeUp>
+          <FadeUp><h3 className="t-display font-light mb-12 text-center">{st('contactText', 'nextTitle')}</h3></FadeUp>
           <StaggerGroup className="grid md:grid-cols-3 gap-6 w-full">
             {[
-              { num: "01", title: "Review", desc: "Our strategy team reviews your message or Scope Blueprint within 24 hours.", icon: <CheckSquare /> },
-              { num: "02", title: "Alignment Call", desc: "We schedule a 30-minute discovery session to ensure mutual fit and understanding.", icon: <Phone /> },
-              { num: "03", title: "Custom Proposal", desc: "You receive a detailed roadmap, timeline, and resource allocation plan.", icon: <FileText /> }
+              { num: "01", title: st('contactText', 'step1Title'), desc: st('contactText', 'step1Text'), icon: <CheckSquare /> },
+              { num: "02", title: st('contactText', 'step2Title'), desc: st('contactText', 'step2Text'), icon: <Phone /> },
+              { num: "03", title: st('contactText', 'step3Title'), desc: st('contactText', 'step3Text'), icon: <FileText /> }
             ].map((step, idx) => (
               <StaggerItem key={idx}>
                 <div className="border border-white/5 bg-white/[0.02] rounded-[16px] p-8 text-center relative overflow-hidden group h-full w-full">
@@ -7573,7 +7551,7 @@ const ContactPage = ({ navigate }) => {
 
         {/* Section 6: FAQ */}
         <div className="w-full border-t border-white/10 pt-16">
-          <FadeUp><h3 className="t-display font-light mb-8 text-center">Frequently Asked Questions</h3></FadeUp>
+          <FadeUp><h3 className="t-display font-light mb-8 text-center">{st('contactText', 'faqTitle')}</h3></FadeUp>
           <div className="w-full max-w-4xl mx-auto px-4">
             {FAQS.map((faq, i) => (
               <details key={faq.id || i} className="group border-b border-white/10 py-6 relative z-10 pointer-events-auto">
@@ -7683,7 +7661,7 @@ const AdminDashboard = ({ navigate }) => {
 
 
 const Footer = ({ navigate }) => {
-  const { SITE_SETTINGS } = useContext(GlobalContext);
+  const { SITE_SETTINGS, ROUTES_INFO } = useContext(GlobalContext);
   return (
     <footer className="border-t border-white/5 pt-20 pb-12 px-[3%] relative z-10 w-full text-left overflow-hidden" style={{ backgroundColor: 'var(--dynamic-bg, #010836)' }}>
       {/* Decorative geometric shapes — Flat illustration accent */}
@@ -7697,23 +7675,23 @@ const Footer = ({ navigate }) => {
           <div className="md:col-span-2 flex flex-col items-start pr-8">
             <div className="font-primary flex items-center gap-3 t-body font-medium tracking-wide mb-6 cursor-pointer" onClick={() => navigate('home')}>
               <img src="https://static.wixstatic.com/media/32f09f_d2e483f6417246ba946ed54bbb518bb8~mv2.png" alt="PurpleBlue House" className="h-8 w-auto object-contain shrink-0" />
-              {SITE_SETTINGS?.title || "PurpleBlue House"}
+              {st('menuText', 'brandName')}
             </div>
             <p className="t-body text-white/40 mb-6 max-w-sm">{SITE_SETTINGS?.footerTagline || SITE_SETTINGS?.description || "A premium brand, storytelling, and communication studio that understands your brand problem before you even speak to them."}</p>
             <div className="flex gap-4 mb-6">
-              <a href={SITE_SETTINGS?.socialLinks?.linkedin || "https://www.linkedin.com/company/purpleblue-house"} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-all">
+              <a href={st('footerText', 'linkedin')} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-all">
                 <LinkedInOriginal className="w-6 h-6" />
               </a>
-              <a href={SITE_SETTINGS?.socialLinks?.instagram || "https://www.instagram.com/purpleblue.house/?hl=en"} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-all">
+              <a href={st('footerText', 'instagram')} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-all">
                 <InstagramOriginal className="w-6 h-6" />
               </a>
-              <a href="mailto:namaste@purplebluehouse.com" className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-all">
+              <a href={'mailto:' + st('footerText', 'email')} className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-all">
                 <EmailOriginal className="w-6 h-6" />
               </a>
               <a href={SITE_SETTINGS?.contactPhone ? `https://wa.me/${SITE_SETTINGS.contactPhone.replace(/\D/g, '')}` : "https://wa.me/917567118899"} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-all">
                 <WhatsAppOriginal className="w-6 h-6" />
               </a>
-              <a href="https://x.com/PurpleBlueHouse" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-all">
+              <a href={st('footerText', 'x')} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-all">
                 <XOriginal className="w-6 h-6" />
               </a>
             </div>
@@ -7723,32 +7701,32 @@ const Footer = ({ navigate }) => {
             <div className="flex flex-col space-y-4 text-white/40 t-body font-light">
               <a href={navigationHref('home')} onClick={followLink(() => navigate('home'))} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navHome || 'Home'}</a>
               <a href={navigationHref('about')} onClick={followLink(() => navigate('about'))} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navAbout || 'About Us'}</a>
-              <a href={navigationHref('method')} onClick={followLink(() => navigate('method'))} className="hover:text-white transition-colors text-left">The PBH Method</a>
-              <a href={navigationHref('story')} onClick={followLink(() => navigate('story'))} className="hover:text-white transition-colors text-left">Our Story</a>
-              <a href={navigationHref('team')} onClick={followLink(() => navigate('team'))} className="hover:text-white transition-colors text-left">The Team</a>
+              <a href={navigationHref('method')} onClick={followLink(() => navigate('method'))} className="hover:text-white transition-colors text-left">{st('menuText', 'aboutCard2Title')}</a>
+              <a href={navigationHref('story')} onClick={followLink(() => navigate('story'))} className="hover:text-white transition-colors text-left">{st('menuText', 'aboutCard3Title')}</a>
+              <a href={navigationHref('team')} onClick={followLink(() => navigate('team'))} className="hover:text-white transition-colors text-left">{st('menuText', 'aboutCard4Title')}</a>
               <a href={navigationHref('journal')} onClick={followLink(() => navigate('journal'))} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navJournal || 'The Journal'}</a>
             </div>
           </div>
           <div className="flex flex-col items-start font-secondary md:col-span-1">
             <h4 className="text-white/80 font-medium mb-6 t-body">{SITE_SETTINGS?.navigation?.footerServicesLabel || 'Services'}</h4>
             <div className="flex flex-col space-y-4 text-white/40 t-body font-light">
-              <a href={navigationHref('services')} onClick={followLink(() => navigate('services'))} className="hover:text-white transition-colors text-left">Overview</a>
-              <a href={navigationHref('service-detail/bb')} onClick={followLink(() => navigate('service-detail/bb'))} className="hover:text-white transition-colors text-left">Brand Boulevard</a>
-              <a href={navigationHref('service-detail/sas')} onClick={followLink(() => navigate('service-detail/sas'))} className="hover:text-white transition-colors text-left">SciArt Saga</a>
-              <a href={navigationHref('service-detail/stc')} onClick={followLink(() => navigate('service-detail/stc'))} className="hover:text-white transition-colors text-left">Storytelling Corner</a>
+              <a href={navigationHref('services')} onClick={followLink(() => navigate('services'))} className="hover:text-white transition-colors text-left">{st('footerText', 'servicesOverview')}</a>
+              <a href={navigationHref('service-detail/bb')} onClick={followLink(() => navigate('service-detail/bb'))} className="hover:text-white transition-colors text-left">{ROUTES_INFO?.['BB']?.title || 'Brand Boulevard'}</a>
+              <a href={navigationHref('service-detail/sas')} onClick={followLink(() => navigate('service-detail/sas'))} className="hover:text-white transition-colors text-left">{ROUTES_INFO?.['SAS']?.title || 'SciArt Saga'}</a>
+              <a href={navigationHref('service-detail/stc')} onClick={followLink(() => navigate('service-detail/stc'))} className="hover:text-white transition-colors text-left">{ROUTES_INFO?.['STC']?.title || 'Storytelling Corner'}</a>
             </div>
           </div>
           <div className="flex flex-col items-start font-secondary md:col-span-1">
             <h4 className="text-white/80 font-medium mb-6 t-body">{SITE_SETTINGS?.navigation?.footerConnectLabel || 'Connect'}</h4>
             <div className="flex flex-col space-y-4 text-white/40 t-body font-light">
               <a href={navigationHref('contact')} onClick={followLink(() => navigate('contact'))} className="hover:text-white transition-colors text-left">{SITE_SETTINGS?.navigation?.navContact || 'Contact Us'}</a>
-              <a href={navigationHref('build-my-brand-blueprint')} onClick={followLink(() => navigate('build-my-brand-blueprint'))} className="hover:text-white transition-colors text-left whitespace-nowrap">{BRAND_BLUEPRINT_CTA}</a>
+              <a href={navigationHref('build-my-brand-blueprint')} onClick={followLink(() => navigate('build-my-brand-blueprint'))} className="hover:text-white transition-colors text-left whitespace-nowrap">{BLUEPRINT_CTA()}</a>
             </div>
           </div>
         </div>
         <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 t-body sm:t-body font-medium text-white/30 uppercase tracking-widest gap-4 font-secondary w-full">
           <p>{SITE_SETTINGS?.footerCopyright || `© ${new Date().getFullYear()} PurpleBlue House. All rights reserved.`}</p>
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-3"><a href="/privacy-policy" onClick={e => { e.preventDefault(); navigate('privacy-policy'); }} className="hover:text-white">Privacy Policy</a><a href="/cookie-policy" onClick={e => { e.preventDefault(); navigate('cookie-policy'); }} className="hover:text-white">Cookie Policy</a><button type="button" className="hover:text-white uppercase" onClick={openCookieSettings}>Cookie Settings</button><a href="/terms" className="hover:text-white" onClick={e => { e.preventDefault(); navigate('terms'); }}>{SITE_SETTINGS?.navigation?.footerTerms || 'Terms'}</a></div>
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-3"><a href="/privacy-policy" onClick={e => { e.preventDefault(); navigate('privacy-policy'); }} className="hover:text-white">{SITE_SETTINGS?.navigation?.footerPrivacyPolicy || st('footerText', 'privacy')}</a><a href="/cookie-policy" onClick={e => { e.preventDefault(); navigate('cookie-policy'); }} className="hover:text-white">{st('footerText', 'cookiePolicy')}</a><button type="button" className="hover:text-white uppercase" onClick={openCookieSettings}>{st('footerText', 'cookieSettings')}</button><a href="/terms" className="hover:text-white" onClick={e => { e.preventDefault(); navigate('terms'); }}>{SITE_SETTINGS?.navigation?.footerTerms || 'Terms'}</a></div>
         </div>
       </div>
     </footer>
@@ -7929,6 +7907,7 @@ export default function App() {
       footerCTA: "Experience the method yourself."
     }
   ), [sanitySettings]);
+  setSiteTextSource(finalSettings);
   useEditableUiCopy(finalSettings?.uiCopy);
 
   // Union lineItems by id rather than letting Sanity's array wholesale-replace
@@ -7956,12 +7935,11 @@ export default function App() {
           sortedAcc[key] = {
             ...ROUTES_INFO[key],
             ...r,
-            // Force the static core identifiers so Sanity data doesn't accidentally overwrite them
-            // if a document is duplicated or has bad data in the CMS.
-            title: ROUTES_INFO[key].title,
-            desc: ROUTES_INFO[key].desc,
-            bestFor: ROUTES_INFO[key].bestFor,
-            expandedDesc: ROUTES_INFO[key].expandedDesc,
+            // Texts come from Sanity ("Services" → the service); an empty field keeps the built-in text.
+            title: r.title?.trim() || ROUTES_INFO[key].title,
+            desc: r.desc?.trim() || ROUTES_INFO[key].desc,
+            bestFor: r.bestFor?.trim() || ROUTES_INFO[key].bestFor,
+            expandedDesc: r.expandedDesc?.trim() || ROUTES_INFO[key].expandedDesc,
             type: ROUTES_INFO[key].type,
             lineItems: mergeRouteLineItems(ROUTES_INFO[key].lineItems, r.lineItems),
             icon: r.iconName === 'Fingerprint' ? <Fingerprint className="w-6 h-6" /> :
@@ -8164,6 +8142,7 @@ export default function App() {
 
   return (
     <GlobalContext.Provider value={globalData}>
+    <SiteTextContext.Provider value={finalSettings}>
       <div className="min-h-screen text-[#F4F4F5] w-full selection:text-white font-secondary" style={{ backgroundColor: palette.bgDeep, scrollBehavior: 'smooth', '--tw-selection-color': palette.primary + '4D' }}>
         <CookieBanner />
         <GlobalFilmGrain />
@@ -8205,6 +8184,7 @@ export default function App() {
           {activeServiceModal && <ServiceModal routeId={activeServiceModal} onClose={() => setActiveServiceModal(null)} navigate={navigate} />}
         </AnimatePresence>
       </div>
+    </SiteTextContext.Provider>
     </GlobalContext.Provider>
   );
 }

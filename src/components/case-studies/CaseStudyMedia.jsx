@@ -3,6 +3,7 @@ import { isWixImage, wixImageUrl } from '../../lib/wixImage';
 import { motion } from 'framer-motion';
 import { useConsent, openCookieSettings, isExternalMedia } from '../../lib/cookieConsent';
 import { useAutoPlayInView } from '../../lib/useAutoPlayInView';
+import { useSiteText } from '../../lib/siteText';
 
 const RESPONSIVE_WIDTHS = [640, 960, 1280, 1600, 2048, 2560];
 
@@ -160,6 +161,7 @@ const CaseStudyMedia = ({
 }) => {
   const videoRef = useRef(null);
   const { media: allowExternalMedia } = useConsent();
+  const tx = useSiteText();
   // PERF: only play case-study videos while they're near/in view — mirrors
   // the fix already applied in PreVideoMedia/CaseStudyVideoHero for the same
   // "autoplay kept running while scrolled far out of view" issue.
@@ -182,7 +184,7 @@ const CaseStudyMedia = ({
 
   const isEmbed = isIframeEmbedUrl(url);
   if (isExternalMedia(url) && !allowExternalMedia) {
-    return <div className={className} style={{ minHeight: 100, display: 'grid', placeItems: 'center', background: '#252333', padding: 16 }}><button type="button" onClick={openCookieSettings} className="rounded-lg border border-white/40 px-4 py-2 text-white">Enable external media in Cookie Settings</button></div>;
+    return <div className={className} style={{ minHeight: 100, display: 'grid', placeItems: 'center', background: '#252333', padding: 16 }}><button type="button" onClick={openCookieSettings} className="rounded-lg border border-white/40 px-4 py-2 text-white">{tx('caseStudyText', 'enableExternalMedia')}</button></div>;
   }
 
   if (isEmbed) {

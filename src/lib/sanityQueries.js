@@ -1,3 +1,4 @@
+import { SITE_TEXT } from './siteTextRegistry.js';
 export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, coalesce(workPageOrder, order, 999999), _createdAt) {
   _id,
   _createdAt,
@@ -63,6 +64,8 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
   },
   challengeHeading,
   solutionHeading,
+  strategyHeading,
+  executionHeading,
   deliverablesHeading,
   overviewHeading,
   carouselTitle,
@@ -222,7 +225,7 @@ export const GET_PROBLEM_DATA = `*[_type == "problemData" ] | order(order asc) {
 
 export const GET_QUIZ_QUESTIONS = `*[_type == "quizQuestion" ] { id, title, options, multiSelect }`;
 
-export const GET_ROUTES_INFO = `*[_type == "routeInfo" ] { id, title, desc, iconName, type, bestFor, lineItems }`;
+export const GET_ROUTES_INFO = `*[_type == "routeInfo" ] { id, title, desc, iconName, type, bestFor, expandedDesc, lineItems }`;
 
 export const GET_DELIVERABLES = `*[_type == "deliverable" ] { id, lineItem, name, interdependence }`;
 
@@ -252,6 +255,7 @@ export const GET_SITE_SETTINGS = `*[_type == "siteSettings" ][0] {
     "image": image.asset->url
   },
   homeViewCaseStudyLabel, homeStoryTitle, homeStoryButton,
+  ${Object.keys(SITE_TEXT).join(', ')},
   "homeStoryGallery": homeStoryGallery[defined(asset)] { "src": asset->url, alt },
   workPageHeader, workPageSubtext, methodPageHeader, methodPageSubtext, teamPageHeader, teamPageSubtext,
   coreValuesHeader, ourJourneyHeader, frameworkHeader, timelineHeader, readFullCaseStudyLabel,

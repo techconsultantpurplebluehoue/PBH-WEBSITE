@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useSiteText } from '../lib/siteText';
+import { LegalBodyText } from './CookiePolicy';
 
 const palette = {
   bgDeep: '#010d54',
@@ -9,6 +11,8 @@ const palette = {
 const cardClass = "border border-white/10 rounded-[20px] p-8 md:p-10 bg-white/[0.03] backdrop-blur-sm";
 
 const TermsPage = ({ navigate }) => {
+  const tx = useSiteText();
+  const bodyOverride = tx('legalText', 'termsBody');
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -17,15 +21,20 @@ const TermsPage = ({ navigate }) => {
     <div className="min-h-screen text-[#F4F4F5] pt-24 pb-32 px-[3%] w-full flex justify-center" style={{ backgroundColor: palette.bgDeep }}>
       <div className="w-full max-w-4xl text-left">
         <button onClick={() => navigate('home')} className="pointer-events-auto flex items-center w-fit gap-2 t-body backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white mb-12 group">
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Back to Home
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {tx('legalText', 'termsBack')}
         </button>
         
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-          <h1 className="t-display font-light mb-6 tracking-tight">Website Terms and Conditions</h1>
-          <p className="t-body text-white/50 mb-12 border-b border-white/10 pb-8">Last Updated: 31st July 2026</p>
+          <h1 className="t-display font-light mb-6 tracking-tight">{tx('legalText', 'termsTitle')}</h1>
+          <p className="t-body text-white/50 mb-12 border-b border-white/10 pb-8">{tx('legalText', 'termsLastUpdated')}</p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.1 }} className="space-y-6 t-body text-white/70 leading-relaxed font-secondary">
+          {bodyOverride.trim() ? (
+            <div className={cardClass}>
+              <LegalBodyText text={bodyOverride} headingClassName="text-xl font-bold text-white mb-5 mt-8 first:mt-0 tracking-wide font-primary" paragraphClassName="mb-3" listClassName="list-disc pl-6 space-y-2 mb-3" />
+            </div>
+          ) : (<>
           {/* Intro paragraphs card */}
           <div className={cardClass}>
             <p className="mb-4">
@@ -197,8 +206,10 @@ const TermsPage = ({ navigate }) => {
             <p><span className="font-semibold text-white">16.7. Headings:</span> Section headings are for convenience only and do not affect interpretation.</p>
           </div>
 
+          </>)}
+
           <div className="mt-16 pt-8 border-t border-white/10 text-white/50 text-sm">
-            © PurpleBlue House. All rights reserved.
+            {tx('legalText', 'termsCopyright')}
           </div>
         </motion.div>
       </div>

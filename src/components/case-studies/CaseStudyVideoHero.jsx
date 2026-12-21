@@ -6,6 +6,7 @@ import CaseStudyMedia from './CaseStudyMedia';
 import { useConsent, isExternalMedia } from '../../lib/cookieConsent';
 import { getEmbedThumbnailUrl, getSafeEmbedUrl } from '../../lib/videoUtils';
 import { useAutoPlayInView } from '../../lib/useAutoPlayInView';
+import { t, useSiteText } from '../../lib/siteText';
 
 // PERF: the small circular preview video keeps looping even after the user
 // scrolls far past it — only play it while it's near/in the viewport.
@@ -96,16 +97,16 @@ export const getExternalVideoInfo = (video) => {
     }
   }
 
-  let label = 'Watch Video';
-  let platform = 'External Link';
+  let label = t('caseStudyText', 'watchExternal');
+  let platform = t('caseStudyText', 'externalLinkName');
   if (isInstagram) {
-    label = 'Watch Reel on Instagram';
+    label = t('caseStudyText', 'watchInstagram');
     platform = 'Instagram';
   } else if (isYouTube) {
-    label = 'Watch on YouTube';
+    label = t('caseStudyText', 'watchYouTube');
     platform = 'YouTube';
   } else if (isVimeo) {
-    label = 'Watch on Vimeo';
+    label = t('caseStudyText', 'watchVimeo');
     platform = 'Vimeo';
   }
 
@@ -138,6 +139,7 @@ const setGlobalMuted = (muted) => {
 /** Refokus-style scroll-driven zoom reveal for video with sound support. */
 const ZoomRevealVideo = ({ video, theme, backdropText, backgroundColor }) => {
   const { media: allowExternalMedia } = useConsent();
+  const tx = useSiteText();
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const [hasStartedPlaying, setHasStartedPlaying] = useState(false);
@@ -495,7 +497,7 @@ const ZoomRevealVideo = ({ video, theme, backdropText, backgroundColor }) => {
               transition={{ duration: 0.3 }}
               onClick={toggleSound}
               className="absolute top-6 right-6 md:top-8 md:right-8 z-30 pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-full bg-black/65 hover:bg-black/90 backdrop-blur-xl border border-white/25 text-white font-secondary text-xs md:text-sm font-medium shadow-[0_8px_32px_rgba(0,0,0,0.6)] transition-all hover:scale-105 active:scale-95 group cursor-pointer"
-              title={isMuted ? 'Click to turn sound on' : 'Click to mute sound'}
+              title={isMuted ? tx('caseStudyText', 'soundOnTooltip') : tx('caseStudyText', 'muteTooltip')}
             >
               {isMuted ? (
                 <>
@@ -504,12 +506,12 @@ const ZoomRevealVideo = ({ video, theme, backdropText, backgroundColor }) => {
                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400"></span>
                   </span>
                   <VolumeX className="w-4 h-4 text-amber-400 group-hover:text-amber-300 transition-colors" />
-                  <span className="text-white/95 group-hover:text-white font-medium">Click for Sound</span>
+                  <span className="text-white/95 group-hover:text-white font-medium">{tx('caseStudyText', 'clickForSound')}</span>
                 </>
               ) : (
                 <>
                   <Volume2 className="w-4 h-4 text-teal-400 group-hover:text-teal-300 transition-colors animate-pulse" />
-                  <span className="text-white/95 group-hover:text-white font-medium">Sound On</span>
+                  <span className="text-white/95 group-hover:text-white font-medium">{tx('caseStudyText', 'soundOn')}</span>
                 </>
               )}
             </motion.button>
@@ -523,7 +525,7 @@ const ZoomRevealVideo = ({ video, theme, backdropText, backgroundColor }) => {
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
               className="absolute top-6 right-6 md:top-8 md:right-8 z-30 pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-full bg-black/65 hover:bg-black/90 backdrop-blur-xl border border-white/25 text-white font-secondary text-xs md:text-sm font-medium shadow-[0_8px_32px_rgba(0,0,0,0.6)] transition-all hover:scale-105 active:scale-95 group cursor-pointer"
-              title={`Open on ${externalInfo.platform}`}
+              title={`${tx('caseStudyText', 'openOn')} ${externalInfo.platform}`}
             >
               <span className="text-white/95 group-hover:text-white font-medium">{externalInfo.platform}</span>
               <ExternalLink className="w-3.5 h-3.5 text-white/70 group-hover:text-white transition-colors" />
@@ -560,7 +562,7 @@ const ZoomRevealVideo = ({ video, theme, backdropText, backgroundColor }) => {
                       type="button"
                       onClick={togglePlay}
                       className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
-                      title={isPlaying ? 'Pause' : 'Play'}
+                      title={isPlaying ? tx('caseStudyText', 'pause') : tx('caseStudyText', 'play')}
                     >
                       {isPlaying ? (
                         <Pause className="w-4 h-4 fill-white" />
@@ -572,10 +574,10 @@ const ZoomRevealVideo = ({ video, theme, backdropText, backgroundColor }) => {
                       type="button"
                       onClick={toggleSound}
                       className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition-colors cursor-pointer"
-                      title={isMuted ? 'Unmute' : 'Mute'}
+                      title={isMuted ? tx('caseStudyText', 'unmute') : tx('caseStudyText', 'mute')}
                     >
                       {isMuted ? <VolumeX className="w-3.5 h-3.5 text-amber-300" /> : <Volume2 className="w-3.5 h-3.5 text-teal-300" />}
-                      <span>{isMuted ? 'Muted' : 'Sound On'}</span>
+                      <span>{isMuted ? tx('caseStudyText', 'muted') : tx('caseStudyText', 'soundOn')}</span>
                     </button>
                     <span className="text-xs text-white/70 font-mono select-none">
                       {formatTime(currentTime)} / {formatTime(duration)}
@@ -591,7 +593,7 @@ const ZoomRevealVideo = ({ video, theme, backdropText, backgroundColor }) => {
                       type="button"
                       onClick={toggleFullscreen}
                       className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
-                      title="Fullscreen"
+                      title={tx('caseStudyText', 'fullscreen')}
                     >
                       {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
                     </button>
@@ -620,7 +622,7 @@ const ZoomRevealVideo = ({ video, theme, backdropText, backgroundColor }) => {
               <Play className="w-8 h-8 md:w-10 md:h-10 text-white translate-x-0.5" fill="currentColor" />
             </div>
             <h3 className="text-white text-xl md:text-3xl font-primary font-semibold tracking-tight text-center px-4 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]" style={theme?.titleColor ? { color: theme.titleColor } : undefined}>
-              {video.videoTitle || 'Watch Video'}
+              {video.videoTitle || tx('caseStudyText', 'videoTitle')}
             </h3>
             {video.videoSubtitle && (
               <p className="text-white/70 text-sm md:text-base mt-2 max-w-md text-center px-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
@@ -690,6 +692,7 @@ const KantiPrefaceBackdrop = ({ backgroundColor, reduced, theme }) => (
 );
 
 const CaseStudyVideoHero = ({ videoHero, fallbackName = 'Case Study', allVideos = [], theme, isCreatorsConnect = false }) => {
+  const tx = useSiteText();
   const {
     backgroundColor = '#010836',
     backgroundText,
@@ -750,8 +753,8 @@ const CaseStudyVideoHero = ({ videoHero, fallbackName = 'Case Study', allVideos 
       
       if (duplicateIndex !== -1) {
         const existing = heroVideos[duplicateIndex];
-        const hasDefaultTitle = !existing.videoTitle || existing.videoTitle === 'Watch Video';
-        const hasDefaultSubtitle = !existing.videoSubtitle || existing.videoSubtitle === 'Experience the story in motion.';
+        const hasDefaultTitle = !existing.videoTitle || existing.videoTitle === tx('caseStudyText', 'videoTitle');
+        const hasDefaultSubtitle = !existing.videoSubtitle || existing.videoSubtitle === tx('caseStudyText', 'videoSubtitle');
         heroVideos[duplicateIndex] = {
           ...existing,
           videoTitle: hasDefaultTitle ? (v.videoTitle || existing.videoTitle) : existing.videoTitle,

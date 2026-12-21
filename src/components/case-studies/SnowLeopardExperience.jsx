@@ -12,6 +12,7 @@ import CaseStudySectorPill from './CaseStudySectorPill';
 import PreVideoMedia from './PreVideoMedia';
 import CaseStudyPortfolioReturn from './CaseStudyPortfolioReturn';
 import { GlobalContext } from '../../App';
+import { useSiteText } from '../../lib/siteText';
 
 const useIsMobile = () => {
   const [isMobile, setIsMobile] = React.useState(false);
@@ -642,6 +643,7 @@ const VideoLinkTile = ({ link, index }) => {
   const [tileWidth, setTileWidth] = useState(0);
   const isInstagram = /instagram\.com/i.test(link);
   const { media: allowExternalMedia } = useConsent();
+  const tx = useSiteText();
 
   useEffect(() => {
     const node = tileRef.current;
@@ -662,7 +664,7 @@ const VideoLinkTile = ({ link, index }) => {
   if (!allowExternalMedia) {
     return (
       <div ref={tileRef} className="relative w-full overflow-hidden bg-[#252333] flex items-center justify-center p-4" style={{ aspectRatio: isInstagram ? '9 / 16' : '16 / 9' }}>
-        <button type="button" onClick={openCookieSettings} className="rounded-lg border border-white/40 px-4 py-2 text-white text-sm text-center">Enable external media in Cookie Settings</button>
+        <button type="button" onClick={openCookieSettings} className="rounded-lg border border-white/40 px-4 py-2 text-white text-sm text-center">{tx('caseStudyText', 'enableExternalMedia')}</button>
       </div>
     );
   }
@@ -712,6 +714,7 @@ const VideoLinkTile = ({ link, index }) => {
 
 const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, containImages = false, accentColor = '#be185d', isCreatorsConnect = false, sections = [], titleColor = null }) => {
   const isMobile = useIsMobile();
+  const tx = useSiteText();
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -724,10 +727,10 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
 
   console.log("TEXT_BLOCKS_DEBUG", content);
   const defaultTextBlocks = [
-    { key: 'overview', label: content?.aboutLabel || "Overview", text: content?.about || content?.overview },
-    { key: 'challenge', label: content?.problemLabel || "The Challenge", text: content?.problem || content?.challenge },
-    { key: 'strategy', label: content?.solution1Label || "Strategy", text: content?.solution1 || content?.solution },
-    { key: 'execution', label: content?.solution2Label || "Execution", text: content?.solution2 || content?.impact }
+    { key: 'overview', label: content?.aboutLabel || tx('caseStudyText', 'overviewLabel'), text: content?.about || content?.overview },
+    { key: 'challenge', label: content?.problemLabel || tx('caseStudyText', 'challengeLabel'), text: content?.problem || content?.challenge },
+    { key: 'strategy', label: content?.solution1Label || tx('caseStudyText', 'strategyLabel'), text: content?.solution1 || content?.solution },
+    { key: 'execution', label: content?.solution2Label || tx('caseStudyText', 'executionLabel'), text: content?.solution2 || content?.impact }
   ];
   // Paragraphs named in the Sanity order come first, in that order; any that are
   // not named keep their standard position after them. No order = no change.
@@ -744,13 +747,13 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
   if (Array.isArray(content?.sections)) {
     content.sections.forEach((s, idx) => {
       if (s && (s.text || s.body)) {
-        rawTextBlocks.push({ label: s.label || s.title || `Chapter ${idx + 1}`, text: s.text || s.body });
+        rawTextBlocks.push({ label: s.label || s.title || `${tx('caseStudyText', 'chapterLabel')} ${idx + 1}`, text: s.text || s.body });
       }
     });
   } else if (Array.isArray(content?.chapters)) {
     content.chapters.forEach((ch, idx) => {
       if (ch && (ch.text || ch.l || ch.t)) {
-        rawTextBlocks.push({ label: ch.label || ch.title || `Chapter ${idx + 1}`, text: ch.text || ch.l || ch.t });
+        rawTextBlocks.push({ label: ch.label || ch.title || `${tx('caseStudyText', 'chapterLabel')} ${idx + 1}`, text: ch.text || ch.l || ch.t });
       }
     });
   }
@@ -1211,6 +1214,7 @@ const UniversalCaseStudyLayout = ({ images = [], title, subtext, content, contai
 // --- BENTO DASHBOARD LAYOUT ---
 const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
   const { SITE_SETTINGS } = React.useContext(GlobalContext) || {};
+  const tx = useSiteText();
   const isCreatorsConnect = (project?.client || '').toLowerCase().includes('creators connect');
   const isObserverResearch = (project?.client || '').toLowerCase().includes('observer research') || (project?.client || '').toLowerCase().includes('orf');
   const useOrfLayout = isObserverResearch;
@@ -1301,13 +1305,13 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
   ));
 
   const content = {
-    aboutLabel: asOptionalText(project.overviewHeading) || "Overview",
+    aboutLabel: asOptionalText(project.overviewHeading) || tx('caseStudyText', 'overviewLabel'),
     about: asOptionalText(project.overview),
-    problemLabel: asOptionalText(project.challengeHeading) || "The Challenge",
+    problemLabel: asOptionalText(project.challengeHeading) || tx('caseStudyText', 'challengeLabel'),
     problem: asOptionalText(project.fullStory?.challenge) || asOptionalText(project.challenge),
-    solution1Label: asOptionalText(project.strategyHeading) || "Strategy",
+    solution1Label: asOptionalText(project.strategyHeading) || tx('caseStudyText', 'strategyLabel'),
     solution1: asOptionalText(project.fullStory?.strategy) || asOptionalText(project.solution),
-    solution2Label: asOptionalText(project.executionHeading) || "Execution",
+    solution2Label: asOptionalText(project.executionHeading) || tx('caseStudyText', 'executionLabel'),
     solution2: asOptionalText(project.fullStory?.execution),
     // Optional paragraph order chosen in Sanity. Empty = the standard order.
     order: Array.isArray(project.paragraphOrder) ? project.paragraphOrder : []
@@ -1351,7 +1355,7 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
       {/* top-36 gives clearance under the header when it wraps to two lines on narrow phones (<440px); min-[440px] restores the original offset once the header is single-line */}
       <div className="fixed top-36 min-[440px]:top-28 left-8 z-50 flex items-center gap-3">
         <button onClick={() => navigate('work')} className="pointer-events-auto flex items-center gap-2 text-[17px] md:text-[22px] backdrop-blur-md bg-white/5 px-4 py-2 rounded-full border border-white/10 transition-all hover:bg-white/10 font-secondary text-white/60 hover:text-white group">
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> <span className="hidden md:inline">Back</span>
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> <span className="hidden md:inline">{tx('caseStudyText', 'backButton')}</span>
         </button>
       </div>
 
@@ -1420,7 +1424,7 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
             style={titleStyle}
             className="mb-6 max-w-[1200px] font-primary t-display font-medium leading-[0.9] tracking-tight text-white drop-shadow-[0_24px_60px_rgba(0,0,0,0.35)]"
           >
-            {typeof project?.client === 'string' ? project.client.trim() : (project?.title || 'Case Study')}
+            {typeof project?.client === 'string' ? project.client.trim() : (project?.title || tx('caseStudyText', 'caseStudyFallback'))}
           </motion.h1>
           {/* About text is now handled perfectly inside UniversalCaseStudyLayout! */}
         </div>
@@ -1484,9 +1488,9 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
           const mainVideoData = hasVideoHero ? project.videoHero : {
             enabled: true,
             backgroundColor: 'transparent',
-            backgroundText: project.client || 'Case Study',
-            videoTitle: allVideos[0]?.videoTitle || 'Watch Video',
-            videoSubtitle: allVideos[0]?.videoSubtitle || 'Experience the story in motion.',
+            backgroundText: project.client || tx('caseStudyText', 'caseStudyFallback'),
+            videoTitle: allVideos[0]?.videoTitle || tx('caseStudyText', 'videoTitle'),
+            videoSubtitle: allVideos[0]?.videoSubtitle || tx('caseStudyText', 'videoSubtitle'),
             embedUrl: allVideos[0]?.videoUrl,
             uploadedVideoUrl: allVideos[0]?.videoFileUrl,
             thumbnailUrl: allVideos[0]?.thumbnailUrl

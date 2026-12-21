@@ -430,6 +430,18 @@ export default defineType({
       ],
     }),
     defineField({
+      name: 'strategyHeading',
+      title: 'Strategy Heading',
+      type: 'string',
+      description: 'Label above the first solution paragraph. Leave blank for "Strategy".'
+    }),
+    defineField({
+      name: 'executionHeading',
+      title: 'Execution Heading',
+      type: 'string',
+      description: 'Label above the second solution paragraph. Leave blank for "Execution".'
+    }),
+    defineField({
       name: 'solutionHeading',
       // Not shown anywhere on the website. Hidden from the form; stored content is kept.
       hidden: true,

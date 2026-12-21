@@ -57,9 +57,13 @@ export default defineType({
       type: 'object',
       description: 'Display labels for the commencement-date dropdown. These control only the visible text — the underlying stored value is unchanged.',
       fields: [
-        defineField({ name: 'commencementOption3Month', title: 'Option Label — 3 Months', type: 'string' }),
-        defineField({ name: 'commencementOption6Month', title: 'Option Label — 6 Months', type: 'string' }),
-        defineField({ name: 'commencementOption1Year', title: 'Option Label — 1 Year', type: 'string' }),
+        defineField({ name: 'commencementOption1', title: 'Start option 1', description: 'Today: Immediately', type: 'string' }),
+        defineField({ name: 'commencementOption2', title: 'Start option 2', description: 'Today: In 1-2 Months', type: 'string' }),
+        defineField({ name: 'commencementOption3', title: 'Start option 3', description: 'Today: In 3-6 Months', type: 'string' }),
+        defineField({ name: 'commencementOption4', title: 'Start option 4', description: 'Today: Still Exploring', type: 'string' }),
+        defineField({ hidden: true, /* not used by the website */ name: 'commencementOption3Month', title: 'Option Label — 3 Months', type: 'string' }),
+        defineField({ hidden: true, /* not used by the website */ name: 'commencementOption6Month', title: 'Option Label — 6 Months', type: 'string' }),
+        defineField({ hidden: true, /* not used by the website */ name: 'commencementOption1Year', title: 'Option Label — 1 Year', type: 'string' }),
       ],
     }),
     defineField({

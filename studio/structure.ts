@@ -58,7 +58,7 @@ export const structure: StructureResolver = (S, context) => {
           S,
           context,
         }),
-        settings('caseStudies', 'Case study page labels'),
+        settings('caseStudies', 'Case study page labels & buttons'),
       ]),
 
       folder('services', 'Services', [
@@ -100,7 +100,7 @@ export const structure: StructureResolver = (S, context) => {
 
       folder('blueprint', 'Build My Brand Blueprint', [
         list('brandScopeBuilder', 'Blueprint tool text'),
-        settings('assessment', 'Assessment text'),
+        settings('assessment', 'Assessment & Blueprint labels'),
         list('quizQuestion', 'Quiz questions'),
         list('deliverable', 'Deliverables'),
       ]),
@@ -108,9 +108,13 @@ export const structure: StructureResolver = (S, context) => {
       S.divider(),
 
       folder('whole-site', 'Whole site', [
-        settings('navigation', 'Menu & misc'),
+        settings('navigation', 'Menu, logo & "Page not found"'),
+        settings('buttons', 'Buttons used on many pages'),
+        settings('footer', 'Footer, contact details & Contact page'),
         settings('forms', 'Forms & pop-ups'),
-        settings('copy', 'Global UI copy'),
+        settings('cookies', 'Cookie banner'),
+        settings('legal', 'Privacy, Cookie & Terms pages'),
+        settings('copy', 'Advanced: find & replace any text'),
       ]),
 
     ])
