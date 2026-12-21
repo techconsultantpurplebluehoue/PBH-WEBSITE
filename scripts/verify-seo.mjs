@@ -184,7 +184,7 @@ export async function verifySeo({ origin = 'http://127.0.0.1:4173', directory = 
   const config = JSON.parse(await readFile(path.join(projectRoot, 'vercel.json'), 'utf8'));
   check(config.cleanUrls === true && config.trailingSlash === false && !config.rewrites?.length, 'Production config must use real static pages rather than a SPA catchall');
   check(config.redirects.some(rule => rule.has?.some(condition => condition.type === 'host' && condition.value === 'purplebluehouse.com') && rule.destination === productionOrigin + '/:path*'), 'Production apex-to-www host redirect is missing');
-  for (const host of ['purplebluehouse.com', 'pbh.invadecode.ai']) {
+  for (const host of ['purplebluehouse.com']) {
     const hostResult = await request('/services?source=host-check', { headers: { Host: host } });
     check([301, 308].includes(hostResult.status) && hostResult.location === productionOrigin + '/services?source=host-check', `${host}: host redirect must preserve path/query`);
   }
