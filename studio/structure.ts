@@ -39,10 +39,14 @@ export const structure: StructureResolver = (S, context) => {
   return S.list()
     .title('Website')
     .items([
+      // Same order as the sections on the home page.
       folder('home', 'Home', [
-        settings('home', 'Home page text'),
-        list('problemData', 'Problems section'),
-        settings('clients', 'Our Partners logos'),
+        settings('homeTop', '1. Top boxes (headline & projects)'),
+        settings('homeWork', '2. Selected Work cards'),
+        list('problemData', '3. Problems section'),
+        settings('clients', '4. Our Partners logos'),
+        settings('homeStory', '5. Our Story photos'),
+        settings('home', 'Other home page text'),
       ]),
 
       folder('work', 'Work', [

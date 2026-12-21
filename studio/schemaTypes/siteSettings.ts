@@ -73,7 +73,10 @@ export default defineType({
   },
   groups: [
     // Same order as the website's own menu.
-    { name: 'home', title: 'Home' },
+    { name: 'homeTop', title: 'Home: top boxes' },
+    { name: 'homeWork', title: 'Home: Selected Work' },
+    { name: 'homeStory', title: 'Home: Our Story photos' },
+    { name: 'home', title: 'Home: other text' },
     { name: 'clients', title: 'Our Partners logos' },
     { name: 'work', title: 'Work' },
     { name: 'caseStudies', title: 'Case Study Labels' },
@@ -90,13 +93,110 @@ export default defineType({
     { name: 'copy', title: 'Global UI Copy' },
   ],
   fields: [
-    // ── HOME PAGE ──
-    defineField({ name: 'homeHeroTitle', title: 'Hero Title', type: 'string', group: 'home' }),
-    defineField({ name: 'homeHeroSubtitle', title: 'Hero Subtitle', type: 'text', group: 'home' }),
-    defineField({ name: 'homeExploreButton', title: 'Explore Button', type: 'string', group: 'home' }),
-    defineField({ name: 'marqueeText', title: 'Marquee Text', type: 'string', group: 'home' }),
+    // ── HOME PAGE: TOP BOXES (hero bento) ──
+    defineField({
+      name: 'homeHero',
+      title: 'Top of the home page (the 8 boxes)',
+      description:
+        'Everything in the boxes at the very top of the home page. Leave any field empty to keep what the website shows today.',
+      type: 'object',
+      group: 'homeTop',
+      options: { collapsible: false },
+      fieldsets: [
+        { name: 'headline', title: 'Big purple box (top left)', options: { collapsible: false } },
+        { name: 'small', title: 'Small boxes', options: { collapsible: false } },
+      ],
+      fields: [
+        defineField({ name: 'eyebrow', title: 'Small badge above the headline', description: 'Today: STRATEGY · STORY · SYSTEMS', type: 'string', fieldset: 'headline' }),
+        defineField({ name: 'line1', title: 'Headline line 1', description: 'Today: Breakthroughs', type: 'string', fieldset: 'headline', validation: (Rule) => Rule.max(22).warning('Long lines make the headline smaller.') }),
+        defineField({ name: 'line2', title: 'Headline line 2', description: 'Today: happen when we', type: 'string', fieldset: 'headline', validation: (Rule) => Rule.max(22).warning('Long lines make the headline smaller.') }),
+        defineField({ name: 'line3', title: 'Headline line 3 (shown in italics)', description: 'Today: move as one.', type: 'string', fieldset: 'headline', validation: (Rule) => Rule.max(22).warning('Long lines make the headline smaller.') }),
+        defineField({
+          name: 'projects',
+          title: 'Project boxes (4)',
+          description:
+            'In order: 1 = large box top right · 2 = large box bottom left · 3 = middle box (above "Explore Our Work") · 4 = box bottom right. Drag to reorder. Clicking a box opens the chosen case study.',
+          type: 'array',
+          validation: (Rule) => Rule.max(4).error('There are exactly 4 project boxes.'),
+          of: [
+            {
+              type: 'object',
+              name: 'heroProject',
+              title: 'Project box',
+              fields: [
+                defineField({ name: 'caseStudy', title: 'Case study', description: 'The case study this box opens.', type: 'reference', to: [{ type: 'caseStudy' }], validation: (Rule) => Rule.required() }),
+                defineField({ name: 'title', title: 'Title on the box (optional)', description: 'Leave empty to use the case study\'s client name.', type: 'string' }),
+                defineField({ name: 'image', title: 'Picture (desktop)', description: 'Landscape picture. Leave empty to keep the current one.', type: 'image', options: { hotspot: true } }),
+                defineField({ name: 'mobileImage', title: 'Picture (mobile, optional)', description: 'Used on phones. Leave empty to use the desktop picture.', type: 'image', options: { hotspot: true } }),
+              ],
+              preview: {
+                select: { title: 'title', client: 'caseStudy.client', media: 'image' },
+                prepare: ({ title, client, media }: any) => ({ title: title || client || 'Choose a case study', media }),
+              },
+            },
+          ],
+        }),
+        defineField({ name: 'exploreLabel', title: '"Explore Our Work" box text', description: 'Today: Explore Our Work', type: 'string', fieldset: 'small' }),
+        defineField({ name: 'routesLabel', title: 'Number box label', description: 'Today: BRAND ROUTES. The number counts the services automatically.', type: 'string', fieldset: 'small' }),
+        defineField({ name: 'sciArtLabel', title: '"Sci + Art" box text', description: 'Today: Sci + Art', type: 'string', fieldset: 'small' }),
+      ],
+    }),
+
+    // ── HOME PAGE: SELECTED WORK ──
+    defineField({
+      name: 'homeSelectedWork',
+      title: 'Selected Work cards',
+      description:
+        'The case study cards in the "Selected Work" section, in order (3 per row). Drag to reorder. Leave the list empty to keep the cards shown today.',
+      type: 'array',
+      group: 'homeWork',
+      of: [
+        {
+          type: 'object',
+          name: 'selectedWorkCard',
+          title: 'Card',
+          fields: [
+            defineField({ name: 'caseStudy', title: 'Case study', type: 'reference', to: [{ type: 'caseStudy' }], validation: (Rule) => Rule.required() }),
+            defineField({ name: 'title', title: 'Title on the card (optional)', description: 'Leave empty to use the case study\'s client name.', type: 'string' }),
+            defineField({ name: 'image', title: 'Picture', description: 'Shape 4:3 (e.g. 1600 × 1200). Leave empty to use the case study\'s own picture.', type: 'image', options: { hotspot: true } }),
+          ],
+          preview: {
+            select: { title: 'title', client: 'caseStudy.client', media: 'image' },
+            prepare: ({ title, client, media }: any) => ({ title: title || client || 'Choose a case study', media }),
+          },
+        },
+      ],
+    }),
+    defineField({ name: 'homeViewCaseStudyLabel', title: 'Card button text', description: 'Today: View Case Study', type: 'string', group: 'homeWork' }),
+
+    // ── HOME PAGE: OUR STORY PHOTOS ──
+    defineField({ name: 'homeStoryTitle', title: 'Section title', description: 'Today: Our Story', type: 'string', group: 'homeStory' }),
+    defineField({ name: 'homeStoryButton', title: 'Link text (top right)', description: 'Today: Our Story', type: 'string', group: 'homeStory' }),
+    defineField({
+      name: 'homeStoryGallery',
+      title: 'Photos (7)',
+      description:
+        'The photo collage. Layout, in order: top row = 1 (left), 2 (wide, middle), 3 (right); bottom row = 7 (left), 4, 5, 6. Drag to reorder. Any place you leave empty keeps today\'s photo.',
+      type: 'array',
+      group: 'homeStory',
+      validation: (Rule) => Rule.max(7).error('The collage has 7 places.'),
+      options: { layout: 'grid' },
+      of: [
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [defineField({ name: 'alt', title: 'Short description (for accessibility)', type: 'string' })],
+        },
+      ],
+    }),
+
+    // ── HOME PAGE: OTHER ──
+    defineField({ name: 'homeHeroTitle', hidden: true, /* old hero; not shown on the website. See "Home: top boxes". */ title: 'Hero Title (old)', type: 'string', group: 'home' }),
+    defineField({ name: 'homeHeroSubtitle', hidden: true, /* not shown on the website */ title: 'Hero Subtitle (old)', type: 'text', group: 'home' }),
+    defineField({ name: 'homeExploreButton', hidden: true, /* moved to homeHero.exploreLabel; still used as fallback */ title: 'Explore Button', type: 'string', group: 'home' }),
+    defineField({ name: 'marqueeText', hidden: true, /* not shown on the website */ title: 'Marquee Text', type: 'string', group: 'home' }),
     defineField({ name: 'assessmentButton', hidden: true, /* not used by the website; stored content kept */ title: 'Assessment Button', type: 'string', group: 'home' }),
-    defineField({ name: 'homeSection3Subtitle', title: 'Section 3 Subtitle (Old vs New Way)', type: 'text', group: 'home' }),
+    defineField({ name: 'homeSection3Subtitle', hidden: true, /* not shown on the website */ title: 'Section 3 Subtitle (Old vs New Way)', type: 'text', group: 'home' }),
     defineField({
       name: 'homePage',
       title: 'Home Page — Section Copy & Labels',
@@ -105,17 +205,17 @@ export default defineType({
       description: 'All remaining editable text on the home page. Leave a field blank to use the built-in default.',
       options: { collapsible: true, collapsed: false },
       fields: [
-        defineField({ name: 'heroEyebrow', title: 'Hero — Eyebrow Badge', type: 'string' }),
+        defineField({ name: 'heroEyebrow', hidden: true, /* moved to homeHero.eyebrow; still used as fallback */ title: 'Hero — Eyebrow Badge', type: 'string' }),
         defineField({ name: 'problemTitle', title: 'Problem Section — Title', type: 'string' }),
         defineField({ name: 'problemTitleItalic', title: 'Problem Section — Title (italic part)', type: 'string' }),
         defineField({ name: 'problemBody', title: 'Problem Section — Body', type: 'text' }),
-        defineField({ name: 'modelTitle', title: 'New Model Section — Title', type: 'string' }),
-        defineField({ name: 'modelTitleItalic', title: 'New Model Section — Title (italic part)', type: 'string' }),
-        defineField({ name: 'oldWayLabel', title: 'Old Way — Label', type: 'string' }),
-        defineField({ name: 'pbhWayLabel', title: 'PBH Way — Label', type: 'string' }),
+        defineField({ name: 'modelTitle', hidden: true, /* section not on the website */ title: 'New Model Section — Title', type: 'string' }),
+        defineField({ name: 'modelTitleItalic', hidden: true, /* section not on the website */ title: 'New Model Section — Title (italic part)', type: 'string' }),
+        defineField({ name: 'oldWayLabel', hidden: true, /* section not on the website */ title: 'Old Way — Label', type: 'string' }),
+        defineField({ name: 'pbhWayLabel', hidden: true, /* section not on the website */ title: 'PBH Way — Label', type: 'string' }),
         defineField({ name: 'exploreRouteLabel', title: 'Service Card — Button Label', type: 'string' }),
-        defineField({ name: 'howItWorksTitle', title: 'How It Works — Title', type: 'string' }),
-        defineField({ name: 'howItWorksTitleItalic', title: 'How It Works — Title (italic part)', type: 'string' }),
+        defineField({ name: 'howItWorksTitle', hidden: true, /* section not on the website */ title: 'How It Works — Title', type: 'string' }),
+        defineField({ name: 'howItWorksTitleItalic', hidden: true, /* section not on the website */ title: 'How It Works — Title (italic part)', type: 'string' }),
         defineField({ name: 'selectedWorkTitle', title: 'Selected Work — Title', type: 'string' }),
         defineField({ name: 'selectedWorkTitleItalic', title: 'Selected Work — Title (italic part)', type: 'string' }),
         defineField({ name: 'selectedWorkCta', title: 'Selected Work — Link Label', type: 'string' }),
@@ -125,7 +225,8 @@ export default defineType({
         defineField({ name: 'finalCtaEyebrow', title: 'Final CTA — Eyebrow', type: 'string' }),
         defineField({ name: 'finalCtaTitle', title: 'Final CTA — Title', type: 'string' }),
         defineField({ name: 'finalCtaTitleItalic', title: 'Final CTA — Title (italic part)', type: 'string' }),
-        defineField({ name: 'finalCtaButton', title: 'Final CTA — Button', type: 'string' }),
+        defineField({ name: 'finalCtaButton', title: 'Final CTA — Button', description: 'Today: Begin Brand Discovery', type: 'string' }),
+        defineField({ name: 'partnersTitle', title: 'Our Partners — Heading', description: 'Today: Our Partners', type: 'string' }),
       ],
     }),
     defineField({ name: 'backToHomeLabel', title: 'Back-to-Home Button Label (all pages)', type: 'string', group: 'footer' }),

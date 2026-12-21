@@ -8,6 +8,10 @@ export const isWixImage = (url) => typeof url === 'string' && WIX_MEDIA.test(url
 
 export const wixImageUrl = (url, width = 1600, quality = 85) => {
   if (typeof url !== 'string') return url;
+  // Pictures uploaded in Sanity: ask its image CDN for the right size and a modern format.
+  if (/^https:\/\/cdn\.sanity\.io\/images\//i.test(url) && !url.includes('?') && !/\.(svg|gif)$/i.test(url)) {
+    return `${url}?w=${Math.max(1, Math.round(width))}&q=${quality}&auto=format&fit=max`;
+  }
   const match = url.match(WIX_MEDIA);
   if (!match) return url;
   const file = match[1];

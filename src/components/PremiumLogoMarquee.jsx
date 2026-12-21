@@ -409,7 +409,7 @@ const Logo = memo(({ logo, i, reduce, navigate, isClone = false }) => {
   );
 });
 
-const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hiddenLogos = [] }) => {
+const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hiddenLogos = [], title }) => {
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const setWidth = useRef(0);
@@ -533,7 +533,7 @@ const PremiumLogoMarquee = ({ navigate, caseStudies = [], clientLogos = [], hidd
         transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
       >
         <h2 className="t-display text-white/90 mb-4">
-          Our Partners
+          {title || 'Our Partners'}
         </h2>
       </motion.div>
 

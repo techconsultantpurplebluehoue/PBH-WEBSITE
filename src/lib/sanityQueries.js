@@ -235,6 +235,24 @@ export const GET_SITE_SETTINGS = `*[_type == "siteSettings" ][0] {
   },
   contactEmail, contactPhone, contactAddress, localAddress, registeredAddress,
   homeExploreButton, servicesExploreButton, assessmentButton, allProjectsButton, homeSection3Subtitle, homePage, backToHomeLabel,
+  "homeHero": homeHero {
+    eyebrow, line1, line2, line3, exploreLabel, routesLabel, sciArtLabel,
+    "projects": projects[defined(caseStudy)] {
+      title,
+      "caseStudyId": caseStudy->id,
+      "client": caseStudy->client,
+      "image": image.asset->url,
+      "mobileImage": mobileImage.asset->url
+    }
+  },
+  "homeSelectedWork": homeSelectedWork[defined(caseStudy)] {
+    title,
+    "caseStudyId": caseStudy->id,
+    "client": caseStudy->client,
+    "image": image.asset->url
+  },
+  homeViewCaseStudyLabel, homeStoryTitle, homeStoryButton,
+  "homeStoryGallery": homeStoryGallery[defined(asset)] { "src": asset->url, alt },
   workPageHeader, workPageSubtext, methodPageHeader, methodPageSubtext, teamPageHeader, teamPageSubtext,
   coreValuesHeader, ourJourneyHeader, frameworkHeader, timelineHeader, readFullCaseStudyLabel,
   aboutPage,

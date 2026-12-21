@@ -4575,36 +4575,63 @@ const HomePage = ({ navigate }) => {
     {src:'/creators-connect-bookmark-1450x4330.webp',alt:'PurpleBlue House event brand collateral'}
   ];
   const visibleStoryGallery = ["https://static.wixstatic.com/media/548938_43a2fabb0c2d43c08906aa7fd2034465~mv2.jpg","https://static.wixstatic.com/media/548938_87d00552db614dd090b34759460a1356~mv2.jpg","https://static.wixstatic.com/media/548938_9dba690af6684e309b14694bb9ce1cfd~mv2.jpg","https://static.wixstatic.com/media/548938_f5533488358f420b994ac552edcaabc3~mv2.jpg","https://static.wixstatic.com/media/548938_93412e4a0ee4480eab962cc27442a824~mv2.jpg","https://static.wixstatic.com/media/548938_4691f5fa23924db9903f88f2d61aa4f4~mv2.jpg","https://static.wixstatic.com/media/548938_339118d40f7c40cc90b3d409f22919dc~mv2.jpg"].map((src,index)=>({src,alt:'PurpleBlue House story image '+(index+1)}));
-  const selectedWorkArtwork = ["https://static.wixstatic.com/media/548938_1bd2320527bf459ebdd3bafc559670e4~mv2.png","https://static.wixstatic.com/media/548938_8844b9a8872f4b94bb091c5142bb969f~mv2.png","https://static.wixstatic.com/media/548938_006930a320084281959ef2ebed7d96b8~mv2.png","https://static.wixstatic.com/media/548938_abc7be6a630548299d12a032d5488bc7~mv2.png","https://static.wixstatic.com/media/548938_f66e2cd495084ede94a60f4866e2fcc3~mv2.png","https://static.wixstatic.com/media/548938_56e270fead2c4aaf87b3d987daeb10ef~mv2.png"];
-  const heroProjects = [
-    { name:'The Purple Stori Ice Creams', id:'the-purple-stori-ice-creams', fallback:'https://static.wixstatic.com/media/32f09f_075a9f91e6064746bf9f928ac934a255~mv2.png?q=80&w=1600', artwork:'https://static.wixstatic.com/media/548938_03a1f01a7e004beda8be4d836739d187~mv2.png' },
-    { name:'Earthy Souls', id:'earthy-souls', fallback:'https://cdn.sanity.io/images/5nzj8z3i/production/9a5a42fdcc91c97e0550125a6f4dd266511e1cc8-1661x938.heif?fm=webp&w=1600', artwork:'https://static.wixstatic.com/media/548938_fe91f69475104818a1756e75edcb88c7~mv2.png' },
-    { name:'Firefox and LilFox', id:'firefox-and-lilfox', fallback:new URL('./assets/firefox/ecosystem.png',import.meta.url).href, artwork:'https://static.wixstatic.com/media/548938_c5aed805f8264dd19f173415003cd053~mv2.png' },
-    { name:'Creators Connect', id:'creators-connect', fallback:'/creators-connect-stage-enhanced-4240x2384.jpg', artwork:'https://static.wixstatic.com/media/548938_a155abe426b540e987ba337831d5d43b~mv2.png' }
+  const SELECTED_WORK_DEFAULTS = [
+    {client:'Snow Leopard Trust',id:'snow-leopard-trust'},
+    {client:'Arise Ventures',id:'arise-ventures'},
+    {client:'Fermentech Labs',id:'fermentech-labs'},
+    {client:'HALE',id:'hale'},
+    {client:'Observer Research Foundation',id:'observer-research-foundation'},
+    {client:'IIT Delhi (CEPoRA)',id:'iit-delhi-cepora'}
   ];
+  const selectedWorkArtwork = ["https://static.wixstatic.com/media/548938_1bd2320527bf459ebdd3bafc559670e4~mv2.png","https://static.wixstatic.com/media/548938_8844b9a8872f4b94bb091c5142bb969f~mv2.png","https://static.wixstatic.com/media/548938_006930a320084281959ef2ebed7d96b8~mv2.png","https://static.wixstatic.com/media/548938_abc7be6a630548299d12a032d5488bc7~mv2.png","https://static.wixstatic.com/media/548938_f66e2cd495084ede94a60f4866e2fcc3~mv2.png","https://static.wixstatic.com/media/548938_56e270fead2c4aaf87b3d987daeb10ef~mv2.png"];
+  // Top boxes: Sanity "Home: top boxes" (siteSettings.homeHero). Any box or field
+  // left empty there keeps the built-in default below.
+  const cmsHero = SITE_SETTINGS?.homeHero || {};
+  const HERO_PROJECT_DEFAULTS = [
+    { name:'The Purple Stori Ice Creams', id:'the-purple-stori-ice-creams', fallback:'https://static.wixstatic.com/media/32f09f_075a9f91e6064746bf9f928ac934a255~mv2.png?q=80&w=1600', artwork:'https://static.wixstatic.com/media/548938_03a1f01a7e004beda8be4d836739d187~mv2.png', mobile:'https://static.wixstatic.com/media/548938_3704c503dd35417a9f1c861992c05f31~mv2.png' },
+    { name:'Earthy Souls', id:'earthy-souls', fallback:'https://cdn.sanity.io/images/5nzj8z3i/production/9a5a42fdcc91c97e0550125a6f4dd266511e1cc8-1661x938.heif?fm=webp&w=1600', artwork:'https://static.wixstatic.com/media/548938_fe91f69475104818a1756e75edcb88c7~mv2.png', mobile:'https://static.wixstatic.com/media/548938_d0d17652b1214b7eab4eaff6f3a05f5e~mv2.png' },
+    { name:'Firefox and LilFox', id:'firefox-and-lilfox', fallback:new URL('./assets/firefox/ecosystem.png',import.meta.url).href, artwork:'https://static.wixstatic.com/media/548938_c5aed805f8264dd19f173415003cd053~mv2.png', mobile:'https://static.wixstatic.com/media/548938_546e8c2543764b4d9c256d6b6d3c8da7~mv2.png' },
+    { name:'Creators Connect', id:'creators-connect', fallback:'/creators-connect-stage-enhanced-4240x2384.jpg', artwork:'https://static.wixstatic.com/media/548938_a155abe426b540e987ba337831d5d43b~mv2.png', mobile:'https://static.wixstatic.com/media/548938_7a06cdefab184a35ad20bd524df21966~mv2.png' }
+  ];
+  const heroProjects = HERO_PROJECT_DEFAULTS.map((def, i) => {
+    const c = Array.isArray(cmsHero.projects) ? cmsHero.projects[i] : null;
+    if (!c?.caseStudyId) return def;
+    // Same case study as the default box: keep its artwork unless a new picture was uploaded.
+    const same = c.caseStudyId === def.id;
+    return { name: c.client || def.name, titleOverride: c.title, id: c.caseStudyId, fallback: same ? def.fallback : null, artwork: c.image || (same ? def.artwork : null), mobile: c.mobileImage || c.image || (same ? def.mobile : null) };
+  });
+  // Selected Work: Sanity "Home: Selected Work" (siteSettings.homeSelectedWork); empty = built-in six.
+  const cmsSelected = (SITE_SETTINGS?.homeSelectedWork || []).filter(c => c?.caseStudyId);
+  const selectedWorkCards = cmsSelected.length
+    ? cmsSelected.map(c => {
+        const d = SELECTED_WORK_DEFAULTS.findIndex(x => x.id === c.caseStudyId);
+        return { client: c.client, id: c.caseStudyId, title: c.title, image: c.image || (d >= 0 ? selectedWorkArtwork[d] : null) };
+      })
+    : SELECTED_WORK_DEFAULTS.map((d, i) => ({ ...d, image: selectedWorkArtwork[i] }));
+  // Our Story collage: Sanity "Home: Our Story photos"; any of the 7 places left empty keeps today's photo.
+  const cmsStory = (SITE_SETTINGS?.homeStoryGallery || []).filter(p => p?.src);
+  const storyPhotos = visibleStoryGallery.map((def, i) => cmsStory[i] ? { src: cmsStory[i].src, alt: cmsStory[i].alt || def.alt } : def);
+  const heroLines = [cmsHero.line1 || 'Breakthroughs', cmsHero.line2 || 'happen when we', cmsHero.line3 || 'move as one.'];
+  // Widest line in em (Space Grotesk ≈ .57em per character); the headline is sized so it always fits its box.
+  const heroLineEm = Math.max(8.15, ...heroLines.map(line => line.length * 0.585));
   const renderBentoProject = (index, extraClass = '') => {
     const project = heroProjects[index];
     const cs = CASE_STUDIES.find(item => item.id === project.id);
-    const projectTitle = cs?.client || project.name;
+    const projectTitle = project.titleOverride || cs?.client || project.name;
     const projectPath = 'work/' + (cs?.id || project.id);
     const media = project.artwork || cs?.bannerVideo || cs?.fullStory?.heroVideo || cs?.bannerImage || cs?.fullStory?.heroImg || cs?.imageUrl || project.fallback;
     const thumbnail = getCaseStudyThumbnailMediaProps(cs || {client:projectTitle});
-    const mobileArtwork = [
-      'https://static.wixstatic.com/media/548938_3704c503dd35417a9f1c861992c05f31~mv2.png',
-      'https://static.wixstatic.com/media/548938_d0d17652b1214b7eab4eaff6f3a05f5e~mv2.png',
-      'https://static.wixstatic.com/media/548938_546e8c2543764b4d9c256d6b6d3c8da7~mv2.png',
-      'https://static.wixstatic.com/media/548938_7a06cdefab184a35ad20bd524df21966~mv2.png',
-    ][index];
+    const mobileArtwork = project.mobile || project.artwork || project.fallback || cs?.bannerImage || cs?.imageUrl;
     return (
       <a key={project.id} href={navigationHref(projectPath)} data-pbh-copy-ignore onClick={followLink(() => navigate(projectPath))}
         aria-label={'View case study: ' + projectTitle}
         className={'pbh-hero-tile group text-left cursor-pointer ' + extraClass}
         style={{backgroundColor:palette.panel}}>
         <div className="absolute inset-0 pointer-events-none hidden md:block">
-          <img src={wixImageUrl(project.artwork || project.fallback, 1600)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
+          {(project.artwork || project.fallback) && <img src={wixImageUrl(project.artwork || project.fallback, 1600)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />}
           <CaseStudyMedia key={typeof media === 'string' ? media : project.name} src={media} alt={projectTitle} className={'absolute inset-0 '+thumbnail.className.replace('object-contain','object-cover').replace(/group-hover:scale-\S+/g,'')} style={project.artwork ? {objectPosition:'center'} : thumbnail.style} sizes="(min-width: 1024px) 45vw, 100vw" priority={index === 0} onError={(event) => { event.currentTarget.style.visibility='hidden'; }} />
         </div>
-        <img src={wixImageUrl(mobileArtwork, 1000)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover md:hidden" decoding="async" onError={event => { event.currentTarget.onerror = null; if (event.currentTarget.src !== (project.artwork || project.fallback)) event.currentTarget.src = project.artwork || project.fallback; }} />
+        {mobileArtwork && <img src={wixImageUrl(mobileArtwork, 1000)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover md:hidden" decoding="async" onError={event => { event.currentTarget.onerror = null; const next = project.artwork || project.fallback; if (next && event.currentTarget.src !== next) event.currentTarget.src = next; }} />}
         <div className="absolute inset-x-0 bottom-0 hidden md:flex items-end justify-between gap-2 px-4 py-4 lg:px-5 bg-gradient-to-t from-black/90 via-black/70 to-transparent">
           <h2 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{projectTitle}</h2>
           <ArrowUpRight aria-hidden="true" className="w-5 h-5 shrink-0 text-white" />
@@ -4629,7 +4656,12 @@ const HomePage = ({ navigate }) => {
           .pbh-hero-row-bottom > .pbh-hero-tile { min-height:302px; }
           .pbh-hero-tile { position:relative; min-width:0; flex:1; overflow:hidden; border-radius:24px; border:1px solid rgba(255,255,255,.1); transition:flex-grow .55s cubic-bezier(.16,1,.3,1),border-color .35s; }
           .pbh-hero-lead { flex:1.05; }
-          @media (min-width:1024px) { .pbh-hero-lead h1 > span { white-space:nowrap; } }
+          @media (min-width:1024px) {
+            .pbh-hero-lead h1 > span { white-space:nowrap; }
+            /* Sized to the lead tile's narrowest (hover) width, so the three lines never clip:
+               narrowest tile = (94vw - 12px) * .41333, minus 4rem padding; widest line is ~7.95em. */
+            .pbh-hero-lead h1 { font-size:max(2.25rem, min(4.5rem, 5vw, calc(((94vw - 12px) * .41333 - 4rem) / var(--pbh-hero-em, 8.15)))); }
+          }
           .pbh-hero-feature { flex:1.2; }
           .pbh-hero-project-wide { flex:1.05; }
           .pbh-hero-tile:focus-visible { outline:2px solid #ffcd00; outline-offset:-4px; }
@@ -4701,9 +4733,9 @@ const HomePage = ({ navigate }) => {
             <div className="pbh-hero-tile pbh-hero-lead flex flex-col justify-center p-6 lg:p-8" style={{background:`linear-gradient(135deg, ${palette.primary}, ${palette.bgDeep})`}}>
               <div className="mb-5 inline-flex w-fit items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5">
                 <span className="h-1.5 w-1.5 rounded-full" style={{backgroundColor:palette.accent}} />
-                <span className="t-label text-white/70">{SITE_SETTINGS?.homePage?.heroEyebrow || "Strategy · Story · Systems"}</span>
+                <span className="t-label text-white/70">{cmsHero.eyebrow || SITE_SETTINGS?.homePage?.heroEyebrow || "Strategy · Story · Systems"}</span>
               </div>
-              <h1 className="t-display font-normal text-white font-primary" style={{fontWeight:400}}><span className="block">Breakthroughs</span><span className="block">happen when we</span><span className="block italic text-white/60">move as one.</span></h1>
+              <h1 className="t-display font-normal text-white font-primary" style={{fontWeight:400,'--pbh-hero-em':heroLineEm}}><span className="block">{heroLines[0]}</span><span className="block">{heroLines[1]}</span><span className="block italic text-white/60">{heroLines[2]}</span></h1>
             </div>
             {renderBentoProject(0, 'pbh-hero-feature')}
           </div>
@@ -4712,7 +4744,7 @@ const HomePage = ({ navigate }) => {
             <div className="pbh-hero-stack pbh-hero-work-stack">
               {renderBentoProject(2)}
               <button type="button" onClick={() => navigate('work')} className="pbh-hero-tile text-left flex items-center justify-between gap-3 p-5 md:p-6" style={{background:`linear-gradient(135deg, ${palette.bgDeep}, ${palette.primary})`}}>
-                <span className="t-body font-primary font-semibold text-white">{SITE_SETTINGS?.homeExploreButton || 'Explore Our Work'}</span>
+                <span className="t-body font-primary font-semibold text-white">{cmsHero.exploreLabel || SITE_SETTINGS?.homeExploreButton || 'Explore Our Work'}</span>
                 <ArrowRight aria-hidden="true" className="w-6 h-6 shrink-0 text-white" />
               </button>
             </div>
@@ -4720,11 +4752,11 @@ const HomePage = ({ navigate }) => {
               <div className="pbh-hero-row">
                 <a href={navigationHref('services')} onClick={followLink(() => navigate('services'))} className="pbh-hero-tile p-4 flex flex-col justify-center cursor-pointer" style={{background:`linear-gradient(135deg, ${palette.bgDeep}, ${palette.primary})`}}>
                   <span className="t-display font-primary text-white">{String(Object.keys(ROUTES_INFO || {}).length).padStart(2,'0')}</span>
-                  <span className="t-label text-white/70">Brand routes</span>
+                  <span className="t-label text-white/70">{cmsHero.routesLabel || 'Brand routes'}</span>
                 </a>
                 <div className="pbh-hero-tile p-4 flex flex-col items-center justify-center gap-3" style={{backgroundColor:palette.secondary}}>
                   <div aria-hidden="true" className="relative flex items-center justify-center w-full h-12"><span className="w-12 h-12 rounded-full" style={{backgroundColor:palette.primary}}/><span className="w-12 h-12 rounded-full -ml-4" style={{backgroundColor:palette.bgDeep}}/></div>
-                  <span className="t-body font-primary font-semibold" style={{color:palette.bgDeep}}>Sci + Art</span>
+                  <span className="t-body font-primary font-semibold" style={{color:palette.bgDeep}}>{cmsHero.sciArtLabel || 'Sci + Art'}</span>
                 </div>
               </div>
               {renderBentoProject(3)}
@@ -4793,33 +4825,28 @@ const HomePage = ({ navigate }) => {
           <PremiumButton variant="ghost" onClick={() => navigate('work')} className="!px-0 !py-0 group" style={{ color: palette.primary }}>{SITE_SETTINGS?.homePage?.selectedWorkCta || "View Archive"} <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" /></PremiumButton>
         </div>
         <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 w-full">
-          {[
-            {client:'Snow Leopard Trust',id:'snow-leopard-trust'},
-            {client:'Arise Ventures',id:'arise-ventures'},
-            {client:'Fermentech Labs',id:'fermentech-labs'},
-            {client:'HALE',id:'hale'},
-            {client:'Observer Research Foundation',id:'observer-research-foundation'},
-            {client:'IIT Delhi (CEPoRA)',id:'iit-delhi-cepora'}
-          ].map((project, i) => {
+          {selectedWorkCards.map((project, i) => {
             // Use the exact same CMS record as the Work archive. The verified
             // title and route are only fallbacks while the archive is loading.
             const cs = CASE_STUDIES.find(item => item.id === project.id) || project;
             const visibleTags = getVisibleCaseStudyTags(cs);
             const projectPath = 'work/' + cs.id;
+            const cardTitle = project.title || cs.client;
+            const cardImage = project.image || cs.bannerImage || cs.imageUrl || cs.fullStory?.heroImg;
             return (
               <HomeHorizontalItem key={project.id}>
-                <a href={navigationHref(projectPath)} onClick={followLink(() => navigate(projectPath))} data-pbh-copy-ignore aria-label={'View case study: ' + cs.client} className="group block relative border border-white/10 rounded-[24px] overflow-hidden cursor-pointer w-full aspect-[4/3] bg-[#0a0a0a] shadow-2xl transition-all duration-700 hover:border-white/30 hover:translate-y-[-4px] focus-visible:ring-2 focus-visible:ring-[#ffcd00]">
+                <a href={navigationHref(projectPath)} onClick={followLink(() => navigate(projectPath))} data-pbh-copy-ignore aria-label={'View case study: ' + cardTitle} className="group block relative border border-white/10 rounded-[24px] overflow-hidden cursor-pointer w-full aspect-[4/3] bg-[#0a0a0a] shadow-2xl transition-all duration-700 hover:border-white/30 hover:translate-y-[-4px] focus-visible:ring-2 focus-visible:ring-[#ffcd00]">
 
                   {/* Background Image */}
                   <div className="absolute inset-0 z-0">
-                    <img src={wixImageUrl(selectedWorkArtwork[i], 1200)} alt={cs.client} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                    {cardImage && <img src={wixImageUrl(cardImage, 1200)} alt={cardTitle} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />}
                   </div>
 
                   {/* Mobile: always-visible title only; desktop: existing hover and keyboard-focus panel. */}
                   <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none">
                     <div className="absolute inset-x-0 bottom-0 transition-transform duration-500 ease-[0.16,1,0.3,1] translate-y-0 md:translate-y-full lg:group-hover:translate-y-0 group-focus-visible:translate-y-0">
                       <div className="bg-gradient-to-t from-black/90 via-black/70 to-transparent backdrop-blur-xl px-4 py-4 lg:px-5 lg:py-4 text-left">
-                        <h3 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{cs.client}</h3>
+                        <h3 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{cardTitle}</h3>
                         {(cs.preview || cs.challenge) && (
                           <p className="t-body font-secondary text-white/60 mb-2 hidden md:line-clamp-1">{cs.preview || cs.challenge}</p>
                         )}
@@ -4833,7 +4860,7 @@ const HomePage = ({ navigate }) => {
                           </div>
                         )}
                         <span className="hidden md:inline-block px-4 py-1.5 rounded-full bg-[#F5C518]/90 text-black t-label font-semibold font-secondary shadow-[0_4px_20px_rgba(245,197,24,0.3)] cursor-pointer">
-                          View Case Study
+                          {SITE_SETTINGS?.homeViewCaseStudyLabel || 'View Case Study'}
                         </span>
                       </div>
                     </div>
@@ -4863,7 +4890,7 @@ const HomePage = ({ navigate }) => {
         </div>
       </section>
 
-      <PremiumLogoMarquee navigate={navigate} caseStudies={CASE_STUDIES} clientLogos={finalSettings.clientLogos} hiddenLogos={finalSettings.hiddenPartnerLogos} />
+      <PremiumLogoMarquee navigate={navigate} caseStudies={CASE_STUDIES} clientLogos={finalSettings.clientLogos} hiddenLogos={finalSettings.hiddenPartnerLogos} title={SITE_SETTINGS?.homePage?.partnersTitle} />
 
       
 
@@ -4900,8 +4927,8 @@ const HomePage = ({ navigate }) => {
 
       <section className="py-32 px-[3%] relative w-full text-left" style={{backgroundColor:palette.bgDeep}}>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-16 gap-6 w-full text-left">
-          <HomeHorizontalReveal><h2 className="t-display">{SITE_SETTINGS?.storyPage?.pageLabel || "Our Story"}</h2></HomeHorizontalReveal>
-          <PremiumButton variant="ghost" onClick={() => navigate('story')} className="!px-0 !py-0 group" style={{color:palette.primary}}>Our Story <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" /></PremiumButton>
+          <HomeHorizontalReveal><h2 className="t-display">{SITE_SETTINGS?.homeStoryTitle || SITE_SETTINGS?.storyPage?.pageLabel || "Our Story"}</h2></HomeHorizontalReveal>
+          <PremiumButton variant="ghost" onClick={() => navigate('story')} className="!px-0 !py-0 group" style={{color:palette.primary}}>{SITE_SETTINGS?.homeStoryButton || 'Our Story'} <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" /></PremiumButton>
         </div>
         <style>{`
           @media (max-width:767px) {
@@ -4922,16 +4949,16 @@ const HomePage = ({ navigate }) => {
           }
         `}</style>
         <div className="pbh-story-bento grid grid-rows-2 gap-2 sm:gap-4 md:gap-6 w-full" style={{gridTemplateColumns:'minmax(0,1fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,1fr)',gridTemplateRows:'repeat(2, minmax(0, 1fr))',aspectRatio:'7 / 4'}}>
-          {visibleStoryGallery.map((item,index) => <div key={item.src} className={['col-start-1 row-start-1','col-start-2 col-span-2 row-start-1','col-start-4 row-start-1','col-start-2 row-start-2','col-start-3 row-start-2','col-start-4 row-start-2','col-start-1 row-start-2'][index] + ' min-w-0 min-h-0 h-full'}>
+          {storyPhotos.map((item,index) => <div key={item.src} className={['col-start-1 row-start-1','col-start-2 col-span-2 row-start-1','col-start-4 row-start-1','col-start-2 row-start-2','col-start-3 row-start-2','col-start-4 row-start-2','col-start-1 row-start-2'][index] + ' min-w-0 min-h-0 h-full'}>
             <div className="group relative w-full h-full rounded-[24px] overflow-visible border border-white/10 transition-transform duration-300 ease-out hover:scale-[1.03] hover:z-20 motion-reduce:transform-none" style={{backgroundColor:palette.panel}}>
               <button type="button" className="block w-full h-full cursor-zoom-in rounded-[24px] overflow-hidden" onClick={() => setStoryGalleryIndex(index)} aria-label={"View " + item.alt}><img src={wixImageUrl(item.src, 1400)} alt={item.alt} loading="lazy" decoding="async" className={'block w-full h-full rounded-[24px] ' + (index === 1 ? 'object-cover object-center' : 'object-cover object-center')} /></button>
             </div>
           </div>)}
         </div>
-        {storyGalleryIndex !== null && visibleStoryGallery[storyGalleryIndex] && (
+        {storyGalleryIndex !== null && storyPhotos[storyGalleryIndex] && (
           <div role="dialog" aria-modal="true" aria-label="Our Story image gallery" className="fixed inset-0 z-[1000] bg-black/90 flex items-center justify-center p-6" onClick={() => setStoryGalleryIndex(null)} onKeyDown={e => {if(e.key === 'Escape') setStoryGalleryIndex(null);}}>
             <button autoFocus type="button" className="absolute top-6 right-6 t-body text-white" onClick={() => setStoryGalleryIndex(null)}>Close ×</button>
-            <img src={wixImageUrl(visibleStoryGallery[storyGalleryIndex].src, 2400)} alt={visibleStoryGallery[storyGalleryIndex].alt} className="max-w-full max-h-[85vh] object-contain" onClick={e => e.stopPropagation()} />
+            <img src={wixImageUrl(storyPhotos[storyGalleryIndex].src, 2400)} alt={storyPhotos[storyGalleryIndex].alt} className="max-w-full max-h-[85vh] object-contain" onClick={e => e.stopPropagation()} />
           </div>
         )}
 
@@ -4943,7 +4970,7 @@ const HomePage = ({ navigate }) => {
         <HomeHorizontalReveal className="relative z-10 w-full flex flex-col items-center">
           <h2 className="t-label mb-6" style={{ color: '#ffffff' }}>{SITE_SETTINGS?.homePage?.finalCtaEyebrow || "Start with clarity."}</h2>
           <h1 className="t-display mb-12">{SITE_SETTINGS?.homePage?.finalCtaTitle || "Build your brand scope"} <br /><AnimatedItalic className="text-white/60">{SITE_SETTINGS?.homePage?.finalCtaTitleItalic || "before the first call."}</AnimatedItalic></h1>
-          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-6 t-body font-medium w-full sm:w-auto">{BRAND_DISCOVERY_CTA}</PremiumButton>
+          <PremiumButton onClick={() => navigate('build-my-brand-blueprint')} className="px-12 py-6 t-body font-medium w-full sm:w-auto">{SITE_SETTINGS?.homePage?.finalCtaButton || BRAND_DISCOVERY_CTA}</PremiumButton>
         </HomeHorizontalReveal>
       </section>
     </motion.div>
