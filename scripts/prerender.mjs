@@ -95,6 +95,8 @@ try {
   browser = await puppeteer.launch(launchOptions);
   for (const route of captureRoutes) {
     const page = await browser.newPage();
+    const startedAt = Date.now();
+    const phase = {};
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
@@ -134,7 +136,10 @@ try {
       if (!request.url().startsWith(origin)) request.abort().catch(() => {});
       else request.continue().catch(() => {});
     });
-    await page.goto(`${origin}${route.path}`, { waitUntil: 'networkidle0', timeout: 45000 });
+    // The bootstrap content is inlined and third-party requests are blocked, so the
+    // page only needs its own scripts; readiness is checked by the content wait below.
+    await page.goto(`${origin}${route.path}`, { waitUntil: 'load', timeout: 45000 });
+    phase.load = Date.now() - startedAt;
     try { await page.waitForFunction(minimumText => {
       const main = document.querySelector('main');
       return document.documentElement.dataset.pbhReady === 'true'
@@ -145,6 +150,7 @@ try {
       const diagnostic = await page.evaluate(() => ({ title: document.title, heading: document.querySelector('main h1')?.textContent, text: document.querySelector('main')?.textContent?.length, ready: document.documentElement.dataset.pbhReady, spinner: Boolean(document.querySelector('main .animate-spin')) }));
       fail(`${route.path} did not render: ${JSON.stringify(diagnostic)}; ${pageErrors.join('; ')}; ${error.message}`);
     }
+    phase.ready = Date.now() - startedAt;
     // Allow reveal effects and counters to settle without repainting the entire
     // document through scrolling. Only this isolated browser sees every section.
     await new Promise(resolve => setTimeout(resolve, 3000));
@@ -180,6 +186,8 @@ try {
       console.log(`[prerender] Snow Leopard Trust: ${(snow?.teamCredits?.members || []).length} published credits verified.`);
     }
     rendered.push({ route, html: result.html, title: result.title, headings: result.headings });
+    phase.total = Date.now() - startedAt;
+    if (phase.total > 15000) console.log(`[prerender] slow ${route.path}: ${JSON.stringify(phase)}`);
     await page.close();
     console.log(`[prerender] ${rendered.length}/${captureRoutes.length} ${route.path}: ${result.textLength} characters, ${result.headings.length} headings`);
   }
