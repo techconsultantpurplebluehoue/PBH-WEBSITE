@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import CaseStudyTeamCredits from './CaseStudyTeamCredits';
 import { motion, useScroll, useTransform, useInView, AnimatePresence, useSpring, useMotionValue, animate, useMotionValueEvent } from 'framer-motion';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import CaseStudyVideoHero, { hasVideoHeroSource } from './CaseStudyVideoHero';
 import { getSafeEmbedUrl } from '../../lib/videoUtils';
 import { useConsent, openCookieSettings } from '../../lib/cookieConsent';
@@ -1296,6 +1296,9 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
   const reachSubtext = asOptionalText(project.reachSubtext) || asOptionalText(project.carouselSubtext);
   const outcomeHeading = asOptionalText(project.outcomeHeading);
   const outcomeText = asOptionalText(project.outcomeText);
+  // Website button above the team credits. CEPoRA links to its site until a link is set in Sanity.
+  const websiteUrl = asOptionalText(project.websiteLink?.url)
+    || (/cepora/i.test(project.client || '') ? 'https://cepora.iitd.ac.in' : '');
   const stats = (project.fullStory?.stats || []).map(getStatContent).filter(Boolean).slice(0, 2);
 
   const pageSections = (Array.isArray(project.pageSections) ? project.pageSections : []).map((section) => (
@@ -1538,6 +1541,20 @@ const SnowLeopardExperience = ({ navigate, project, hexColor }) => {
 
       </div>
 <DynamicBgSetter bg={dynamicBgColor} btnBg={dynamicBtnBg} />
+      {websiteUrl && (
+        <div className="relative z-20 w-full flex justify-center px-4 mt-8 mb-16 md:mb-24">
+          <a
+            href={websiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center justify-center gap-3 min-h-[56px] px-8 md:px-10 py-4 rounded-full font-secondary t-body font-semibold text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            style={{ backgroundColor: dynamicBtnBg }}
+          >
+            {asOptionalText(project.websiteLink?.label) || tx('caseStudyText', 'websiteButton')}
+            <ExternalLink className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
+          </a>
+        </div>
+      )}
 <CaseStudyTeamCredits project={project} bgDeep="transparent" brandColor={dynamicBtnBg} pageBg={themeFromBanner ? dynamicBgColor : undefined} headingColorOverride={chosenTitle} />
       <CaseStudyPortfolioReturn navigate={navigate} SITE_SETTINGS={SITE_SETTINGS} project={project} brandColor={dynamicBtnBg} />
     </div>

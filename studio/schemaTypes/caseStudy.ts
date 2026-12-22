@@ -51,7 +51,7 @@ export default defineType({
     { name: 'gallery', title: '4. Gallery heading (shown above the paragraphs and images)', options: { collapsible: true, collapsed: false } },
     { name: 'storyText', title: 'Work page card text, and older paragraph fields', options: { collapsible: true, collapsed: false } },
     { name: 'videos', title: '7. Videos', options: { collapsible: true, collapsed: false } },
-    { name: 'outcome', title: '8. Outcome', options: { collapsible: true, collapsed: false } },
+    { name: 'outcome', title: '8. Outcome and website button', options: { collapsible: true, collapsed: false } },
     { name: 'seo', title: '11. SEO (Google)', options: { collapsible: true, collapsed: true } },
     { name: 'listing', title: '12. Work page listing & setup', options: { collapsible: true, collapsed: true } },
   ],
@@ -670,6 +670,17 @@ export default defineType({
       title: 'Results',
       type: 'array',
       of: [{type: 'string'}],
+    }),
+    defineField({
+      name: 'websiteLink',
+      fieldset: 'outcome',
+      title: 'Website button (optional)',
+      type: 'object',
+      description: 'A button shown just above the team credits that opens the client\'s website in a new tab. Leave the link empty to hide it.',
+      fields: [
+        defineField({ name: 'label', title: 'Button text', type: 'string', description: 'Today: Check out the website' }),
+        defineField({ name: 'url', title: 'Website link', type: 'url', description: 'For example https://cepora.iitd.ac.in' }),
+      ],
     }),
     defineField({
       name: 'teamCredits',

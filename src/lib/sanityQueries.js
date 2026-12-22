@@ -57,7 +57,7 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
     layout,
     _type == "imageBlock" => { "media": [image { _key, alt, caption, "url": asset->url, "mimeType": asset->mimeType, "extension": asset->extension, "metadata": asset->metadata { "dimensions": dimensions { width, height, aspectRatio } } }] },
     _type == "imagesBlock" => { "media": images[] { _key, alt, caption, "url": asset->url, "mimeType": asset->mimeType, "extension": asset->extension, "metadata": asset->metadata { "dimensions": dimensions { width, height, aspectRatio } } } },
-    _type == "videoBlock" => { "media": [{ _key, alt, "url": coalesce(file.asset->url, link), "mimeType": file.asset->mimeType, "isVideo": true }] },
+    _type == "videoBlock" => { "media": [{ _key, alt, "url": coalesce(file.asset->url, link), "mobileUrl": mobileFile.asset->url, "mimeType": file.asset->mimeType, "isVideo": true }] },
     _type == "videosBlock" => { "media": videos[] { _key, alt, caption, "url": asset->url, "mimeType": asset->mimeType, "extension": asset->extension, "metadata": asset->metadata { "dimensions": dimensions { width, height, aspectRatio } }, "isVideo": true } },
     _type == "videoLinksBlock" => { "media": [{ _key, "_type": "videoLinkRow", links, "url": links[0] }] },
     _type == "mixedMediaBlock" => { "media": items[] { _key, alt, caption, "url": asset->url, "mimeType": asset->mimeType, "extension": asset->extension, "metadata": asset->metadata { "dimensions": dimensions { width, height, aspectRatio } } } }
@@ -75,6 +75,7 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
   outcomeHeading,
   outcomeText,
   teamCredits,
+  websiteLink,
   "fullStory": {
     "challenge": fullStory.challenge,
     "strategy": fullStory.strategy,

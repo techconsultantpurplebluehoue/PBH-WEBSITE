@@ -1,9 +1,24 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { isWixImage, wixImageUrl } from '../../lib/wixImage';
 import { motion } from 'framer-motion';
 import { useConsent, openCookieSettings, isExternalMedia } from '../../lib/cookieConsent';
 import { useAutoPlayInView } from '../../lib/useAutoPlayInView';
 import { useSiteText } from '../../lib/siteText';
+
+// Phones (narrower than 768px) get the optional "Mobile video" from Sanity.
+const PHONE_QUERY = '(max-width: 767px)';
+const useIsPhone = () => {
+  const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(PHONE_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.(PHONE_QUERY);
+    if (!mq) return undefined;
+    const update = () => setIsPhone(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
+  return isPhone;
+};
 
 const RESPONSIVE_WIDTHS = [640, 960, 1280, 1600, 2048, 2560];
 
@@ -166,8 +181,17 @@ const CaseStudyMedia = ({
   // the fix already applied in PreVideoMedia/CaseStudyVideoHero for the same
   // "autoplay kept running while scrolled far out of view" issue.
   useAutoPlayInView(videoRef);
+  const isPhone = useIsPhone();
+  // When the screen crosses the phone size and the video source switches, keep it playing if on screen.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || typeof v.play !== 'function') return;
+    const r = v.getBoundingClientRect();
+    if (r.bottom > -200 && r.top < window.innerHeight + 200) v.play()?.catch?.(() => {});
+  }, [isPhone]);
 
   const media = item || src;
+  const mobileVideoUrl = (typeof media === 'object' && (media?.mobileUrl || media?.source?.mobileUrl)) || null;
   let url = getMediaUrl(media);
 
   // Handle coalesced objects from Sanity where we have a video and image field
@@ -204,9 +228,10 @@ const CaseStudyMedia = ({
 
   if (isVideo) {
     const Video = motionProps ? motion.video : 'video';
+    const videoSrc = isPhone && mobileVideoUrl ? mobileVideoUrl : url;
     const videoProps = {
       ref: videoRef,
-      src: url,
+      src: videoSrc,
       className,
       loop: true,
       muted: true,

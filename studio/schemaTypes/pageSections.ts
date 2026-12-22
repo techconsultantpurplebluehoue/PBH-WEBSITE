@@ -91,6 +91,7 @@ export const pageSectionsField = defineField({
       title: 'Video (one)',
       fields: [
         defineField({ name: 'file', title: 'Upload a video', type: 'file', options: { accept: 'video/*' } }),
+        defineField({ name: 'mobileFile', title: 'Mobile video (optional)', type: 'file', options: { accept: 'video/*' }, description: 'Shown instead of the video above on phones (screens narrower than 768px), in the same place. Leave empty to show the same video on phones.' }),
         defineField({ name: 'link', title: 'Or paste a YouTube / Vimeo link', type: 'url', description: 'Used only when no video is uploaded above.' }),
         defineField({ name: 'alt', title: 'What the video shows (optional)', type: 'string' }),
       ],

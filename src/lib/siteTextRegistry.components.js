@@ -64,6 +64,7 @@ export const COMPONENT_SITE_TEXT = {
       enableExternalMedia: ['Button shown instead of YouTube/Vimeo/Instagram until visitors allow external media', 'Enable external media in Cookie Settings'],
       videoTitle: ['Default video title', 'Watch Video'],
       videoSubtitle: ['Default video subtitle', 'Experience the story in motion.'],
+      websiteButton: ['Website button text (when a case study has a website link)', 'Check out the website'],
       watchExternal: ['Video link button (other websites)', 'Watch Video'],
       watchInstagram: ['Video link button (Instagram)', 'Watch Reel on Instagram'],
       watchYouTube: ['Video link button (YouTube)', 'Watch on YouTube'],
