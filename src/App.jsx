@@ -4546,16 +4546,16 @@ const HomePage = ({ navigate }) => {
     {client:'Snow Leopard Trust',id:'snow-leopard-trust'},
     {client:'Arise Ventures',id:'arise-ventures'},
     {client:'Fermentech Labs',id:'fermentech-labs'},
-    {client:'HALE',id:'hale'},
+    {client:'The Purple Stori Ice Creams',id:'the-purple-stori-ice-creams'},
     {client:'Observer Research Foundation',id:'observer-research-foundation'},
-    {client:'IIT Delhi (CEPoRA)',id:'iit-delhi-cepora'}
+    {client:'CEPoRA - IIT Delhi',id:'iit-delhi-cepora'}
   ];
-  const selectedWorkArtwork = ["https://static.wixstatic.com/media/548938_1bd2320527bf459ebdd3bafc559670e4~mv2.png","https://static.wixstatic.com/media/548938_8844b9a8872f4b94bb091c5142bb969f~mv2.png","https://static.wixstatic.com/media/548938_006930a320084281959ef2ebed7d96b8~mv2.png","https://static.wixstatic.com/media/548938_abc7be6a630548299d12a032d5488bc7~mv2.png","https://static.wixstatic.com/media/548938_f66e2cd495084ede94a60f4866e2fcc3~mv2.png","https://static.wixstatic.com/media/548938_56e270fead2c4aaf87b3d987daeb10ef~mv2.png"];
+  const selectedWorkArtwork = ["https://static.wixstatic.com/media/548938_1bd2320527bf459ebdd3bafc559670e4~mv2.png","https://static.wixstatic.com/media/548938_8844b9a8872f4b94bb091c5142bb969f~mv2.png","https://static.wixstatic.com/media/548938_006930a320084281959ef2ebed7d96b8~mv2.png","https://static.wixstatic.com/media/548938_03a1f01a7e004beda8be4d836739d187~mv2.png","https://static.wixstatic.com/media/548938_f66e2cd495084ede94a60f4866e2fcc3~mv2.png","https://static.wixstatic.com/media/548938_56e270fead2c4aaf87b3d987daeb10ef~mv2.png"];
   // Top boxes: Sanity "Home: top boxes" (siteSettings.homeHero). Any box or field
   // left empty there keeps the built-in default below.
   const cmsHero = SITE_SETTINGS?.homeHero || {};
   const HERO_PROJECT_DEFAULTS = [
-    { name:'IIT Delhi (CEPoRA)', id:'iit-delhi-cepora', fallback:'https://static.wixstatic.com/media/548938_dfd1a70128fb4113aaf88e789e21d778~mv2.png', artwork:'https://static.wixstatic.com/media/548938_dfd1a70128fb4113aaf88e789e21d778~mv2.png', mobile:'https://static.wixstatic.com/media/548938_5bd4b62fe6c04b01a21136dfd0355fca~mv2.png' },
+    { name:'CEPoRA - IIT Delhi', id:'iit-delhi-cepora', fallback:'https://static.wixstatic.com/media/548938_dfd1a70128fb4113aaf88e789e21d778~mv2.png', artwork:'https://static.wixstatic.com/media/548938_dfd1a70128fb4113aaf88e789e21d778~mv2.png', mobile:'https://static.wixstatic.com/media/548938_5bd4b62fe6c04b01a21136dfd0355fca~mv2.png' },
     { name:'Earthy Souls', id:'earthy-souls', fallback:'https://cdn.sanity.io/images/5nzj8z3i/production/9a5a42fdcc91c97e0550125a6f4dd266511e1cc8-1661x938.heif?fm=webp&w=1600', artwork:'https://static.wixstatic.com/media/548938_fe91f69475104818a1756e75edcb88c7~mv2.png', mobile:'https://static.wixstatic.com/media/548938_d0d17652b1214b7eab4eaff6f3a05f5e~mv2.png' },
     { name:'Firefox and LilFox', id:'firefox-and-lilfox', fallback:new URL('./assets/firefox/ecosystem.png',import.meta.url).href, artwork:'https://static.wixstatic.com/media/548938_c5aed805f8264dd19f173415003cd053~mv2.png', mobile:'https://static.wixstatic.com/media/548938_546e8c2543764b4d9c256d6b6d3c8da7~mv2.png' },
     { name:'Creators Connect', id:'creators-connect', fallback:'/creators-connect-stage-enhanced-4240x2384.jpg', artwork:'https://static.wixstatic.com/media/548938_a155abe426b540e987ba337831d5d43b~mv2.png', mobile:'https://static.wixstatic.com/media/548938_7a06cdefab184a35ad20bd524df21966~mv2.png' }
