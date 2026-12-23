@@ -5,10 +5,10 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" ] | order(orderRank, c
   _updatedAt,
   featured,
   "cmsId": _id,
-  id,
+  "id": select(id == "iit-delhi-cepora" || client in ["IIT Delhi (CEPoRA)", "CEPoRA - IIT Delhi"] => "iit-delhi-cepora", id),
   orderRank,
   workPageOrder,
-  client,
+  "client": select(id == "iit-delhi-cepora" || client in ["IIT Delhi (CEPoRA)", "CEPoRA - IIT Delhi"] => "CEPoRA - IIT Delhi", client),
   template,
   "sector": select(
     sector == "Other" && defined(customSector) && length(customSector) > 0 => customSector,
@@ -242,17 +242,17 @@ export const GET_SITE_SETTINGS = `*[_type == "siteSettings" ][0] {
   "homeHero": homeHero {
     eyebrow, line1, line2, line3, exploreLabel, routesLabel, sciArtLabel,
     "projects": projects[defined(caseStudy)] {
-      title,
-      "caseStudyId": caseStudy->id,
-      "client": caseStudy->client,
+      "title": select(caseStudy->id == "iit-delhi-cepora" || caseStudy->client in ["IIT Delhi (CEPoRA)", "CEPoRA - IIT Delhi"] => "CEPoRA - IIT Delhi", title),
+      "caseStudyId": select(caseStudy->id == "iit-delhi-cepora" || caseStudy->client in ["IIT Delhi (CEPoRA)", "CEPoRA - IIT Delhi"] => "iit-delhi-cepora", caseStudy->id),
+      "client": select(caseStudy->id == "iit-delhi-cepora" || caseStudy->client in ["IIT Delhi (CEPoRA)", "CEPoRA - IIT Delhi"] => "CEPoRA - IIT Delhi", caseStudy->client),
       "image": image.asset->url,
       "mobileImage": mobileImage.asset->url
     }
   },
   "homeSelectedWork": homeSelectedWork[defined(caseStudy)] {
-    title,
-    "caseStudyId": caseStudy->id,
-    "client": caseStudy->client,
+    "title": select(caseStudy->id == "iit-delhi-cepora" || caseStudy->client in ["IIT Delhi (CEPoRA)", "CEPoRA - IIT Delhi"] => "CEPoRA - IIT Delhi", title),
+    "caseStudyId": select(caseStudy->id == "iit-delhi-cepora" || caseStudy->client in ["IIT Delhi (CEPoRA)", "CEPoRA - IIT Delhi"] => "iit-delhi-cepora", caseStudy->id),
+    "client": select(caseStudy->id == "iit-delhi-cepora" || caseStudy->client in ["IIT Delhi (CEPoRA)", "CEPoRA - IIT Delhi"] => "CEPoRA - IIT Delhi", caseStudy->client),
     "image": image.asset->url
   },
   homeViewCaseStudyLabel, homeStoryTitle, homeStoryButton,
@@ -287,7 +287,7 @@ export const GET_SITE_SETTINGS = `*[_type == "siteSettings" ][0] {
   assessmentPage, forms, navigation,
   hiddenPartnerLogos,
   "clientLogos": clientLogos[defined(image.asset) && hidden != true] {
-    name,
+    "name": select(name in ["CEPoRA, IIT Delhi", "IIT Delhi (CEPoRA)"] => "CEPoRA - IIT Delhi", name),
     "src": image.asset->url,
     "assetRef": image.asset._ref,
     "aspect": image.asset->metadata.dimensions.aspectRatio,
