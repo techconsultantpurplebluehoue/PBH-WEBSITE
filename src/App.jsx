@@ -4555,14 +4555,15 @@ const HomePage = ({ navigate }) => {
   // left empty there keeps the built-in default below.
   const cmsHero = SITE_SETTINGS?.homeHero || {};
   const HERO_PROJECT_DEFAULTS = [
-    { name:'The Purple Stori Ice Creams', id:'the-purple-stori-ice-creams', fallback:'https://static.wixstatic.com/media/32f09f_075a9f91e6064746bf9f928ac934a255~mv2.png?q=80&w=1600', artwork:'https://static.wixstatic.com/media/548938_03a1f01a7e004beda8be4d836739d187~mv2.png', mobile:'https://static.wixstatic.com/media/548938_3704c503dd35417a9f1c861992c05f31~mv2.png' },
+    { name:'IIT Delhi (CEPoRA)', id:'iit-delhi-cepora', fallback:'https://static.wixstatic.com/media/548938_dfd1a70128fb4113aaf88e789e21d778~mv2.png', artwork:'https://static.wixstatic.com/media/548938_dfd1a70128fb4113aaf88e789e21d778~mv2.png', mobile:'https://static.wixstatic.com/media/548938_5bd4b62fe6c04b01a21136dfd0355fca~mv2.png' },
     { name:'Earthy Souls', id:'earthy-souls', fallback:'https://cdn.sanity.io/images/5nzj8z3i/production/9a5a42fdcc91c97e0550125a6f4dd266511e1cc8-1661x938.heif?fm=webp&w=1600', artwork:'https://static.wixstatic.com/media/548938_fe91f69475104818a1756e75edcb88c7~mv2.png', mobile:'https://static.wixstatic.com/media/548938_d0d17652b1214b7eab4eaff6f3a05f5e~mv2.png' },
     { name:'Firefox and LilFox', id:'firefox-and-lilfox', fallback:new URL('./assets/firefox/ecosystem.png',import.meta.url).href, artwork:'https://static.wixstatic.com/media/548938_c5aed805f8264dd19f173415003cd053~mv2.png', mobile:'https://static.wixstatic.com/media/548938_546e8c2543764b4d9c256d6b6d3c8da7~mv2.png' },
     { name:'Creators Connect', id:'creators-connect', fallback:'/creators-connect-stage-enhanced-4240x2384.jpg', artwork:'https://static.wixstatic.com/media/548938_a155abe426b540e987ba337831d5d43b~mv2.png', mobile:'https://static.wixstatic.com/media/548938_7a06cdefab184a35ad20bd524df21966~mv2.png' }
   ];
   const heroProjects = HERO_PROJECT_DEFAULTS.map((def, i) => {
     const c = Array.isArray(cmsHero.projects) ? cmsHero.projects[i] : null;
-    if (!c?.caseStudyId) return def;
+    // Retire the previous Block 02 project if the saved CMS slot still points to it.
+    if (!c?.caseStudyId || (i === 0 && c.caseStudyId === 'the-purple-stori-ice-creams')) return def;
     // Same case study as the default box: keep its artwork unless a new picture was uploaded.
     const same = c.caseStudyId === def.id;
     return { name: c.client || def.name, titleOverride: c.title, id: c.caseStudyId, fallback: same ? def.fallback : null, artwork: c.image || (same ? def.artwork : null), mobile: c.mobileImage || c.image || (same ? def.mobile : null) };
@@ -4595,10 +4596,10 @@ const HomePage = ({ navigate }) => {
         className={'pbh-hero-tile group text-left cursor-pointer ' + extraClass}
         style={{backgroundColor:palette.panel}}>
         <div className="absolute inset-0 pointer-events-none hidden md:block">
-          {(project.artwork || project.fallback) && <img src={wixImageUrl(project.artwork || project.fallback, 1600)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />}
+          {(project.artwork || project.fallback) && <img src={wixImageUrl(project.artwork || project.fallback, 1600)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" onError={index === 0 ? event => { const next = project.artwork || project.fallback; if (next && event.currentTarget.src !== next) event.currentTarget.src = next; } : undefined} />}
           <CaseStudyMedia key={typeof media === 'string' ? media : project.name} src={media} alt={projectTitle} className={'absolute inset-0 '+thumbnail.className.replace('object-contain','object-cover').replace(/group-hover:scale-\S+/g,'')} style={project.artwork ? {objectPosition:'center'} : thumbnail.style} sizes="(min-width: 1024px) 45vw, 100vw" priority={index === 0} onError={(event) => { event.currentTarget.style.visibility='hidden'; }} />
         </div>
-        {mobileArtwork && <img src={wixImageUrl(mobileArtwork, 1000)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover md:hidden" decoding="async" onError={event => { event.currentTarget.onerror = null; const next = project.artwork || project.fallback; if (next && event.currentTarget.src !== next) event.currentTarget.src = next; }} />}
+        {mobileArtwork && <img src={wixImageUrl(mobileArtwork, 1000)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover md:hidden" decoding="async" onError={event => { event.currentTarget.onerror = null; const next = index === 0 ? mobileArtwork : (project.artwork || project.fallback); if (next && event.currentTarget.src !== next) event.currentTarget.src = next; }} />}
         <div className="absolute inset-x-0 bottom-0 hidden md:flex items-end justify-between gap-2 px-4 py-4 lg:px-5 bg-gradient-to-t from-black/90 via-black/70 to-transparent">
           <h2 className="font-primary text-white t-body font-semibold leading-snug mb-0.5 drop-shadow-md">{projectTitle}</h2>
           <ArrowUpRight aria-hidden="true" className="w-5 h-5 shrink-0 text-white" />
