@@ -90,14 +90,14 @@ export const pageSectionsField = defineField({
       name: 'videoBlock',
       title: 'Video (one)',
       fields: [
-        defineField({ name: 'file', title: 'Upload a video', type: 'file', options: { accept: 'video/*' } }),
-        defineField({ name: 'mobileFile', title: 'Mobile video (optional)', type: 'file', options: { accept: 'video/*' }, description: 'Shown instead of the video above on phones (screens narrower than 768px), in the same place. Leave empty to show the same video on phones.' }),
-        defineField({ name: 'link', title: 'Or paste a YouTube / Vimeo link', type: 'url', description: 'Used only when no video is uploaded above.' }),
+        defineField({ name: 'file', title: '💻 Desktop & laptop video', type: 'file', options: { accept: 'video/*' }, description: 'Plays on laptops, desktops and tablets.' }),
+        defineField({ name: 'mobileFile', title: '📱 Mobile video (phones only, optional)', type: 'file', options: { accept: 'video/*' }, description: 'Plays on phones instead of the desktop video, in the same place. Leave empty and phones play the desktop video.' }),
+        defineField({ name: 'link', title: 'Or a YouTube / Vimeo link (instead of uploading)', type: 'url', description: 'Used only when no desktop video is uploaded.' }),
         defineField({ name: 'alt', title: 'What the video shows (optional)', type: 'string' }),
       ],
       preview: {
-        select: { alt: 'alt', link: 'link', filename: 'file.asset.originalFilename' },
-        prepare: ({ alt, link, filename }) => ({ title: 'Video', subtitle: alt || filename || link }),
+        select: { alt: 'alt', link: 'link', filename: 'file.asset.originalFilename', mobile: 'mobileFile.asset.originalFilename' },
+        prepare: ({ alt, link, filename, mobile }) => ({ title: mobile ? 'Video · 💻 Desktop + 📱 Mobile' : 'Video', subtitle: alt || filename || link }),
       },
     }),
     defineArrayMember({
