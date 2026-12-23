@@ -89,10 +89,14 @@ export const pageSectionsField = defineField({
       type: 'object',
       name: 'videoBlock',
       title: 'Video (one)',
+      fieldsets: [
+        { name: 'desktop', title: '💻 DESKTOP & LAPTOP VERSION', description: 'Plays on laptops, desktops and tablets.', options: { collapsible: false } },
+        { name: 'mobile', title: '📱 MOBILE VERSION (phones)', description: 'Plays on phones only, in the same place. Leave empty and phones play the desktop video.', options: { collapsible: false } },
+      ],
       fields: [
-        defineField({ name: 'file', title: '💻 Desktop & laptop video', type: 'file', options: { accept: 'video/*' }, description: 'Plays on laptops, desktops and tablets.' }),
-        defineField({ name: 'mobileFile', title: '📱 Mobile video (phones only, optional)', type: 'file', options: { accept: 'video/*' }, description: 'Plays on phones instead of the desktop video, in the same place. Leave empty and phones play the desktop video.' }),
-        defineField({ name: 'link', title: 'Or a YouTube / Vimeo link (instead of uploading)', type: 'url', description: 'Used only when no desktop video is uploaded.' }),
+        defineField({ name: 'file', fieldset: 'desktop', title: 'Desktop video', type: 'file', options: { accept: 'video/*' } }),
+        defineField({ name: 'link', fieldset: 'desktop', title: 'Or a YouTube / Vimeo link (instead of uploading)', type: 'url', description: 'Used only when no desktop video is uploaded.' }),
+        defineField({ name: 'mobileFile', fieldset: 'mobile', title: 'Mobile video (optional)', type: 'file', options: { accept: 'video/*' } }),
         defineField({ name: 'alt', title: 'What the video shows (optional)', type: 'string' }),
       ],
       preview: {
