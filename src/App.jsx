@@ -4543,14 +4543,14 @@ const HomePage = ({ navigate }) => {
   ];
   const visibleStoryGallery = ["https://static.wixstatic.com/media/548938_43a2fabb0c2d43c08906aa7fd2034465~mv2.jpg","https://static.wixstatic.com/media/548938_87d00552db614dd090b34759460a1356~mv2.jpg","https://static.wixstatic.com/media/548938_9dba690af6684e309b14694bb9ce1cfd~mv2.jpg","https://static.wixstatic.com/media/548938_f5533488358f420b994ac552edcaabc3~mv2.jpg","https://static.wixstatic.com/media/548938_93412e4a0ee4480eab962cc27442a824~mv2.jpg","https://static.wixstatic.com/media/548938_4691f5fa23924db9903f88f2d61aa4f4~mv2.jpg","https://static.wixstatic.com/media/548938_339118d40f7c40cc90b3d409f22919dc~mv2.jpg"].map((src,index)=>({src,alt:'PurpleBlue House story image '+(index+1)}));
   const SELECTED_WORK_DEFAULTS = [
+    {client:'The Purple Stori Ice Creams',id:'the-purple-stori-ice-creams'},
     {client:'Snow Leopard Trust',id:'snow-leopard-trust'},
     {client:'Arise Ventures',id:'arise-ventures'},
+    {client:'HALE',id:'hale'},
     {client:'Fermentech Labs',id:'fermentech-labs'},
-    {client:'The Purple Stori Ice Creams',id:'the-purple-stori-ice-creams'},
-    {client:'Observer Research Foundation',id:'observer-research-foundation'},
-    {client:'CEPoRA - IIT Delhi',id:'iit-delhi-cepora'}
+    {client:'Observer Research Foundation',id:'observer-research-foundation'}
   ];
-  const selectedWorkArtwork = ["https://static.wixstatic.com/media/548938_1bd2320527bf459ebdd3bafc559670e4~mv2.png","https://static.wixstatic.com/media/548938_8844b9a8872f4b94bb091c5142bb969f~mv2.png","https://static.wixstatic.com/media/548938_006930a320084281959ef2ebed7d96b8~mv2.png","https://static.wixstatic.com/media/548938_03a1f01a7e004beda8be4d836739d187~mv2.png","https://static.wixstatic.com/media/548938_f66e2cd495084ede94a60f4866e2fcc3~mv2.png","https://static.wixstatic.com/media/548938_56e270fead2c4aaf87b3d987daeb10ef~mv2.png"];
+  const selectedWorkArtwork = ["https://static.wixstatic.com/media/548938_03a1f01a7e004beda8be4d836739d187~mv2.png","https://static.wixstatic.com/media/548938_1bd2320527bf459ebdd3bafc559670e4~mv2.png","https://static.wixstatic.com/media/548938_8844b9a8872f4b94bb091c5142bb969f~mv2.png","https://static.wixstatic.com/media/548938_abc7be6a630548299d12a032d5488bc7~mv2.png","https://static.wixstatic.com/media/548938_006930a320084281959ef2ebed7d96b8~mv2.png","https://static.wixstatic.com/media/548938_f66e2cd495084ede94a60f4866e2fcc3~mv2.png"];
   // Top boxes: Sanity "Home: top boxes" (siteSettings.homeHero). Any box or field
   // left empty there keeps the built-in default below.
   const cmsHero = SITE_SETTINGS?.homeHero || {};
